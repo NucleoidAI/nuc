@@ -49,35 +49,6 @@ const learnAction = async (command) => {
   }, 5000);
 };
 
-const taskAction = async (command) => {
-  const agent = command.get("AGENT");
-  const name = command.get("NAME");
-  const task = command.get("TEXT");
-
-  const { data: createdTask } = await http.post(`/tasks`, {
-    description: task,
-    agentId: agent.id,
-  });
-
-  publish("TASK_STATUS_CHANGED", {
-    ...createdTask,
-    commandName: name,
-    agent,
-  });
-
-  const intervalId = setInterval(async () => {
-    const { data: task } = await http.get(`/tasks/${createdTask.id}`);
-    if (task.status === "COMPLETED") {
-      clearInterval(intervalId);
-      publish("TASK_STATUS_CHANGED", {
-        ...task,
-        commandName: name,
-        agent,
-      });
-    }
-  }, 5000);
-};
-
 const Commands = [
   {
     action: (inputs) => learnAction(inputs),
@@ -154,19 +125,6 @@ const Commands = [
           label: "Enter Answer",
           type: "ANSWER",
         },
-      },
-    },
-  },
-  {
-    action: (inputs) => taskAction(inputs),
-    name: "/task",
-    description: "Create a task",
-    icon: "clarity:tasks-solid",
-    next: {
-      type: "AGENT",
-      next: {
-        label: "Enter Task",
-        type: "TEXT",
       },
     },
   },

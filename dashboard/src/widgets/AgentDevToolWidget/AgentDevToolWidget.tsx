@@ -93,7 +93,7 @@ const AgentDevToolWidget = ({
     createSession,
     getSession,
     sendVariables,
-  } = useSession(agentId, { debug: true });
+  } = useSession(agentId, { debug: true, enabled: open });
 
   const { getBlueprint } = useBlueprint();
   const { Blueprint } = getBlueprint([], agentId);
@@ -137,11 +137,11 @@ const AgentDevToolWidget = ({
   }, [conversations]);
 
   useEffect(() => {
-    if (sessionId) {
+    if (open && sessionId) {
       getSession(sessionId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sessionId]);
+  }, [open, sessionId]);
 
   useEffect(() => {
     if (!context) setContextOpen(false);

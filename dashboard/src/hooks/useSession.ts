@@ -13,7 +13,10 @@ function getLastSessionId(agentId: string): string | null {
   return match?.sessionId ?? null;
 }
 
-function useSession(agentId, { debug = false }: { debug?: boolean } = {}) {
+function useSession(
+  agentId,
+  { debug = false, enabled = true }: { debug?: boolean; enabled?: boolean } = {}
+) {
   const savedSessionId = agentId ? getLastSessionId(agentId) : null;
 
   const [conversations, setConversations] = useState([]);
@@ -28,6 +31,8 @@ function useSession(agentId, { debug = false }: { debug?: boolean } = {}) {
 
   useEffect(
     () => {
+      if (!enabled) return;
+
       const existingSessionId = agentId ? getLastSessionId(agentId) : null;
 
       socketRef.current = io(host, {
@@ -72,7 +77,7 @@ function useSession(agentId, { debug = false }: { debug?: boolean } = {}) {
       };
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    []
+    [enabled]
   );
 
   const sendMessage = useCallback((content) => {

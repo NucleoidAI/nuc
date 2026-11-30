@@ -1,6 +1,7 @@
 import ReplyIcon from "@mui/icons-material/Reply";
 import { cleanIconName } from "../../utils/cleanIconName";
 import { fDateTime } from "../../utils/formatTime";
+import systemMessagesSx from "./systemMessagesSx";
 import useAgent from "../../hooks/useAgent";
 import { useEffect } from "react";
 import useKnowledge from "../../hooks/useKnowledge";
@@ -120,12 +121,9 @@ function KnowledgeMessage({ id, handleClick, onDateFetched }) {
             {knowledge.type === "TEXT" ? (
               <Label
                 sx={{
+                  ...systemMessagesSx,
                   backgroundColor: "rgba(2,136,209, .6)",
                   color: "rgba(79,195,247, .6)",
-                  textTransform: "none",
-                  whiteSpace: "normal",
-                  wordBreak: "break-word",
-                  my: 0.2,
                 }}
               >
                 {knowledge.text}
@@ -137,13 +135,10 @@ function KnowledgeMessage({ id, handleClick, onDateFetched }) {
                 </Typography>
                 <Label
                   sx={{
+                    ...systemMessagesSx,
                     backgroundColor: "rgba(2,136,209, .6)",
                     color: "rgba(79,195,247, .6)",
                     mr: 1,
-                    textTransform: "none",
-                    whiteSpace: "normal",
-                    wordBreak: "break-word",
-                    my: 0.2,
                   }}
                 >
                   {knowledge.question}
@@ -153,12 +148,9 @@ function KnowledgeMessage({ id, handleClick, onDateFetched }) {
                 </Typography>
                 <Label
                   sx={{
+                    ...systemMessagesSx,
                     backgroundColor: "rgba(2,136,209, .6)",
                     color: "rgba(79,195,247, .6)",
-                    textTransform: "none",
-                    whiteSpace: "normal",
-                    wordBreak: "break-word",
-                    my: 0.2,
                   }}
                 >
                   {knowledge.answer}
@@ -167,12 +159,9 @@ function KnowledgeMessage({ id, handleClick, onDateFetched }) {
             ) : knowledge.type === "URL" ? (
               <Label
                 sx={{
+                  ...systemMessagesSx,
                   backgroundColor: "rgba(2,136,209, .6)",
                   color: "rgba(79,195,247, .6)",
-                  textTransform: "none",
-                  whiteSpace: "normal",
-                  wordBreak: "break-word",
-                  my: 0.2,
                 }}
               >
                 {knowledge.url}

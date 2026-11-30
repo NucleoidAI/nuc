@@ -33,6 +33,7 @@ const AgentDrawer = ({
         "& .MuiDialog-paper": {
           position: "relative",
           overflow: "visible",
+          minWidth: 0,
         },
       }}
     >

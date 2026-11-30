@@ -1,6 +1,7 @@
 import ReplyIcon from "@mui/icons-material/Reply";
 import { cleanIconName } from "../../utils/cleanIconName";
 import { fDateTime } from "../../utils/formatTime";
+import systemMessagesSx from "./systemMessagesSx";
 import useAgent from "../../hooks/useAgent";
 import { useEffect } from "react";
 import useTask from "../../hooks/useTask";
@@ -116,12 +117,9 @@ function TaskMessage({ id, handleClick, onDateFetched }) {
               </Typography>
               <Label
                 sx={{
+                  ...systemMessagesSx,
                   backgroundColor: "rgba(171,71,188, .6)",
                   color: "rgba(243,229,245, .6)",
-                  textTransform: "none",
-                  whiteSpace: "normal",
-                  wordBreak: "break-word",
-                  my: 0.2,
                 }}
               >
                 {task?.description

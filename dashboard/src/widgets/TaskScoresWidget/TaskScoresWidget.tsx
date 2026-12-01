@@ -3,7 +3,6 @@ import StepScoresAccordion from "./StepScoresAccordion";
 import TaskList from "../../components/TaskList/TaskList";
 import useAgents from "../../hooks/useAgents";
 import useLoading from "../../hooks/useLoading";
-import { useState } from "react";
 import useTasks from "../../hooks/useTasks";
 
 import {
@@ -17,6 +16,7 @@ import {
   Stack,
   Typography,
 } from "@mui/material";
+import { useEffect, useState } from "react";
 
 type Task = {
   id: string;
@@ -38,6 +38,12 @@ function TaskScoresWidget({
   const { agents, loading } = getTeamAgents();
 
   const [selectedAgentId, setSelectedAgentId] = useState<string>(agentId ?? "");
+
+  useEffect(() => {
+    if (!isFixedAgent && !selectedAgentId && agents && agents.length > 0) {
+      setSelectedAgentId(agents[0].id);
+    }
+  }, [isFixedAgent, selectedAgentId, agents]);
 
   const {
     tasks,

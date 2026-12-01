@@ -109,10 +109,12 @@ function TaskMessage({ id, handleClick, onDateFetched }) {
                 variant="filled"
               />
               <Typography variant="body2" color="grey.500" sx={{ m: 1 }}>
-                {task?.status === "DONE"
+                {task?.status === "COMPLETED"
                   ? "finished"
                   : task?.status === "IN_PROGRESS"
-                  ? "is in progress with"
+                  ? "is in progress"
+                  : task?.status === "FAILED"
+                  ? "failed"
                   : ""}
               </Typography>
               <Label
@@ -151,6 +153,8 @@ function TaskMessage({ id, handleClick, onDateFetched }) {
                 return "In Progress";
               case "COMPLETED":
                 return "Completed";
+              case "FAILED":
+                return "Failed";
               default:
                 return task?.status;
             }

@@ -267,7 +267,6 @@ function TasksWidget({
                   minHeight: "calc(100vh - 380px)",
                   maxHeight: "calc(100vh - 220px)",
                   overflowY: "auto",
-                  overflow: "outo",
                   display: { xs: "none", md: "flex" },
                   flexDirection: "column",
                 }}

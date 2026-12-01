@@ -184,17 +184,18 @@ function TasksWidget({
                 ? "1fr"
                 : { xs: "1fr", md: "380px 1fr" },
             gap: 2,
-            alignItems: "start",
+            alignItems: "stretch",
           }}
         >
           {!supervisionRaised && !detailsExpanded && (
             <Card
               sx={{
                 borderRadius: 2,
-                overflow: "hidden",
+                overflow: "auto",
                 border: "1px solid",
                 borderColor: "divider",
                 minHeight: "calc(100vh - 380px)",
+                maxHeight: "calc(100vh - 220px)",
               }}
             >
               {isLoading ? (
@@ -264,15 +265,19 @@ function TasksWidget({
                   border: "1px solid",
                   borderColor: "divider",
                   minHeight: "calc(100vh - 380px)",
-                  overflow: "hidden",
-                  display: { xs: "none", md: "block" },
+                  maxHeight: "calc(100vh - 220px)",
+                  overflowY: "auto",
+                  overflow: "outo",
+                  display: { xs: "none", md: "flex" },
+                  flexDirection: "column",
                 }}
               >
                 <Box
                   sx={{
                     p: 2,
-                    maxHeight: "calc(100vh - 380px)",
-                    overflow: "auto",
+                    flex: 1,
+                    display: "flex",
+                    flexDirection: "column",
                   }}
                 >
                   <TaskDetails

@@ -112,7 +112,7 @@ const TaskDetails = ({
   const isDebug = Boolean(task.debug);
 
   return (
-    <Stack spacing={2} sx={{ height: "100%", minHeight: 0 }}>
+    <Stack spacing={2} >
       <Stack direction="row" spacing={2} alignItems="flex-start">
         <SourcedAvatar
           sx={{
@@ -229,7 +229,7 @@ const TaskDetails = ({
           </Typography>
         </Box>
 
-        <Box sx={{ flex: 1 }}>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
           <Table size="small" >
             <TableHead>
               <TableRow>

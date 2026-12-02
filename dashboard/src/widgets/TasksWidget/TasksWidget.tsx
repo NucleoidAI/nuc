@@ -191,11 +191,10 @@ function TasksWidget({
             <Card
               sx={{
                 borderRadius: 2,
-                overflow: "auto",
+                overflow: "hidden",
                 border: "1px solid",
                 borderColor: "divider",
-                minHeight: "calc(100vh - 380px)",
-                maxHeight: "calc(100vh - 220px)",
+                height: "calc(100vh - 290px)",
               }}
             >
               {isLoading ? (
@@ -264,8 +263,7 @@ function TasksWidget({
                   borderRadius: 2,
                   border: "1px solid",
                   borderColor: "divider",
-                  minHeight: "calc(100vh - 380px)",
-                  maxHeight: "calc(100vh - 220px)",
+                  height: "calc(100vh - 290px)",
                   overflowY: "auto",
                   display: { xs: "none", md: "flex" },
                   flexDirection: "column",
@@ -274,7 +272,6 @@ function TasksWidget({
                 <Box
                   sx={{
                     p: 2,
-                    flex: 1,
                     display: "flex",
                     flexDirection: "column",
                   }}

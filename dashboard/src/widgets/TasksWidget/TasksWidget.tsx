@@ -128,14 +128,19 @@ function TasksWidget({
     <Box
       sx={{
         width: "100%",
+        height: "100%",
         px: { xs: 1, md: 2 },
         pb: 2,
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
       }}
     >
-      <Stack spacing={2}>
+      <Stack spacing={2} sx={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
         {!supervisionRaised && (
           <Card
             sx={{
+              flexShrink: 0,
               borderRadius: 2,
               border: "1px solid",
               borderColor: "divider",
@@ -178,11 +183,15 @@ function TasksWidget({
 
         <Box
           sx={{
+            flex: 1,
+            minHeight: 0,
+            overflow: "hidden",
             display: "grid",
             gridTemplateColumns:
               supervisionRaised || detailsExpanded
                 ? "1fr"
                 : { xs: "1fr", md: "380px 1fr" },
+            gridTemplateRows: "1fr",
             gap: 2,
             alignItems: "stretch",
           }}
@@ -191,10 +200,13 @@ function TasksWidget({
             <Card
               sx={{
                 borderRadius: 2,
-                overflow: "hidden",
                 border: "1px solid",
                 borderColor: "divider",
-                height: "calc(100vh - 290px)",
+                height: "100%",
+                minHeight: 0,
+                display: "flex",
+                flexDirection: "column",
+                overflowY: "auto",
               }}
             >
               {isLoading ? (
@@ -263,7 +275,8 @@ function TasksWidget({
                   borderRadius: 2,
                   border: "1px solid",
                   borderColor: "divider",
-                  height: "calc(100vh - 290px)",
+                  height: "100%",
+                  minHeight: 0,
                   overflowY: "auto",
                   display: { xs: "none", md: "flex" },
                   flexDirection: "column",
@@ -274,6 +287,8 @@ function TasksWidget({
                     p: 2,
                     display: "flex",
                     flexDirection: "column",
+                    flex: 1,
+                    minHeight: 0,
                   }}
                 >
                   <TaskDetails

@@ -112,7 +112,7 @@ const TaskDetails = ({
   const isDebug = Boolean(task.debug);
 
   return (
-    <Stack spacing={2}>
+    <Stack spacing={2} >
       <Stack direction="row" spacing={2} alignItems="flex-start">
         <SourcedAvatar
           sx={{
@@ -217,6 +217,10 @@ const TaskDetails = ({
           borderColor: "divider",
           borderRadius: 2,
           overflow: "hidden",
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 0,
         }}
       >
         <Box sx={{ px: 2, py: 1.25, bgcolor: "background.default" }}>
@@ -225,8 +229,8 @@ const TaskDetails = ({
           </Typography>
         </Box>
 
-        <Box>
-          <Table size="small">
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+          <Table size="small" >
             <TableHead>
               <TableRow>
                 <TableCell>Comment</TableCell>
@@ -258,7 +262,7 @@ const TaskDetails = ({
 
                     <TableCell sx={{ whiteSpace: "nowrap" }}>
                       {new Date(step.createdAt).toDateString() ===
-                      new Date().toDateString()
+                        new Date().toDateString()
                         ? new Date(step.createdAt).toLocaleTimeString()
                         : new Date(step.createdAt).toLocaleDateString()}
                     </TableCell>

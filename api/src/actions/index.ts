@@ -16,6 +16,7 @@ type Action = {
   inputSchema?: Schema;
   outputSchema?: Schema;
   approval?: "external";
+  dependsOn?: string[];
   run?: (input: {
     context: string;
     parameters: Record<string, unknown>;

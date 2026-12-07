@@ -8,6 +8,7 @@ import ValidationButtons from "./Validation/ValidationButtons";
 import ValidationErrorView from "./Validation/ValidationErrorView";
 import { blueprintFlowPlugin } from "./BlueprintFlowPlugin";
 import { definitionGraphToRawNodes } from "./miniTypes";
+import { nodeDependenciesOf } from "./helper";
 import useAllIntegrations from "../../hooks/useAllIntegrations";
 import {
   type ApiField,
@@ -183,6 +184,17 @@ export default function BlueprintFlow({
     [graphData, liteMode]
   );
 
+  const dependencies = useMemo(
+    () =>
+      nodeDependenciesOf(
+        graphData,
+        (action) =>
+          allIntegrations.find((integration) => integration.action === action)
+            ?.dependsOn
+      ),
+    [graphData, allIntegrations]
+  );
+
   const impliedConnections = useMemo(() => {
     if (!showConnections || !graphData?.nodes) return [];
 
@@ -332,6 +344,7 @@ export default function BlueprintFlow({
             ? undefined
             : (nodeId: string) => setNodeDragging({ sourceNodeId: nodeId }),
           liteMode,
+          dependencies,
         })}
       />
 

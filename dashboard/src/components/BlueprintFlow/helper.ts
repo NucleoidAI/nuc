@@ -282,3 +282,92 @@ export function buildByNodeRef(sourceNodeId: string, sourceField: string) {
         : `byNode.${sourceNodeId}.result.${sourceField}`,
   };
 }
+
+export type NodeDependency = { id: string; label: string; isMissing: boolean };
+
+export type NodeDependencies = {
+  dependsOn: Record<string, NodeDependency[]>;
+  requiredBy: Record<string, NodeDependency[]>;
+  mutual: Record<string, NodeDependency[]>;
+};
+
+export type ActionDependenciesOf = (action: string) => string[] | undefined;
+
+export function nodeDependenciesOf(
+  graph: DefinitionGraph | null | undefined,
+  dependenciesOf: ActionDependenciesOf
+): NodeDependencies {
+  const nodes = Object.values(graph?.nodes ?? {});
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+
+  const requiredActionsOf = (id: string) => {
+    const action = byId.get(id)?.action;
+    return action ? dependenciesOf(action) ?? [] : [];
+  };
+
+  const isMutual = ([id, dependencyId]: [string, string]) => {
+    const action = byId.get(id)?.action;
+    return Boolean(action) && requiredActionsOf(dependencyId).includes(action);
+  };
+
+  const entryOf = (id: string): NodeDependency => ({
+    id,
+    label: byId.get(id)?.label || id,
+    isMissing: false,
+  });
+
+  const group = (entries: [string, NodeDependency][]) =>
+    entries.reduce<Record<string, NodeDependency[]>>(
+      (result, [id, entry]) => ({
+        ...result,
+        [id]: [...(result[id] ?? []), entry],
+      }),
+      {}
+    );
+
+  const requirements = nodes.flatMap((node) =>
+    requiredActionsOf(node.id).map((action) => ({
+      id: node.id,
+      action,
+      providers: nodes.filter(
+        (other) => other.action === action && other.id !== node.id
+      ),
+    }))
+  );
+
+  const missing = requirements
+    .filter(({ providers }) => !providers.length)
+    .map(({ id, action }): [string, NodeDependency] => [
+      id,
+      { id: action, label: action, isMissing: true },
+    ]);
+
+  const pairs = requirements.flatMap(({ id, providers }) =>
+    providers.map((provider): [string, string] => [id, provider.id])
+  );
+  const oneWay = pairs.filter((pair) => !isMutual(pair));
+
+  return {
+    dependsOn: group([
+      ...oneWay.map(([id, dependencyId]): [string, NodeDependency] => [
+        id,
+        entryOf(dependencyId),
+      ]),
+      ...missing,
+    ]),
+    requiredBy: group(
+      oneWay.map(([id, dependencyId]): [string, NodeDependency] => [
+        dependencyId,
+        entryOf(id),
+      ])
+    ),
+    mutual: group(
+      pairs
+        .filter(isMutual)
+        .map(([id, dependencyId]): [string, NodeDependency] => [
+          id,
+          entryOf(dependencyId),
+        ])
+    ),
+  };
+}

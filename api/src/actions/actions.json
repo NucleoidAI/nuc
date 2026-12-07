@@ -238,6 +238,7 @@
     "action": "PLATFORM:create_vm",
     "label": "Platform",
     "lib": "create_vm",
+    "dependsOn": ["PLATFORM:message_user"],
     "description": "Create a virtual machine (EC2 instance) on AWS. If no AMI is given, the latest Amazon Linux 2023 image is used.",
     "icon": "mdi:server-plus",
     "inputSchema": {

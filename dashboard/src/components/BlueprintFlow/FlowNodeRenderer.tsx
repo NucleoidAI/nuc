@@ -5,6 +5,11 @@ import {
   ActionButtonWrapper,
   ChangeBadge,
   ChangeLabel,
+  DependencyBadge,
+  DependencyBadgeName,
+  DependencyBadgePrefix,
+  DependencyBadges,
+  DependencyOutline,
   ForceBadge,
   ForceIndicatorWrapper,
   HighlightOverlay,
@@ -27,6 +32,7 @@ import {
   Menu,
   MenuItem,
 } from "@mui/material";
+import type { NodeDependencies, NodeDependency } from "./helper";
 import {
   type NodeFields,
   isApiNode,
@@ -151,6 +157,10 @@ function NodeHandles({
   );
 }
 
+function labelsOf(dependencies: NodeDependency[]) {
+  return dependencies.map(({ label }) => label).join(", ");
+}
+
 export default function FlowNodeRenderer({
   node,
   nodeStyle,
@@ -179,6 +189,7 @@ export default function FlowNodeRenderer({
     ) => void;
     onNodeHandleDragStart?: (nodeId: string, e: React.PointerEvent) => void;
     liteMode?: boolean;
+    dependencies?: NodeDependencies;
     [key: string]: unknown;
   };
 }) {
@@ -197,7 +208,13 @@ export default function FlowNodeRenderer({
     onOverrideParameter,
     onNodeHandleDragStart,
     liteMode,
+    dependencies,
   } = nodeStyle || {};
+  const dependsOn = dependencies?.dependsOn[node.id] ?? [];
+  const requiredBy = dependencies?.requiredBy[node.id] ?? [];
+  const mutual = dependencies?.mutual[node.id] ?? [];
+  const missingDependencies = dependsOn.filter(({ isMissing }) => isMissing);
+  const presentDependencies = dependsOn.filter(({ isMissing }) => !isMissing);
   const isLocked = isApiNode(node);
   const canAddChild = node.nodeType !== "END";
   const fields =
@@ -292,6 +309,57 @@ export default function FlowNodeRenderer({
         : {})}
     >
       {isPinned && <PinnedBadge>Pinned</PinnedBadge>}
+      {(dependsOn.length > 0 || mutual.length > 0) && <DependencyOutline />}
+      {(dependsOn.length > 0 || requiredBy.length > 0 || mutual.length > 0) && (
+        <DependencyBadges>
+          {mutual.length > 0 && (
+            <DependencyBadge
+              variant="dependsOn"
+              title={`Depends on each other: ${labelsOf(mutual)}`}
+            >
+              <Iconify icon="mdi:swap-horizontal" width={13} height={13} />
+              <DependencyBadgePrefix>Linked with</DependencyBadgePrefix>
+              <DependencyBadgeName>{labelsOf(mutual)}</DependencyBadgeName>
+            </DependencyBadge>
+          )}
+          {presentDependencies.length > 0 && (
+            <DependencyBadge
+              variant="dependsOn"
+              title={`Depends on: ${labelsOf(presentDependencies)}`}
+            >
+              <Iconify icon="mdi:link-variant" width={13} height={13} />
+              <DependencyBadgePrefix>Depends on</DependencyBadgePrefix>
+              <DependencyBadgeName>
+                {labelsOf(presentDependencies)}
+              </DependencyBadgeName>
+            </DependencyBadge>
+          )}
+          {missingDependencies.length > 0 && (
+            <DependencyBadge
+              variant="missing"
+              title={`Missing in this blueprint: ${labelsOf(
+                missingDependencies
+              )}`}
+            >
+              <Iconify icon="mdi:link-variant-off" width={13} height={13} />
+              <DependencyBadgePrefix>Needs</DependencyBadgePrefix>
+              <DependencyBadgeName>
+                {labelsOf(missingDependencies)}
+              </DependencyBadgeName>
+            </DependencyBadge>
+          )}
+          {requiredBy.length > 0 && (
+            <DependencyBadge
+              variant="requiredBy"
+              title={`Required by: ${labelsOf(requiredBy)}`}
+            >
+              <Iconify icon="mdi:lock-outline" width={13} height={13} />
+              <DependencyBadgePrefix>Required by</DependencyBadgePrefix>
+              <DependencyBadgeName>{labelsOf(requiredBy)}</DependencyBadgeName>
+            </DependencyBadge>
+          )}
+        </DependencyBadges>
+      )}
       {!isLocked && !isReadOnly && node.nodeType === "NORMAL" && (
         <NodeConnectHandle
           className="node-connect-handle"

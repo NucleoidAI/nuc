@@ -21,6 +21,7 @@ export type Integration = {
   lib: string;
   inputSchema: IntegrationSchema;
   outputSchema?: IntegrationSchema;
+  dependsOn?: string[];
 };
 
 function useAllIntegrations(): Integration[] {
@@ -52,6 +53,9 @@ function useAllIntegrations(): Integration[] {
               type: "object",
               properties: {},
             },
+            ...(Array.isArray(action.dependsOn) && {
+              dependsOn: action.dependsOn,
+            }),
           }))
       : [];
 

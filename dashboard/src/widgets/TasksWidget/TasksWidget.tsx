@@ -219,9 +219,9 @@ function TasksWidget({
           )}
 
           <>
-            {isMobile ? (
+            {isMobile && (
               <Dialog
-                open={Boolean(selectedTask)}
+                open={false}
                 onClose={() => setSelectedTask(null)}
                 fullScreen
                 slotProps={{
@@ -257,34 +257,36 @@ function TasksWidget({
                   />
                 </DialogContent>
               </Dialog>
-            ) : (
-              <Card
+            )}
+
+            <Card
+              sx={{
+                width: "100%",
+                borderRadius: 2,
+                border: "1px solid",
+                borderColor: "divider",
+                minHeight: "calc(100vh - 380px)",
+                overflow: "hidden",
+                display: "flex",
+              }}
+            >
+              <Box
                 sx={{
-                  borderRadius: 2,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  minHeight: "calc(100vh - 380px)",
-                  overflow: "hidden",
-                  display: { xs: "none", md: "block" },
+                  width: "100%",
+                  p: 2,
+                  maxHeight: "calc(100vh - 380px)",
+                  overflow: "auto",
                 }}
               >
-                <Box
-                  sx={{
-                    p: 2,
-                    maxHeight: "calc(100vh - 380px)",
-                    overflow: "auto",
-                  }}
-                >
-                  <TaskDetails
-                    task={selectedTask}
-                    steps={steps}
-                    getSteps={getSteps}
-                    isExpanded={detailsExpanded}
-                    onToggleExpand={() => setDetailsExpanded((prev) => !prev)}
-                  />
-                </Box>
-              </Card>
-            )}
+                <TaskDetails
+                  task={selectedTask}
+                  steps={steps}
+                  getSteps={getSteps}
+                  isExpanded={detailsExpanded}
+                  onToggleExpand={() => setDetailsExpanded((prev) => !prev)}
+                />
+              </Box>
+            </Card>
           </>
         </Box>
       </Stack>

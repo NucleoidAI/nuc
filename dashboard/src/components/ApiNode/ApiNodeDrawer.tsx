@@ -16,6 +16,7 @@ import {
   Box,
   Button,
   FormControlLabel,
+  MenuItem,
   Stack,
   Switch,
   Tab,
@@ -23,14 +24,48 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+type ScheduleFrequency = "DAILY" | "WEEKLY" | "MONTHLY";
 
 type ApiNodeProperties = {
   label?: string;
   fields?: ApiField[];
   strict?: boolean;
   timeout?: number;
+  schedule?: {
+    enabled: boolean;
+    frequency?: ScheduleFrequency;
+    time?: string;
+    timezone?: string;
+    dayOfWeek?: number;
+    dayOfMonth?: number;
+  };
 };
+
+const WEEKDAYS = [
+  { value: 0, label: "Sunday" },
+  { value: 1, label: "Monday" },
+  { value: 2, label: "Tuesday" },
+  { value: 3, label: "Wednesday" },
+  { value: 4, label: "Thursday" },
+  { value: 5, label: "Friday" },
+  { value: 6, label: "Saturday" },
+];
+
+function getTimezones(): string[] {
+  const intl = Intl as { supportedValuesOf?: (key: string) => string[] };
+
+  if (typeof intl.supportedValuesOf === "function") {
+    try {
+      return intl.supportedValuesOf("timeZone");
+    } catch {
+      // fall through to default timezone
+    }
+  }
+
+  return [Intl.DateTimeFormat().resolvedOptions().timeZone];
+}
 
 export default function ApiNodeDrawer({
   open,
@@ -56,9 +91,22 @@ export default function ApiNodeDrawer({
   const [fields, setFields] = useState<ApiField[]>([]);
   const [strict, setStrict] = useState(false);
   const [timeoutDraft, setTimeoutDraft] = useState(String(API_TIMEOUT_DEFAULT));
-  const [activeTab, setActiveTab] = useState<"node" | "fields" | "settings">(
-    "node"
+  const [activeTab, setActiveTab] = useState<
+    "node" | "fields" | "settings" | "schedule"
+  >("node");
+
+  const defaultTimezone = useMemo(
+    () => Intl.DateTimeFormat().resolvedOptions().timeZone,
+    []
   );
+  const timezones = useMemo(() => getTimezones(), []);
+  const [scheduleEnabled, setScheduleEnabled] = useState(false);
+  const [scheduleFrequency, setScheduleFrequency] =
+    useState<ScheduleFrequency>("DAILY");
+  const [scheduleTime, setScheduleTime] = useState("09:00");
+  const [scheduleTimezone, setScheduleTimezone] = useState(defaultTimezone);
+  const [scheduleDayOfWeek, setScheduleDayOfWeek] = useState(1);
+  const [scheduleDayOfMonth, setScheduleDayOfMonth] = useState(1);
 
   useEffect(() => {
     if (!open || !node) return;
@@ -68,7 +116,15 @@ export default function ApiNodeDrawer({
     setStrict(Boolean(properties.strict));
     setTimeoutDraft(String(properties.timeout ?? API_TIMEOUT_DEFAULT));
     setActiveTab("node");
-  }, [open, node]);
+
+    const schedule = properties.schedule;
+    setScheduleEnabled(Boolean(schedule?.enabled));
+    setScheduleFrequency(schedule?.frequency ?? "DAILY");
+    setScheduleTime(schedule?.time ?? "09:00");
+    setScheduleTimezone(schedule?.timezone ?? defaultTimezone);
+    setScheduleDayOfWeek(schedule?.dayOfWeek ?? 1);
+    setScheduleDayOfMonth(schedule?.dayOfMonth ?? 1);
+  }, [open, node, defaultTimezone]);
 
   const timeoutValue = Number(timeoutDraft);
   const timeoutInvalid =
@@ -78,6 +134,9 @@ export default function ApiNodeDrawer({
       timeoutValue > API_TIMEOUT_MAX);
   const errors = apiFieldErrors(fields);
   const endpoint = `${config.api}/execute/${blueprintId ?? ":blueprintId"}`;
+  const selectMenuProps = {
+    sx: { zIndex: (theme) => theme.zIndex.modal + 3 },
+  };
 
   return (
     <DrawerLayout
@@ -114,6 +173,7 @@ export default function ApiNodeDrawer({
               sx={timeoutInvalid ? { color: "warning.main" } : undefined}
             />
           )}
+          {isStart && <Tab label="Schedule" value="schedule" />}
         </Tabs>
 
         <Box sx={{ flex: 1, overflowY: "auto", pb: 2 }}>
@@ -241,6 +301,126 @@ export default function ApiNodeDrawer({
               </Stack>
             </Box>
           )}
+
+          {isStart && (
+            <Box sx={{ display: activeTab === "schedule" ? "block" : "none" }}>
+              <Stack spacing={2} sx={{ pt: 1 }}>
+                <FormControlLabel
+                  control={
+                    <Switch
+                      checked={scheduleEnabled}
+                      onChange={(event) =>
+                        setScheduleEnabled(event.target.checked)
+                      }
+                    />
+                  }
+                  label="Run on a schedule"
+                />
+                {scheduleEnabled && (
+                  <>
+                    <TextField
+                      select
+                      size="small"
+                      label="Frequency"
+                      value={scheduleFrequency}
+                      onChange={(event) =>
+                        setScheduleFrequency(
+                          event.target.value as ScheduleFrequency
+                        )
+                      }
+                      fullWidth
+                      SelectProps={{ MenuProps: selectMenuProps }}
+                    >
+                      <MenuItem value="DAILY">Daily</MenuItem>
+                      <MenuItem value="WEEKLY">Weekly</MenuItem>
+                      <MenuItem value="MONTHLY">Monthly</MenuItem>
+                    </TextField>
+
+                    {scheduleFrequency === "WEEKLY" && (
+                      <TextField
+                        select
+                        size="small"
+                        label="Day of week"
+                        value={scheduleDayOfWeek}
+                        onChange={(event) =>
+                          setScheduleDayOfWeek(Number(event.target.value))
+                        }
+                        fullWidth
+                        SelectProps={{ MenuProps: selectMenuProps }}
+                      >
+                        {WEEKDAYS.map((day) => (
+                          <MenuItem key={day.value} value={day.value}>
+                            {day.label}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+
+                    {scheduleFrequency === "MONTHLY" && (
+                      <TextField
+                        select
+                        size="small"
+                        label="Day of month"
+                        value={scheduleDayOfMonth}
+                        onChange={(event) =>
+                          setScheduleDayOfMonth(Number(event.target.value))
+                        }
+                        fullWidth
+                        SelectProps={{ MenuProps: selectMenuProps }}
+                      >
+                        {Array.from(
+                          { length: 31 },
+                          (_, index) => index + 1
+                        ).map((day) => (
+                          <MenuItem key={day} value={day}>
+                            {day}
+                          </MenuItem>
+                        ))}
+                      </TextField>
+                    )}
+
+                    <TextField
+                      size="small"
+                      type="time"
+                      label="Time"
+                      value={scheduleTime}
+                      onChange={(event) => setScheduleTime(event.target.value)}
+                      InputLabelProps={{ shrink: true }}
+                      fullWidth
+                    />
+
+                    <TextField
+                      select
+                      size="small"
+                      label="Time zone"
+                      value={scheduleTimezone}
+                      onChange={(event) =>
+                        setScheduleTimezone(event.target.value)
+                      }
+                      fullWidth
+                      SelectProps={{
+                        MenuProps: {
+                          ...selectMenuProps,
+                          PaperProps: { sx: { maxHeight: 320 } },
+                        },
+                      }}
+                    >
+                      {timezones.map((timezone) => (
+                        <MenuItem key={timezone} value={timezone}>
+                          {timezone}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+
+                    <Typography variant="caption" color="text.secondary">
+                      Each scheduled execution creates a new task, visible in
+                      Tasks.
+                    </Typography>
+                  </>
+                )}
+              </Stack>
+            </Box>
+          )}
         </Box>
 
         <Box sx={{ pt: 2, borderTop: 1, borderColor: "divider" }}>
@@ -249,17 +429,42 @@ export default function ApiNodeDrawer({
             variant="contained"
             fullWidth
             disabled={
-              !label || errors.length > 0 || (isStart && timeoutInvalid)
+              !label ||
+              errors.length > 0 ||
+              (isStart && timeoutInvalid) ||
+              (isStart && scheduleEnabled && !scheduleTime)
             }
-            onClick={() =>
+            onClick={() => {
+              const schedule: {
+                enabled: boolean;
+                frequency?: ScheduleFrequency;
+                time?: string;
+                timezone?: string;
+                dayOfWeek?: number;
+                dayOfMonth?: number;
+              } = scheduleEnabled
+                ? {
+                    enabled: true,
+                    frequency: scheduleFrequency,
+                    time: scheduleTime,
+                    timezone: scheduleTimezone,
+                    ...(scheduleFrequency === "WEEKLY"
+                      ? { dayOfWeek: scheduleDayOfWeek }
+                      : {}),
+                    ...(scheduleFrequency === "MONTHLY"
+                      ? { dayOfMonth: scheduleDayOfMonth }
+                      : {}),
+                  }
+                : { enabled: false };
+
               onSave(
                 isStart
                   ? json
-                    ? { label, fields, strict }
-                    : { label, fields, strict, timeout: timeoutValue }
+                    ? { label, fields, strict, schedule }
+                    : { label, fields, strict, timeout: timeoutValue, schedule }
                   : { label, fields }
-              )
-            }
+              );
+            }}
           >
             Save Schema
           </Button>

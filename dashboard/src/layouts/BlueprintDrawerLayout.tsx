@@ -6,6 +6,7 @@ import BlueprintKnowledge from "../components/BlueprintKnowledge/BlueprintKnowle
 import type { BlueprintMode } from "../components/ApiNode/apiNodes";
 import BlueprintSkill from "../components/BlueprintSkill/BlueprintSkill";
 import CloseIcon from "@mui/icons-material/Close";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import { DrawerLayout } from "@canmingir/link/layouts";
 import { FlowDefinition } from "../components/BlueprintFlow/helper";
 import HorizontalSplitIcon from "@mui/icons-material/HorizontalSplit";
@@ -18,6 +19,7 @@ import SupervisingChat from "../components/SupervisingChat";
 import useBlueprint from "../hooks/useBlueprint";
 import useBlueprintLogic from "../hooks/useBlueprintLogic";
 import useSupervisings from "../hooks/useSupervisings";
+
 import {
   Box,
   Dialog,
@@ -25,7 +27,12 @@ import {
   Fab,
   Grid,
   IconButton,
+  InputBase,
   List,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
   SvgIcon,
   Tooltip,
   Typography,
@@ -146,6 +153,57 @@ const BlueprintDrawerLayout = ({
   const [selectedLogicRuleId, setSelectedLogicRuleId] = useState<string | null>(
     null
   );
+  const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
+  const [menuRuleId, setMenuRuleId] = useState<string | null>(null);
+  const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState("");
+
+  const closeMenu = () => {
+    setMenuAnchorEl(null);
+    setMenuRuleId(null);
+  };
+  const handleDeleteLogic = () => {
+    if (!menuRuleId) return;
+
+    const index = logicRules.findIndex((rule) => rule.id === menuRuleId);
+    const remaining = logicRules.filter((rule) => rule.id !== menuRuleId);
+    setLogicRules(remaining);
+
+    if (menuRuleId === selectedLogicRuleId) {
+      const next = remaining[index] ?? remaining[index - 1] ?? null;
+      setSelectedLogicRuleId(next ? next.id : null);
+    }
+
+    closeMenu();
+  };
+  const startRename = () => {
+    const rule = logicRules.find((r) => r.id === menuRuleId);
+    if (!rule) return;
+    closeMenu();
+    setTimeout(() => {
+      setEditingRuleId(rule.id);
+      setDraftName(rule.name);
+    }, 0);
+  };
+
+  const saveRename = () => {
+    const name = draftName.trim();
+    const isDuplicate = logicRules.some(
+      (rule) =>
+        rule.id !== editingRuleId &&
+        rule.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (name && !isDuplicate) {
+      setLogicRules((prev) =>
+        prev.map((rule) =>
+          rule.id === editingRuleId ? { ...rule, name } : rule
+        )
+      );
+    }
+
+    setEditingRuleId(null);
+  };
   const selectedLogicRule = logicRules.find(
     (rule) => rule.id === selectedLogicRuleId
   );
@@ -583,22 +641,108 @@ const BlueprintDrawerLayout = ({
                           rule.id === selectedLogicRuleId
                             ? theme.palette.action.selected
                             : theme.palette.action.hover,
+
+                        "&:hover .logic-more-button": {
+                          visibility: "visible",
+                        },
                       }}
                     >
-                      <Typography
-                        sx={{
-                          display: "-webkit-box",
-                          WebkitBoxOrient: "vertical",
-                          WebkitLineClamp: 2,
-                          overflow: "hidden",
+                      {editingRuleId === rule.id ? (
+                        <InputBase
+                          autoFocus
+                          value={draftName}
+                          onChange={(e) => setDraftName(e.target.value)}
+                          onBlur={saveRename}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") saveRename();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          sx={{ flex: 1, typography: "body2" }}
+                        />
+                      ) : (
+                        <Typography
+                          sx={{
+                            flex: 1,
+                            display: "-webkit-box",
+                            WebkitBoxOrient: "vertical",
+                            WebkitLineClamp: 2,
+                            overflow: "hidden",
+                          }}
+                          variant="body2"
+                        >
+                          {rule.name}
+                        </Typography>
+                      )}
+                      <IconButton
+                        className="logic-more-button"
+                        size="small"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMenuAnchorEl(e.currentTarget);
+                          setMenuRuleId(rule.id);
                         }}
-                        variant="body2"
+                        sx={{
+                          visibility:
+                            rule.id === selectedLogicRuleId ||
+                            rule.id === menuRuleId
+                              ? "visible"
+                              : "hidden",
+                        }}
                       >
-                        {rule.name}
-                      </Typography>
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                        >
+                          <path
+                            fill="currentColor"
+                            d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
+                          />
+                        </svg>
+                      </IconButton>
                     </Box>
                   ))}
                 </List>
+                <Menu
+                  anchorEl={menuAnchorEl}
+                  open={Boolean(menuAnchorEl)}
+                  onClose={closeMenu}
+                  disableRestoreFocus
+                  sx={{ zIndex: (theme) => theme.zIndex.modal + 3 }}
+                >
+                  <MenuItem onClick={startRename}>
+                    <ListItemIcon>
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        width="20"
+                        height="20"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1" />
+                        <path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5" />
+                        <path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1" />
+                        <path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7" />
+                        <path d="M9 7v10" />
+                      </svg>
+                    </ListItemIcon>
+                    <ListItemText>Rename</ListItemText>
+                  </MenuItem>
+                  <MenuItem
+                    onClick={handleDeleteLogic}
+                    sx={{ color: "error.main" }}
+                  >
+                    <ListItemIcon sx={{ color: "error.main" }}>
+                      <DeleteOutlineIcon fontSize="small" />
+                    </ListItemIcon>
+                    <ListItemText>Delete logic</ListItemText>
+                  </MenuItem>
+                </Menu>
               </Box>
 
               <Box

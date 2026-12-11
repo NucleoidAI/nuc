@@ -274,6 +274,17 @@ export function parseByNodeRef(
   return { sourceNodeId: match[1], sourceField: match[2] ?? "result" };
 }
 
+const ENVIRONMENT_REF_PATTERN = /^environment\.([A-Za-z_][A-Za-z0-9_]*)$/;
+
+export function parseEnvironmentRef(value: unknown): string | null {
+  if (!isRefValue(value)) return null;
+  return value.$ref.match(ENVIRONMENT_REF_PATTERN)?.[1] ?? null;
+}
+
+export function buildEnvironmentRef(key: string) {
+  return { $ref: `environment.${key}` };
+}
+
 export function buildByNodeRef(sourceNodeId: string, sourceField: string) {
   return {
     $ref:

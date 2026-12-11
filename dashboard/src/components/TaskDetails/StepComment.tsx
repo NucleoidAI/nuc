@@ -3,7 +3,7 @@ import React from "react";
 import { Box, Tooltip, Typography } from "@mui/material";
 
 const REF_PATTERN =
-  "(?:inherited_steps|steps|session_variables|byNode)(?:\\[\\d+\\]|\\.[\\w-]+)+";
+  "(?:inherited_steps|steps|session_variables|environment|byNode)(?:\\[\\d+\\]|\\.[\\w-]+)+";
 
 const escapeRegExp = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

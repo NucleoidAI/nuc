@@ -1,8 +1,13 @@
 import MarkdownRenderer from "../MarkdownRenderer/MarkdownRenderer";
-import { isRefValue } from "../BlueprintFlow/helper";
+import { useEnvironmentKeys } from "../../hooks/useEnvironments";
 import { useState } from "react";
 
 import { Box, MenuItem, Stack, TextField, Typography } from "@mui/material";
+import {
+  buildEnvironmentRef,
+  isRefValue,
+  parseEnvironmentRef,
+} from "../BlueprintFlow/helper";
 
 type InputSchema = {
   type: string;
@@ -87,6 +92,7 @@ export default function NodeInputValues({
   menuZIndexOffset?: number;
 }) {
   const [editingField, setEditingField] = useState<string | null>(null);
+  const environmentKeys = useEnvironmentKeys();
   if (!Object.keys(properties).length) return null;
   return (
     <Stack spacing={2} sx={{ mb: 2 }}>
@@ -102,8 +108,14 @@ export default function NodeInputValues({
           field
         );
         const isReference = isRefValue(value);
+        const environmentKey = parseEnvironmentRef(value);
         let mode = hasValue ? "fixed" : "automatic";
         if (isReference) mode = "reference";
+        if (environmentKey) mode = "environment";
+        const keyOptions =
+          environmentKey && !environmentKeys.includes(environmentKey)
+            ? [...environmentKeys, environmentKey]
+            : environmentKeys;
         const error = getInputError({ parameters, field, schema });
         return (
           <Stack key={field} spacing={1}>
@@ -124,6 +136,8 @@ export default function NodeInputValues({
               onChange={(event) => {
                 const next = { ...parameters };
                 if (event.target.value === "automatic") delete next[field];
+                else if (event.target.value === "environment")
+                  next[field] = buildEnvironmentRef(keyOptions[0]);
                 else
                   next[field] = schema.enum?.[0] ?? defaultValue(schema.type);
                 onChange(next);
@@ -131,10 +145,46 @@ export default function NodeInputValues({
             >
               <MenuItem value="automatic">Automatic</MenuItem>
               <MenuItem value="fixed">Fixed value</MenuItem>
-              {isReference && (
+              {Boolean(keyOptions.length) && (
+                <MenuItem value="environment">Environment variable</MenuItem>
+              )}
+              {isReference && !environmentKey && (
                 <MenuItem value="reference">Connected output</MenuItem>
               )}
             </TextField>
+            {mode === "environment" && (
+              <TextField
+                select
+                size="small"
+                label="Variable"
+                value={environmentKey}
+                error={!environmentKeys.includes(environmentKey)}
+                helperText={
+                  environmentKeys.includes(environmentKey)
+                    ? "Resolved from the run's team environment."
+                    : "No environment defines this variable."
+                }
+                SelectProps={{
+                  MenuProps: {
+                    sx: {
+                      zIndex: (theme) => theme.zIndex.modal + menuZIndexOffset,
+                    },
+                  },
+                }}
+                onChange={(event) =>
+                  onChange({
+                    ...parameters,
+                    [field]: buildEnvironmentRef(event.target.value),
+                  })
+                }
+              >
+                {keyOptions.map((key) => (
+                  <MenuItem key={key} value={key}>
+                    {key}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
             {mode === "fixed" &&
               (Boolean(schema.enum?.length) ||
                 schema.type !== "string" ||

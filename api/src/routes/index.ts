@@ -4,6 +4,7 @@ import blueprintApi from "./blueprintApi";
 import blueprintChat from "./blueprintChat";
 import blueprints from "./blueprints";
 import engines from "./engines";
+import environments from "./environments";
 import knowledge from "./knowledge";
 import llmLogs from "./llmLogs";
 import logicRules from "./logicRules";
@@ -44,6 +45,7 @@ const routes: Route[] = [
   { path: "/llm-logs", router: llmLogs },
   { path: "/model-pricings", router: modelPricings },
   { path: "/engines", router: engines },
+  { path: "/environments", router: environments },
   { path: "/organizations", router: organizations },
   { path: "/statistics", router: statistics },
   { path: "/agents", router: agents },

@@ -1,0 +1,1141 @@
+{
+  "sequence": 24,
+  "seed": [
+    {
+      "id": "97b8226c-be89-55cb-bec3-9e3e2953ee49",
+      "teamId": "488edd32-93cd-491f-a108-f872e39517cc",
+      "name": "No environment",
+      "isDefault": true,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2025-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "ba88b3a2-efd4-59c3-939a-1e6badde06cb",
+      "teamId": "488edd32-93cd-491f-a108-f872e39517cc",
+      "name": "local",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "06874af0-92b4-5004-b5a4-19ae11fba9e6",
+      "teamId": "488edd32-93cd-491f-a108-f872e39517cc",
+      "name": "land",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "https://sn.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "https://ad.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "https://db.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "https://pay.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "https://ship.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "https://erp.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "https://mail.nuc.land",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "id": "b2885c13-6368-556d-be3d-a4ebb4ce80e5",
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "name": "No environment",
+      "isDefault": true,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2025-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "1c601a8d-babf-5b99-a7dc-6afbcb084f15",
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "name": "local",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "0cb99eea-d7a8-5f5d-9a2b-eb9e57f89305",
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "name": "land",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "https://sn.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "https://ad.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "https://db.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "https://pay.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "https://ship.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "https://erp.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "https://mail.nuc.land",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "id": "cddb717d-2b5a-5c08-98e1-7a11c58c01c8",
+      "teamId": "b1f3c7a2-5d48-4c91-9e07-2a6db8f41c35",
+      "name": "No environment",
+      "isDefault": true,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2025-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "55d18b98-8a81-5240-abda-af86faf4e3c3",
+      "teamId": "b1f3c7a2-5d48-4c91-9e07-2a6db8f41c35",
+      "name": "local",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "ab3fefbe-15cb-548c-8b6f-60f22f2519c1",
+      "teamId": "b1f3c7a2-5d48-4c91-9e07-2a6db8f41c35",
+      "name": "land",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "https://sn.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "https://ad.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "https://db.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "https://pay.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "https://ship.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "https://erp.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "https://mail.nuc.land",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "id": "1a99823a-191d-53c5-adaa-4efe4c641d4a",
+      "teamId": "cb16e069-6214-47f1-9922-1f7fe7629525",
+      "name": "No environment",
+      "isDefault": true,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2025-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "6be86356-97e9-5149-83fc-ecdad4f05856",
+      "teamId": "cb16e069-6214-47f1-9922-1f7fe7629525",
+      "name": "local",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "48d1117c-22d0-5e18-8219-f721b98e0f3e",
+      "teamId": "cb16e069-6214-47f1-9922-1f7fe7629525",
+      "name": "land",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "https://sn.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "https://ad.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "https://db.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "https://pay.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "https://ship.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "https://erp.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "https://mail.nuc.land",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "id": "a665b494-05fe-56a5-883c-a1f6cbce0cbe",
+      "teamId": "add6dfa4-45ba-4da2-bc5c-5a529610b52f",
+      "name": "No environment",
+      "isDefault": true,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2025-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "e2970869-a87c-567e-9771-2e0bcfa2dec8",
+      "teamId": "add6dfa4-45ba-4da2-bc5c-5a529610b52f",
+      "name": "local",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "4bd47c0d-d6c2-5094-a7c6-caa91dd0bfc4",
+      "teamId": "add6dfa4-45ba-4da2-bc5c-5a529610b52f",
+      "name": "land",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "https://sn.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "https://ad.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "https://db.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "https://pay.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "https://ship.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "https://erp.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "https://mail.nuc.land",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "id": "3aa8fcc9-2606-5ecb-8682-9ec1412b1d3a",
+      "teamId": "e6d4744d-a11b-4c75-acad-e24a02903729",
+      "name": "No environment",
+      "isDefault": true,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2025-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "43a9b667-9f75-53a3-b7d4-b68d12d6ec9b",
+      "teamId": "e6d4744d-a11b-4c75-acad-e24a02903729",
+      "name": "local",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "e32927b1-3cc3-593e-b4e2-c36822ec8dd6",
+      "teamId": "e6d4744d-a11b-4c75-acad-e24a02903729",
+      "name": "land",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "https://sn.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "https://ad.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "https://db.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "https://pay.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "https://ship.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "https://erp.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "https://mail.nuc.land",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "id": "2c37a390-4a17-5241-8cf6-5f8f1e7eb22d",
+      "teamId": "0c756054-2d28-4f87-9b12-8023a79136a5",
+      "name": "No environment",
+      "isDefault": true,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2025-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "9a93770c-f727-52d1-ae10-426f327c2457",
+      "teamId": "0c756054-2d28-4f87-9b12-8023a79136a5",
+      "name": "local",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "20e5f1dd-b595-5fbb-823a-ec4e6cc931cd",
+      "teamId": "0c756054-2d28-4f87-9b12-8023a79136a5",
+      "name": "land",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "https://sn.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "https://ad.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "https://db.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "https://pay.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "https://ship.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "https://erp.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "https://mail.nuc.land",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:01.000Z"
+    },
+    {
+      "id": "1dafb60d-0ca3-5323-95bc-6d712c3c9b7d",
+      "teamId": "21d2530b-4657-4ac0-b8cd-1a9f82786e32",
+      "name": "No environment",
+      "isDefault": true,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2025-12-31T23:59:59.000Z"
+    },
+    {
+      "id": "4d0c31af-4b2d-5de3-8ede-c1c770b037e0",
+      "teamId": "21d2530b-4657-4ac0-b8cd-1a9f82786e32",
+      "name": "local",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "http://localhost:5199",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "http://localhost:5200",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "http://localhost:5203",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "http://localhost:5204",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "http://localhost:5205",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "http://localhost:5206",
+          "secret": false
+        },
+        {
+          "key": "AS400_API_URL",
+          "value": "http://localhost:5207",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "http://localhost:5209",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "5dfe0bd7-13a6-5fa1-a47f-14cf7d00563c",
+      "teamId": "21d2530b-4657-4ac0-b8cd-1a9f82786e32",
+      "name": "land",
+      "isDefault": false,
+      "variables": [
+        {
+          "key": "SERVICENOW_API_URL",
+          "value": "https://sn.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ACTIVE_DIRECTORY_API_URL",
+          "value": "https://ad.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "ORACLE_API_URL",
+          "value": "https://db.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "STRIPE_API_URL",
+          "value": "https://pay.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "FEDEX_API_URL",
+          "value": "https://ship.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "SAP_API_URL",
+          "value": "https://erp.nuc.land",
+          "secret": false
+        },
+        {
+          "key": "MAIL_API_URL",
+          "value": "https://mail.nuc.land",
+          "secret": false
+        }
+      ],
+      "createdAt": "2026-01-01T00:00:01.000Z"
+    }
+  ]
+}

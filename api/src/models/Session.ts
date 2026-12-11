@@ -33,6 +33,10 @@ class Session extends Model {
   declare blueprintId: string | null;
 
   @AllowNull(true)
+  @Column(DataType.UUID)
+  declare environmentId: string | null;
+
+  @AllowNull(true)
   @Column(DataType.JSON)
   declare variables: Record<string, unknown> | null;
 

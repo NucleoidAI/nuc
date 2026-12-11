@@ -1,3 +1,4 @@
+import environmentFn from "../functions/environment";
 import platform from "@canmingir/link-express";
 
 async function init() {
@@ -255,12 +256,17 @@ async function init() {
   });
 
   // Hooks
+  models.Project.addHook("afterCreate", async (project) => {
+    await environmentFn.createDefault({ teamId: project.getDataValue("id") });
+  });
+
   models.Project.addHook("beforeDestroy", async (project) => {
     const projectId = project.getDataValue("id");
 
     await models.Agent.destroy({ where: { teamId: projectId } });
     await models.AgentKnowledge.destroy({ where: { teamId: projectId } });
     await models.TeamDetails.destroy({ where: { id: projectId } });
+    await models.Environment.destroy({ where: { teamId: projectId } });
   });
 
   models.Agent.addHook("beforeDestroy", async (agent) => {

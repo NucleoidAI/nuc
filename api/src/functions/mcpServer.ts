@@ -8,19 +8,11 @@ import catalog from "../mcps";
 import MCPProvider from "../models/MCPProvider";
 import MCPServer from "../models/MCPServer";
 import MCPServerAssignment from "../models/MCPServerAssignment";
-import MCPServerEnv from "../models/MCPServerEnv";
 import { Op } from "sequelize";
 
 type Scope = {
   teamId?: string | null;
   agentId?: string | null;
-};
-
-type ScopedEntry = {
-  key: string;
-  value: string;
-  teamId: string | null;
-  agentId: string | null;
 };
 
 async function assertScopeBelongsToTeam({
@@ -230,214 +222,15 @@ async function listAssignments({ serverId }: { serverId: string }) {
   return MCPServerAssignment.findAll({ where: { serverId } });
 }
 
-function scopeWeight(entry: ScopedEntry): number {
-  if (entry.agentId) {
-    return 2;
-  }
-
-  if (entry.teamId) {
-    return 1;
-  }
-
-  return 0;
-}
-
-function mergeByScope({
-  entries,
-  teamId,
-  agentId,
-}: { entries: ScopedEntry[] } & Scope): Record<string, string> {
-  const applicable = entries.filter(
-    (entry) =>
-      (entry.teamId || entry.agentId) &&
-      (!entry.teamId || entry.teamId === teamId) &&
-      (!entry.agentId || entry.agentId === agentId)
-  );
-
-  return [...applicable]
-    .sort((a, b) => scopeWeight(a) - scopeWeight(b))
-    .reduce<Record<string, string>>((merged, entry) => {
-      merged[entry.key] = entry.value;
-      return merged;
-    }, {});
-}
-
-async function setEnv({
-  serverId,
-  key,
-  value,
-  teamId,
-  agentId,
-}: { serverId: string; key: string; value: string } & Scope) {
-  if (!teamId && !agentId) {
-    throw new Error("MCP_SERVER_ENV_SCOPE_REQUIRED");
-  }
-
-  const existing = await MCPServerEnv.findOne({
-    where: {
-      serverId,
-      key,
-      teamId: teamId ?? null,
-      agentId: agentId ?? null,
-    },
-  });
-
-  if (existing) {
-    return existing.update({ value });
-  }
-
-  return MCPServerEnv.create({ serverId, key, value, teamId, agentId });
-}
-
-async function listEnvs({
-  serverId,
-  teamId,
-  agentId,
-}: { serverId: string } & Scope) {
-  const agentInstance = agentId ? await Agent.findByPk(agentId) : null;
-  const scopedTeamId = agentId ? agentInstance?.teamId ?? null : teamId ?? null;
-
-  const scopes: Record<string, unknown>[] = [];
-
-  if (scopedTeamId) {
-    scopes.push({ teamId: scopedTeamId, agentId: null });
-  }
-
-  if (agentId) {
-    scopes.push({ agentId });
-  }
-
-  return MCPServerEnv.findAll({
-    where: { serverId, [Op.or]: scopes },
-  });
-}
-
-async function deleteEnv({
-  serverId,
-  key,
-  teamId,
-  agentId,
-}: { serverId: string; key: string } & Scope) {
-  const env = await MCPServerEnv.findOne({
-    where: {
-      serverId,
-      key,
-      teamId: teamId ?? null,
-      agentId: agentId ?? null,
-    },
-  });
-
-  if (!env) {
-    throw new NotFoundError();
-  }
-
-  await env.destroy();
-}
-
-async function resolveEnv({
-  serverId,
-  teamId,
-  agentId,
-}: { serverId: string } & Scope): Promise<Record<string, string>> {
-  if (!teamId && !agentId) {
-    throw new Error("MCP_SERVER_ENV_SCOPE_REQUIRED");
-  }
-
-  const entries = await MCPServerEnv.findAll({ where: { serverId } });
-
-  return mergeByScope({ entries, teamId, agentId });
-}
-
-const PROCESS_ENV_PATTERN = /^MCP_([A-Za-z0-9-]+)__([A-Za-z0-9_]+)$/;
-
-function parseProcessEnv(env: NodeJS.ProcessEnv) {
-  return Object.entries(env).flatMap(([name, value]) => {
-    const match = PROCESS_ENV_PATTERN.exec(name);
-
-    if (!match || !value) {
-      return [];
-    }
-
-    return [{ serverId: match[1].toLowerCase(), key: match[2], value }];
-  });
-}
-
-async function targetScopes({
-  serverId,
-  teamId,
-  agentId,
-  assignServers,
-}: { serverId: string; assignServers: boolean } & Scope): Promise<Scope[]> {
-  if (agentId || teamId) {
-    if (assignServers) {
-      await assign({ serverId, teamId, agentId });
-    }
-
-    return [agentId ? { agentId } : { teamId }];
-  }
-
-  const [assignments, entries] = await Promise.all([
-    MCPServerAssignment.findAll({ where: { serverId, agentId: null } }),
-    MCPServerEnv.findAll({ where: { serverId, agentId: null } }),
-  ]);
-
-  const teamIds = new Set(
-    [...assignments, ...entries]
-      .map((instance) => instance.teamId)
-      .filter((id): id is string => Boolean(id))
-  );
-
-  return [...teamIds].map((id) => ({ teamId: id }));
-}
-
-async function applyProcessEnv(env: NodeJS.ProcessEnv = process.env) {
-  const pairs = parseProcessEnv(env);
-  const teamId = env.MCP_TEAM_ID || null;
-  const agentId = env.MCP_AGENT_ID || null;
-  const assignServers = env.MCP_ASSIGN_SERVERS === "true";
-
-  const applied: string[] = [];
-  const skipped: string[] = [];
-
-  for (const { serverId, key, value } of pairs) {
-    const serverInstance = await MCPServer.findByPk(serverId);
-
-    if (!serverInstance) {
-      skipped.push(`${serverId}.${key}`);
-      continue;
-    }
-
-    const scopes = await targetScopes({
-      serverId,
-      teamId,
-      agentId,
-      assignServers,
-    });
-
-    for (const scope of scopes) {
-      await setEnv({ serverId, key, value, ...scope });
-    }
-
-    applied.push(`${serverId}.${key} → ${scopes.length} scope(s)`);
-  }
-
-  return { applied, skipped };
-}
-
 export default {
-  applyProcessEnv,
   assertAssigned,
   assertScopeBelongsToTeam,
   assign,
   createServer,
-  deleteEnv,
   getServer,
   listAssignedServerIds,
   listAssignments,
-  listEnvs,
   listServers,
   listTools,
-  resolveEnv,
-  setEnv,
   unassign,
 };

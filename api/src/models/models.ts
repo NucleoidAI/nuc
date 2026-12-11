@@ -84,17 +84,6 @@ async function init() {
     foreignKey: "agentId",
   });
 
-  // MCPServer <-> MCPServerEnv
-  models.MCPServer.hasMany(models.MCPServerEnv, {
-    foreignKey: "serverId",
-    as: "envs",
-    onDelete: "CASCADE",
-  });
-  models.MCPServerEnv.belongsTo(models.MCPServer, {
-    foreignKey: "serverId",
-    as: "server",
-  });
-
   // AgentKnowledge associations
   models.AgentKnowledge.belongsTo(models.Project, {
     foreignKey: "teamId",
@@ -277,13 +266,11 @@ async function init() {
       where: { agentId },
     });
     await models.MCPServerAssignment.destroy({ where: { agentId } });
-    await models.MCPServerEnv.destroy({ where: { agentId } });
   });
 
   models.MCPServer.addHook("beforeDestroy", async (server) => {
     const serverId = server.getDataValue("id");
 
-    await models.MCPServerEnv.destroy({ where: { serverId } });
     await models.MCPServerAssignment.destroy({ where: { serverId } });
   });
 

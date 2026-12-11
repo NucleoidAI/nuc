@@ -74,45 +74,4 @@ router.delete("/:projectId/mcp-servers/:serverId", async (req, res) => {
   res.status(204).end();
 });
 
-router.get("/:projectId/mcp-servers/:serverId/envs", async (req, res) => {
-  const { projectId: sessionTeamId } = req.session;
-  const { projectId: teamId, serverId } = req.params;
-
-  await mcpServer.assertScopeBelongsToTeam({ teamId, sessionTeamId });
-  await mcpServer.getServer({ serverId });
-
-  const envs = await mcpServer.listEnvs({ serverId, teamId });
-
-  res.json(envs);
-});
-
-router.put("/:projectId/mcp-servers/:serverId/envs/:key", async (req, res) => {
-  const { projectId: sessionTeamId } = req.session;
-  const { projectId: teamId, serverId } = req.params;
-  const key = Joi.attempt(req.params.key, schemas.MCPServer.env.key);
-  const { value } = Joi.attempt(req.body, schemas.MCPServer.env.set);
-
-  await mcpServer.assertScopeBelongsToTeam({ teamId, sessionTeamId });
-  await mcpServer.getServer({ serverId });
-
-  const env = await mcpServer.setEnv({ serverId, key, value, teamId });
-
-  res.json(env);
-});
-
-router.delete(
-  "/:projectId/mcp-servers/:serverId/envs/:key",
-  async (req, res) => {
-    const { projectId: sessionTeamId } = req.session;
-    const { projectId: teamId, serverId } = req.params;
-    const key = Joi.attempt(req.params.key, schemas.MCPServer.env.key);
-
-    await mcpServer.assertScopeBelongsToTeam({ teamId, sessionTeamId });
-
-    await mcpServer.deleteEnv({ serverId, key, teamId });
-
-    res.status(204).end();
-  }
-);
-
 export default router;

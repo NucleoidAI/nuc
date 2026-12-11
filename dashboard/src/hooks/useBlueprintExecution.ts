@@ -22,7 +22,11 @@ function useBlueprintExecution() {
   }, []);
 
   const execute = useCallback(
-    async (blueprintId: string, values: Record<string, unknown>) => {
+    async (
+      blueprintId: string,
+      values: Record<string, unknown>,
+      environmentName?: string
+    ) => {
       const run = ++runRef.current;
       const active = () => run === runRef.current;
       const patch = (next: Partial<ApiCall>) => {
@@ -51,8 +55,12 @@ function useBlueprintExecution() {
       let fieldErrors: ReturnType<typeof submitError> | undefined;
 
       try {
+        const query = new URLSearchParams({
+          debug: "true",
+          ...(environmentName && { environment: environmentName }),
+        });
         const response = await http.post(
-          `/execute/${blueprintId}?debug=true`,
+          `/execute/${blueprintId}?${query}`,
           values
         );
         taskId = response.headers?.["x-task-id"] ?? taskId;
@@ -99,7 +107,8 @@ function useBlueprintExecution() {
     async (
       agentId: string,
       blueprintId: string,
-      variables: Record<string, unknown>
+      variables: Record<string, unknown>,
+      environmentId?: string
     ) => {
       const run = ++runRef.current;
       const active = () => run === runRef.current;
@@ -113,6 +122,7 @@ function useBlueprintExecution() {
           agentId,
           blueprintId,
           variables,
+          ...(environmentId && { environmentId }),
           debug: true,
         });
         taskId = data.id;

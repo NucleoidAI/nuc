@@ -5,12 +5,15 @@ import BlueprintContextDetails from "../../components/BlueprintContextDetails/Bl
 import BlueprintExecutions from "../BlueprintExecutions";
 import ChatTimeline from "./ChatTimeline";
 import { DrawerLayout } from "@canmingir/link/layouts";
+import type { Environment } from "../../hooks/useEnvironments";
+import SessionEnvironmentSelect from "./SessionEnvironmentSelect";
 import type { Theme } from "@mui/material/styles";
 import { loadApiCall } from "./apiSession";
 import useAgent from "../../hooks/useAgent";
 import useBlueprint from "../../hooks/useBlueprint";
 import useBlueprintExecution from "../../hooks/useBlueprintExecution";
 import useChatSessions from "../../hooks/useChatSessions";
+import useEnvironments from "../../hooks/useEnvironments";
 import useSession from "../../hooks/useSession";
 import useSessionSteps from "../../hooks/useSessionSteps";
 import { Box, Portal, ThemeProvider, Typography } from "@mui/material";
@@ -45,6 +48,7 @@ const AgentDevToolWidget = ({
   const [open, setOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
   const [selectedBlueprint, setSelectedBlueprint] = useState("");
+  const [environmentId, setEnvironmentId] = useState<string | null>(null);
   const [messages, setMessages] = useState([]);
   const runRef = useRef(0);
 
@@ -94,6 +98,12 @@ const AgentDevToolWidget = ({
     getSession,
     sendVariables,
   } = useSession(agentId, { debug: true, enabled: open });
+
+  const { environments } = useEnvironments();
+  const environment =
+    environments.find(({ id }) => id === environmentId) ??
+    environments.find(({ isDefault }) => isDefault);
+  const chosenEnvironment = environment?.isDefault ? undefined : environment;
 
   const { getBlueprint } = useBlueprint();
   const { Blueprint } = getBlueprint([], agentId);
@@ -162,9 +172,22 @@ const AgentDevToolWidget = ({
       runRef.current += 1;
       resetApiCall();
       setMessages([]);
-      createSession(blueprintId);
+      createSession(blueprintId, chosenEnvironment?.id);
     },
-    [createSession, resetApiCall]
+    [createSession, resetApiCall, chosenEnvironment?.id]
+  );
+
+  const handleEnvironmentChange = useCallback(
+    (next: Environment) => {
+      setEnvironmentId(next.id);
+      if (runsAsTask) return;
+      setMessages([]);
+      createSession(
+        selectedBlueprint || undefined,
+        next.isDefault ? undefined : next.id
+      );
+    },
+    [createSession, runsAsTask, selectedBlueprint]
   );
 
   useEffect(() => {
@@ -207,19 +230,19 @@ const AgentDevToolWidget = ({
 
   const handleNewSession = useCallback(() => {
     setMessages([]);
-    createSession(selectedBlueprint || undefined);
-  }, [createSession, selectedBlueprint]);
+    createSession(selectedBlueprint || undefined, chosenEnvironment?.id);
+  }, [createSession, selectedBlueprint, chosenEnvironment?.id]);
 
   const handleSubmitForm = useCallback(
     async (values: Record<string, unknown>) => {
       if (!selected) return "Select a blueprint first";
       if (selected.mode === "JSON") {
         if (!agentId) return "Select an agent first";
-        return startTask(agentId, selected.id, values);
+        return startTask(agentId, selected.id, values, chosenEnvironment?.id);
       }
-      return executeBlueprint(selected.id, values);
+      return executeBlueprint(selected.id, values, chosenEnvironment?.name);
     },
-    [selected, agentId, executeBlueprint, startTask]
+    [selected, agentId, executeBlueprint, startTask, chosenEnvironment]
   );
 
   const handleSubmitJson = useCallback(
@@ -233,7 +256,8 @@ const AgentDevToolWidget = ({
         const errors = await startTask(
           agentId,
           selected.id,
-          value as Record<string, unknown>
+          value as Record<string, unknown>,
+          chosenEnvironment?.id
         );
         return errors ? errorText(errors) : undefined;
       }
@@ -244,7 +268,7 @@ const AgentDevToolWidget = ({
         return error instanceof Error ? error.message : "Failed to send JSON";
       }
     },
-    [selected, agentId, startTask, sendVariables]
+    [selected, agentId, startTask, sendVariables, chosenEnvironment?.id]
   );
 
   const sessionSteps = useSessionSteps({
@@ -371,6 +395,20 @@ const AgentDevToolWidget = ({
                 selected && mode !== "API" ? handleSubmitJson : undefined
               }
               presetRequired
+              footer={
+                readOnly ? undefined : (
+                  <SessionEnvironmentSelect
+                    environments={environments}
+                    value={environment}
+                    helperText={
+                      runsAsTask
+                        ? "Applies to the next run."
+                        : "Changing it starts a new session."
+                    }
+                    onChange={handleEnvironmentChange}
+                  />
+                )
+              }
               panel={
                 runsAsTask ? (
                   <ApiCallPanel

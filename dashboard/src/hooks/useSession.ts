@@ -139,7 +139,7 @@ function useSession(
   }, []);
 
   const createSession = useCallback(
-    (blueprintId?: string) => {
+    (blueprintId?: string, environmentId?: string) => {
       if (socketRef.current) {
         socketRef.current.off("connect");
         socketRef.current.off("session_started");
@@ -157,6 +157,7 @@ function useSession(
         query: {
           agentId,
           ...(blueprintId ? { blueprintId } : {}),
+          ...(environmentId ? { environmentId } : {}),
           ...(debug ? { debug: "true" } : {}),
         },
       });

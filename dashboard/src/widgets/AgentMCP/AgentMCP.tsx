@@ -18,11 +18,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import type {
-  MCPServer,
-  MCPServerEnv,
-  MCPTool,
-} from "../../hooks/useMCPServers";
+import type { MCPServer, MCPTool } from "../../hooks/useMCPServers";
 
 const FALLBACK_ICON = "mdi:server-network";
 
@@ -34,16 +30,8 @@ const AgentMCP = ({ agent }: { agent?: { id: string; name: string } }) => {
     [agent, teamId]
   );
 
-  const {
-    assign,
-    deleteEnv,
-    getAllServers,
-    getAssignedServers,
-    getProviders,
-    listEnvs,
-    listTools,
-    setEnv,
-  } = useMCPServers();
+  const { assign, getAllServers, getAssignedServers, getProviders, listTools } =
+    useMCPServers();
 
   const { providers } = getProviders();
   const { servers: allServers } = getAllServers();
@@ -63,7 +51,6 @@ const AgentMCP = ({ agent }: { agent?: { id: string; name: string } }) => {
   const [activeServer, setActiveServer] = React.useState<MCPServer | null>(
     null
   );
-  const [envs, setEnvs] = React.useState<MCPServerEnv[]>([]);
   const [tools, setTools] = React.useState<MCPTool[]>([]);
 
   const providersById = React.useMemo(
@@ -128,24 +115,13 @@ const AgentMCP = ({ agent }: { agent?: { id: string; name: string } }) => {
     return allServers.filter((server) => !assignedIds.has(server.id));
   }, [allServers, assignedServers]);
 
-  const loadServerConfig = async (serverId: string) => {
-    const [serverTools, serverEnvs] = await Promise.all([
-      listTools(serverId),
-      listEnvs(serverId, scope),
-    ]);
-
-    setTools(serverTools);
-    setEnvs(serverEnvs);
-  };
-
   const handleOpenServer = async (server: MCPServer) => {
     setActiveServer(server);
-    await loadServerConfig(server.id);
+    setTools(await listTools(server.id));
   };
 
   const handleCloseDrawer = () => {
     setActiveServer(null);
-    setEnvs([]);
     setTools([]);
   };
 
@@ -320,17 +296,7 @@ const AgentMCP = ({ agent }: { agent?: { id: string; name: string } }) => {
           serverId={activeServer?.id}
           providerName={activeServer ? providerNameOf(activeServer) : undefined}
           icon={activeServer?.icon}
-          scope={scope}
           tools={tools}
-          envs={envs}
-          onCreateEnv={async (entry) => {
-            await setEnv({ serverId: activeServer.id, ...entry, ...scope });
-            await loadServerConfig(activeServer.id);
-          }}
-          onDeleteEnv={async (key) => {
-            await deleteEnv({ serverId: activeServer.id, key, ...scope });
-            await loadServerConfig(activeServer.id);
-          }}
         />
       </Box>
     </Box>

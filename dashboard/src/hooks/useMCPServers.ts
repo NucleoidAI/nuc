@@ -27,15 +27,6 @@ export type MCPScope = {
   agentId?: string;
 };
 
-export type MCPServerEnv = {
-  id: string;
-  serverId: string;
-  key: string;
-  value: string;
-  teamId: string | null;
-  agentId: string | null;
-};
-
 export type MCPTool = {
   id: string;
   action: string;
@@ -111,52 +102,13 @@ function useMCPServers() {
     return response.data as MCPTool[];
   };
 
-  const listEnvs = async (serverId: string, scope: MCPScope) => {
-    const response = await http.get(
-      `${scopePath(scope)}/mcp-servers/${serverId}/envs`
-    );
-
-    return response.data as MCPServerEnv[];
-  };
-
-  const setEnv = async ({
-    serverId,
-    key,
-    value,
-    ...scope
-  }: { serverId: string; key: string; value: string } & MCPScope) => {
-    const response = await http.put(
-      `${scopePath(scope)}/mcp-servers/${serverId}/envs/${encodeURIComponent(
-        key
-      )}`,
-      { value }
-    );
-
-    return response.data as MCPServerEnv;
-  };
-
-  const deleteEnv = async ({
-    serverId,
-    key,
-    ...scope
-  }: { serverId: string; key: string } & MCPScope) => {
-    await http.delete(
-      `${scopePath(scope)}/mcp-servers/${serverId}/envs/${encodeURIComponent(
-        key
-      )}`
-    );
-  };
-
   return {
     assign,
-    deleteEnv,
     getAllServers,
     getAssignedServers,
     getProviders,
     listAssignments,
-    listEnvs,
     listTools,
-    setEnv,
     unassign,
   };
 }

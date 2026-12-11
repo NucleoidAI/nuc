@@ -217,6 +217,10 @@ const TaskDetails = ({
           borderColor: "divider",
           borderRadius: 2,
           overflow: "hidden",
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          minHeight: 0,
         }}
       >
         <Box sx={{ px: 2, py: 1.25, bgcolor: "background.default" }}>
@@ -225,7 +229,7 @@ const TaskDetails = ({
           </Typography>
         </Box>
 
-        <Box>
+        <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
           <Table size="small">
             <TableHead>
               <TableRow>

@@ -89,10 +89,10 @@ function Knowledge({
   const filteredKnowledges =
     selectedType === "ALL"
       ? [...source].sort((a, b) => {
-        if (a?.type === "BLUEPRINT" && b?.type !== "BLUEPRINT") return -1;
-        if (a?.type !== "BLUEPRINT" && b?.type === "BLUEPRINT") return 1;
-        return 0;
-      })
+          if (a?.type === "BLUEPRINT" && b?.type !== "BLUEPRINT") return -1;
+          if (a?.type !== "BLUEPRINT" && b?.type === "BLUEPRINT") return 1;
+          return 0;
+        })
       : source.filter((k) => k?.type === selectedType);
 
   const blueprintsById = Object.fromEntries(
@@ -196,12 +196,15 @@ function Knowledge({
         {isLoading ? (
           <KnowledgeBaseSkeleton />
         ) : filteredKnowledges?.length > 0 ? (
-          <Box sx={{
-            mb: 6,
-            flex: 1, minHeight: 0,
-            display: "flex",
-            flexDirection: "column"
-          }}>
+          <Box
+            sx={{
+              mb: 6,
+              flex: 1,
+              minHeight: 0,
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
             <KnowledgeTable
               table={table}
               selectedType={selectedType}

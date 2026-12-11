@@ -207,22 +207,26 @@ function KnowledgeTable({
   };
 
   return (
-    <Card sx={{
-      borderRadius: 0.5,
-      flex: 1,
-      minHeight: 0,
-      display: "flex",
-      flexDirection: "column",
-      overflow: "hidden",
-    }}>
-      <TableContainer sx={{
-        position: "relative",
-        overflow: "hidden",
+    <Card
+      sx={{
+        borderRadius: 0.5,
         flex: 1,
         minHeight: 0,
         display: "flex",
         flexDirection: "column",
-      }}>
+        overflow: "hidden",
+      }}
+    >
+      <TableContainer
+        sx={{
+          position: "relative",
+          overflow: "hidden",
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
         <TableSelectedAction
           dense={table.dense}
           rowCount={knowledges.length}
@@ -258,8 +262,8 @@ function KnowledgeTable({
                             row.type === "LOGIC"
                               ? () => handleOpenLogicEditor(row)
                               : row.type === "BLUEPRINT"
-                                ? () => handleBlueprintChipClick(row.blueprintId)
-                                : undefined
+                              ? () => handleBlueprintChipClick(row.blueprintId)
+                              : undefined
                           }
                           sx={
                             row.type === "LOGIC" || row.type === "BLUEPRINT"
@@ -506,7 +510,7 @@ function KnowledgeTable({
                   return (
                     <LowCodeEditor
                       value={code}
-                      onChange={() => { }}
+                      onChange={() => {}}
                       readOnly
                       language="python"
                       editorHeight="100%"

@@ -112,7 +112,7 @@ const TaskDetails = ({
   const isDebug = Boolean(task.debug);
 
   return (
-    <Stack spacing={2} >
+    <Stack spacing={2}>
       <Stack direction="row" spacing={2} alignItems="flex-start">
         <SourcedAvatar
           sx={{
@@ -230,7 +230,7 @@ const TaskDetails = ({
         </Box>
 
         <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
-          <Table size="small" >
+          <Table size="small">
             <TableHead>
               <TableRow>
                 <TableCell>Comment</TableCell>
@@ -262,7 +262,7 @@ const TaskDetails = ({
 
                     <TableCell sx={{ whiteSpace: "nowrap" }}>
                       {new Date(step.createdAt).toDateString() ===
-                        new Date().toDateString()
+                      new Date().toDateString()
                         ? new Date(step.createdAt).toLocaleTimeString()
                         : new Date(step.createdAt).toLocaleDateString()}
                     </TableCell>

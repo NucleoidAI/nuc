@@ -7,6 +7,7 @@ import Task from "../models/Task";
 import { Op, col, fn } from "sequelize";
 import { event } from "@canmingir/link-express/event/client";
 import { pinMockOutputOf, pinOutputModeOf } from "../lib/blueprintNodes";
+import environmentFn from "./environment";
 import llmLog from "./llmLog";
 
 async function create({
@@ -17,6 +18,7 @@ async function create({
   inheritedSteps,
   variables,
   request,
+  environmentId,
   debug = false,
 }: {
   agentId: string;
@@ -30,6 +32,7 @@ async function create({
     body: Record<string, unknown>;
     comment?: string;
   };
+  environmentId?: string | null;
   debug?: boolean;
 }) {
   const task = await Task.create({
@@ -38,6 +41,13 @@ async function create({
     status: "IN_PROGRESS",
     blueprintId,
     sessionId,
+    environmentId:
+      environmentId === undefined
+        ? await environmentFn.defaultId({
+            teamId: await environmentFn.teamOfAgent({ agentId }),
+            sessionId,
+          })
+        : environmentId,
     inheritedSteps: inheritedSteps?.length ? inheritedSteps : null,
     variables: variables && Object.keys(variables).length ? variables : null,
     debug,

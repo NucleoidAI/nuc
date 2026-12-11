@@ -56,6 +56,10 @@ class Task extends Model {
   declare sessionId: string | null;
 
   @AllowNull(true)
+  @Column(DataType.UUID)
+  declare environmentId: string | null;
+
+  @AllowNull(true)
   @Column(DataType.JSON)
   declare inheritedSteps: object[] | null;
 

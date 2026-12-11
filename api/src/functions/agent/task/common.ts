@@ -35,7 +35,9 @@ import actions from "../../../actions";
 import agentData from "../../agentData";
 import apiSchema from "../../../lib/apiSchema";
 import { approvalQuestion } from "../approval";
+import environmentFn from "../../environment";
 import blueprintFn from "../../blueprint";
+import { ENVIRONMENT_REF_PREFIX } from "../../../lib/environments";
 import { resolveParameterRefs } from "../../../lib/parameterRefs";
 import session from "../../session";
 import stepScoreFn from "../../stepScore";
@@ -71,6 +73,7 @@ type TaskState = {
   agentId: string;
   sessionId?: string;
   blueprintId?: string;
+  environmentId?: string | null;
   description: string;
   inheritedSteps?: Step[] | null;
   debug: boolean;
@@ -404,8 +407,16 @@ function handoffTarget(parameters: Params, node: any): Params {
 }
 
 async function handoff(state: TaskState, parameters: Params, comment?: string) {
-  const { taskId, agentId, sessionId, description, blueprintId, steps, debug } =
-    state;
+  const {
+    taskId,
+    agentId,
+    sessionId,
+    environmentId,
+    description,
+    blueprintId,
+    steps,
+    debug,
+  } = state;
   const { targetAgentId, targetBlueprintId, context } = parameters as {
     targetAgentId: string;
     targetBlueprintId?: string;
@@ -440,6 +451,7 @@ async function handoff(state: TaskState, parameters: Params, comment?: string) {
     description: context,
     blueprintId: targetBlueprintId,
     sessionId,
+    environmentId,
     ...(!sessionId && { variables: state.variables }),
     request: jsonRequestOf(targetBlueprint, state.variables),
     inheritedSteps: steps.map(
@@ -544,6 +556,7 @@ async function load({
     status,
     inheritedSteps,
     variables: taskVariables,
+    environmentId,
     debug,
   } = await taskFn.get({ taskId });
 
@@ -570,10 +583,11 @@ async function load({
     return { result: await fail(taskId, "Failed due to too many steps") };
   }
 
-  const [agentInstance, blueprint, variables] = await Promise.all([
+  const [agentInstance, blueprint, variables, environment] = await Promise.all([
     agentId ? agentData.get({ agentId }) : null,
     blueprintId ? blueprintFn.get({ blueprintId }) : null,
     taskVariables ?? (sessionId ? sessionVariables({ sessionId }) : {}),
+    environmentFn.values({ environmentId }),
   ]);
 
   const isBlocking = blueprint?.blocking !== false;
@@ -615,6 +629,7 @@ async function load({
     steps,
     inherited_steps: inheritedSteps ?? [],
     session_variables: variables,
+    [ENVIRONMENT_REF_PREFIX]: environment,
     byNode: Object.fromEntries(
       steps.filter((s) => s.nodeId).map((s) => [s.nodeId, s]),
     ),
@@ -625,6 +640,7 @@ async function load({
     agentId,
     sessionId,
     blueprintId,
+    environmentId,
     description,
     inheritedSteps,
     debug,

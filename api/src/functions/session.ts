@@ -8,6 +8,7 @@ async function create({
   type,
   agentId,
   blueprintId,
+  environmentId,
   variables,
   debug = false,
 }: {
@@ -15,6 +16,7 @@ async function create({
   type: string;
   agentId: string;
   blueprintId?: string;
+  environmentId?: string;
   variables?: Record<string, unknown>;
   debug?: boolean;
 }) {
@@ -25,6 +27,7 @@ async function create({
     type,
     agentId,
     ...(blueprintId && { blueprintId }),
+    ...(environmentId && { environmentId }),
     ...(variables && { variables }),
     debug,
   });

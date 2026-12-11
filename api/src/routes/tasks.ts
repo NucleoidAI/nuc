@@ -4,6 +4,7 @@ import Task from "../models/Task";
 import actions from "../actions";
 import agentFn from "../functions/agent";
 import apiSchema from "../lib/apiSchema";
+import environmentFn from "../functions/environment";
 import blueprintFn from "../functions/blueprint";
 import express from "express";
 import { jsonRequestOf, startNodeOf } from "../lib/apiNodes";
@@ -27,28 +28,36 @@ async function blueprintTaskDescription({
 
 router.post("/", async (req, res) => {
   const { projectId: teamId } = req.session;
-  const { agentId, description, sessionId, blueprintId, variables, debug } =
-    Joi.attempt(
-      req.body,
-      Joi.object({
-        agentId: Joi.string()
-          .guid({ version: ["uuidv4"] })
-          .required(),
-        description: Joi.string().when("blueprintId", {
-          is: Joi.exist(),
-          then: Joi.optional(),
-          otherwise: Joi.required(),
-        }),
-        sessionId: Joi.string()
-          .guid({ version: ["uuidv4"] })
-          .optional(),
-        blueprintId: Joi.string()
-          .guid({ version: ["uuidv4"] })
-          .optional(),
-        variables: Joi.object().optional(),
-        debug: Joi.boolean().optional(),
-      })
-    );
+  const {
+    agentId,
+    description,
+    sessionId,
+    blueprintId,
+    variables,
+    environmentId,
+    debug,
+  } = Joi.attempt(
+    req.body,
+    Joi.object({
+      agentId: Joi.string()
+        .guid({ version: ["uuidv4"] })
+        .required(),
+      description: Joi.string().when("blueprintId", {
+        is: Joi.exist(),
+        then: Joi.optional(),
+        otherwise: Joi.required(),
+      }),
+      sessionId: Joi.string()
+        .guid({ version: ["uuidv4"] })
+        .optional(),
+      blueprintId: Joi.string()
+        .guid({ version: ["uuidv4"] })
+        .optional(),
+      variables: Joi.object().optional(),
+      environmentId: Joi.string().guid().optional(),
+      debug: Joi.boolean().optional(),
+    })
+  );
 
   const agent = await Agent.findByPk(agentId);
 
@@ -72,6 +81,16 @@ router.post("/", async (req, res) => {
     if (owner?.teamId !== teamId) {
       return res.status(401).end();
     }
+  }
+
+  const environment = await environmentFn.resolve({
+    teamId,
+    sessionId,
+    environmentId,
+  });
+
+  if (!environment.found) {
+    return res.status(400).json({ error: "ENVIRONMENT_NOT_FOUND" });
   }
 
   const request = sessionId ? undefined : jsonRequestOf(blueprint, variables);
@@ -100,6 +119,7 @@ router.post("/", async (req, res) => {
     blueprintId,
     variables,
     request,
+    environmentId: environment.environmentId,
     debug,
   });
 

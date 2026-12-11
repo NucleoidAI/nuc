@@ -1,6 +1,8 @@
 import Agent from "../../models/Agent";
 import catalog from "../../mcps";
 import actions from "../../actions";
+import environmentFn from "../environment";
+import { ENVIRONMENT_REF_PREFIX } from "../../lib/environments";
 import platform from "@canmingir/link-express";
 import { resolveParameterRefs } from "../../lib/parameterRefs";
 import session from "../session";
@@ -63,7 +65,11 @@ function loadAction(action: string, actionType: ActionType) {
   }
 }
 
-async function connectMcp(action: string, agentId?: string) {
+async function connectMcp(
+  action: string,
+  agentId?: string,
+  environmentId?: string | null
+) {
   if (!agentId) {
     throw new Error("MCP_STEP_REQUIRES_AGENT");
   }
@@ -78,6 +84,7 @@ async function connectMcp(action: string, agentId?: string) {
     name: action.split(":")[0].toLowerCase(),
     teamId: agentInstance.teamId,
     agentId,
+    environmentId,
   });
 }
 
@@ -126,8 +133,13 @@ async function step({
     // TODO: hallucinationScore will be calculated separately in the future
     const hallucinationScore = knowledgeScore;
 
-    const [steps, { inheritedSteps, agentId, sessionId, variables }] =
-      await Promise.all([taskFn.listSteps({ taskId }), taskFn.get({ taskId })]);
+    const [
+      steps,
+      { inheritedSteps, agentId, sessionId, variables, environmentId },
+    ] = await Promise.all([
+      taskFn.listSteps({ taskId }),
+      taskFn.get({ taskId }),
+    ]);
 
     const priorSteps = steps.filter((s) => s.id !== stepId);
 
@@ -136,6 +148,9 @@ async function step({
       inherited_steps: inheritedSteps ?? [],
       session_variables:
         variables ?? (sessionId ? await sessionVariables({ sessionId }) : {}),
+      [ENVIRONMENT_REF_PREFIX]: await environmentFn.values({
+        environmentId,
+      }),
       byNode: Object.fromEntries(
         priorSteps.filter((s) => s.nodeId).map((s) => [s.nodeId, s])
       ),
@@ -144,7 +159,7 @@ async function step({
     let result;
 
     if (actionType === "MCP") {
-      mcpClient = await connectMcp(action, agentId);
+      mcpClient = await connectMcp(action, agentId, environmentId);
       result = await mcpClient!.callTool(action, runParameters);
     } else if (actionType !== "SUPERVISED_RESPONDED") {
       console.debug(

@@ -2,6 +2,7 @@ import { DEFAULT_API_TIMEOUT_SECONDS } from "../schemas/ApiField";
 import Blueprint from "../models/Blueprint";
 import { NotFoundError } from "@canmingir/link-express/error";
 import apiSchema from "../lib/apiSchema";
+import environmentFn from "../functions/environment";
 import express from "express";
 import { startNodeOf } from "../lib/apiNodes";
 import taskFn from "../functions/task";
@@ -38,6 +39,17 @@ router.post("/:blueprintId", async (req, res) => {
   } = start.properties ?? {};
 
   const debug = req.query.debug === "true";
+  const environment = await environmentFn.resolve({
+    teamId: await environmentFn.teamOfAgent({ agentId: blueprint.agentId }),
+    name:
+      typeof req.query.environment === "string"
+        ? req.query.environment
+        : undefined,
+  });
+
+  if (!environment.found) {
+    return res.status(400).json({ error: "ENVIRONMENT_NOT_FOUND" });
+  }
 
   const request = apiSchema.validate(fields, req.body ?? {}, { strict });
 
@@ -54,6 +66,7 @@ router.post("/:blueprintId", async (req, res) => {
     description: `${blueprint.title} #${executedTasks + 1}`,
     blueprintId,
     request: { nodeId: start.id, body: request.data },
+    environmentId: environment.environmentId,
     debug,
   });
 

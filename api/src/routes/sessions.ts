@@ -2,6 +2,7 @@ import Agent from "../models/Agent";
 import Conversation from "../models/Conversation";
 import Joi from "joi";
 import Session from "../models/Session";
+import environmentFn from "../functions/environment";
 import express from "express";
 import session from "../functions/session";
 
@@ -10,16 +11,18 @@ const router = express.Router();
 router.post("/", async (req, res) => {
   const { projectId: teamId } = req.session;
 
-  const { type, agentId, blueprintId, variables, debug } = Joi.attempt(
-    req.body,
-    Joi.object({
-      type: Joi.string().valid("CHAT", "EMAIL").required(),
-      agentId: Joi.string().uuid().required(),
-      blueprintId: Joi.string().uuid().optional(),
-      variables: Joi.object().optional(),
-      debug: Joi.boolean().optional(),
-    })
-  );
+  const { type, agentId, blueprintId, environmentId, variables, debug } =
+    Joi.attempt(
+      req.body,
+      Joi.object({
+        type: Joi.string().valid("CHAT", "EMAIL").required(),
+        agentId: Joi.string().uuid().required(),
+        blueprintId: Joi.string().uuid().optional(),
+        environmentId: Joi.string().uuid().optional(),
+        variables: Joi.object().optional(),
+        debug: Joi.boolean().optional(),
+      })
+    );
 
   const agent = await Agent.findByPk(agentId);
 
@@ -27,10 +30,18 @@ router.post("/", async (req, res) => {
     return res.status(401).end();
   }
 
+  if (
+    environmentId &&
+    !(await environmentFn.belongsToTeam({ teamId, environmentId }))
+  ) {
+    return res.status(400).json({ error: "ENVIRONMENT_NOT_FOUND" });
+  }
+
   const sessionInstance = await session.create({
     type,
     agentId,
     blueprintId,
+    environmentId,
     variables,
     debug,
   });

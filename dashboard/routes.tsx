@@ -5,6 +5,7 @@ import Callback from "./src/pages/callback";
 import Chat from "./src/pages/chat";
 import Container from "./src/Container";
 import Cost from "./src/pages/cost";
+import EnvironmentsPage from "./src/pages/environments";
 import KnowledgeBase from "./src/pages/knowledgeBase";
 import MCPs from "./src/pages/mcps";
 import Monitoring from "./src/pages/monitoring";
@@ -36,6 +37,10 @@ const routes = [
           {
             path: `/mcps`,
             element: <MCPs />,
+          },
+          {
+            path: `/environments`,
+            element: <EnvironmentsPage />,
           },
           {
             path: `/knowledge`,

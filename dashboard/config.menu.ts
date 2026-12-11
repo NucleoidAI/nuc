@@ -26,6 +26,11 @@ const menuConfig = {
           path: "/mcps",
         },
         {
+          title: "Environments",
+          icon: "mdi:layers-outline",
+          path: "/environments",
+        },
+        {
           title: "Task Scores",
           icon: "solar:document-text-bold",
           path: "/task-scores",

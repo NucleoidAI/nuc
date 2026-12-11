@@ -178,7 +178,7 @@ function KnowledgeTable({
 
   const renderBlueprintContent = (row) => {
     return (
-      <Stack direction="row" alignItems="center" spacing={1}>
+      <Stack direction="column" alignItems="flex-start" spacing={1}>
         {renderContentCell(row)}
         {row.type !== "BLUEPRINT" && row.blueprintId && (
           <Label

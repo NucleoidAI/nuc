@@ -6,8 +6,9 @@ import BlueprintKnowledge from "../components/BlueprintKnowledge/BlueprintKnowle
 import type { BlueprintMode } from "../components/ApiNode/apiNodes";
 import BlueprintSkill from "../components/BlueprintSkill/BlueprintSkill";
 import CloseIcon from "@mui/icons-material/Close";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { DrawerLayout } from "@canmingir/link/layouts";
+import EditIcon from "@mui/icons-material/Edit";
 import { FlowDefinition } from "../components/BlueprintFlow/helper";
 import HorizontalSplitIcon from "@mui/icons-material/HorizontalSplit";
 import { LowCodeEditor } from "@canmingir/link/platform/components";
@@ -29,10 +30,6 @@ import {
   IconButton,
   InputBase,
   List,
-  ListItemIcon,
-  ListItemText,
-  Menu,
-  MenuItem,
   SvgIcon,
   Tooltip,
   Typography,
@@ -153,37 +150,23 @@ const BlueprintDrawerLayout = ({
   const [selectedLogicRuleId, setSelectedLogicRuleId] = useState<string | null>(
     null
   );
-  const [menuAnchorEl, setMenuAnchorEl] = useState<HTMLElement | null>(null);
-  const [menuRuleId, setMenuRuleId] = useState<string | null>(null);
+
   const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
   const [draftName, setDraftName] = useState("");
 
-  const closeMenu = () => {
-    setMenuAnchorEl(null);
-    setMenuRuleId(null);
-  };
-  const handleDeleteLogic = () => {
-    if (!menuRuleId) return;
-
-    const index = logicRules.findIndex((rule) => rule.id === menuRuleId);
-    const remaining = logicRules.filter((rule) => rule.id !== menuRuleId);
+  const handleDeleteLogic = (ruleId: string) => {
+    const index = logicRules.findIndex((rule) => rule.id === ruleId);
+    const remaining = logicRules.filter((rule) => rule.id !== ruleId);
     setLogicRules(remaining);
 
-    if (menuRuleId === selectedLogicRuleId) {
+    if (ruleId === selectedLogicRuleId) {
       const next = remaining[index] ?? remaining[index - 1] ?? null;
       setSelectedLogicRuleId(next ? next.id : null);
     }
-
-    closeMenu();
   };
-  const startRename = () => {
-    const rule = logicRules.find((r) => r.id === menuRuleId);
-    if (!rule) return;
-    closeMenu();
-    setTimeout(() => {
-      setEditingRuleId(rule.id);
-      setDraftName(rule.name);
-    }, 0);
+  const startRename = (ruleId: string, currentName: string) => {
+    setEditingRuleId(ruleId);
+    setDraftName(currentName);
   };
 
   const saveRename = () => {
@@ -211,7 +194,7 @@ const BlueprintDrawerLayout = ({
   useEffect(() => {
     const rules = fetchedLogicRules ?? [];
     setLogicRules(rules);
-    setSelectedLogicRuleId(rules[0]?.id ?? null);
+    setSelectedLogicRuleId(null);
   }, [fetchedLogicRules]);
 
   const handleLogicCodeChange = (value: string) => {
@@ -641,8 +624,7 @@ const BlueprintDrawerLayout = ({
                           rule.id === selectedLogicRuleId
                             ? theme.palette.action.selected
                             : theme.palette.action.hover,
-
-                        "&:hover .logic-more-button": {
+                        "&:hover .logic-actions": {
                           visibility: "visible",
                         },
                       }}
@@ -654,6 +636,7 @@ const BlueprintDrawerLayout = ({
                           onChange={(e) => setDraftName(e.target.value)}
                           onBlur={saveRename}
                           onKeyDown={(e) => {
+                            e.stopPropagation();
                             if (e.key === "Enter") saveRename();
                           }}
                           onClick={(e) => e.stopPropagation()}
@@ -673,76 +656,43 @@ const BlueprintDrawerLayout = ({
                           {rule.name}
                         </Typography>
                       )}
-                      <IconButton
-                        className="logic-more-button"
-                        size="small"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setMenuAnchorEl(e.currentTarget);
-                          setMenuRuleId(rule.id);
-                        }}
+                      <Box
+                        className="logic-actions"
                         sx={{
+                          display: "flex",
                           visibility:
-                            rule.id === selectedLogicRuleId ||
-                            rule.id === menuRuleId
+                            rule.id === selectedLogicRuleId
                               ? "visible"
                               : "hidden",
                         }}
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="20"
-                          height="20"
-                          viewBox="0 0 24 24"
+                        <IconButton
+                          size="small"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startRename(rule.id, rule.name);
+                          }}
                         >
-                          <path
-                            fill="currentColor"
-                            d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"
-                          />
-                        </svg>
-                      </IconButton>
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteLogic(rule.id);
+                          }}
+                          sx={{
+                            "&:hover": {
+                              color: "error.main",
+                            },
+                          }}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      </Box>
                     </Box>
                   ))}
                 </List>
-                <Menu
-                  anchorEl={menuAnchorEl}
-                  open={Boolean(menuAnchorEl)}
-                  onClose={closeMenu}
-                  disableRestoreFocus
-                  sx={{ zIndex: (theme) => theme.zIndex.modal + 3 }}
-                >
-                  <MenuItem onClick={startRename}>
-                    <ListItemIcon>
-                      <svg
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1" />
-                        <path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5" />
-                        <path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1" />
-                        <path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7" />
-                        <path d="M9 7v10" />
-                      </svg>
-                    </ListItemIcon>
-                    <ListItemText>Rename</ListItemText>
-                  </MenuItem>
-                  <MenuItem
-                    onClick={handleDeleteLogic}
-                    sx={{ color: "error.main" }}
-                  >
-                    <ListItemIcon sx={{ color: "error.main" }}>
-                      <DeleteOutlineIcon fontSize="small" />
-                    </ListItemIcon>
-                    <ListItemText>Delete logic</ListItemText>
-                  </MenuItem>
-                </Menu>
               </Box>
 
               <Box

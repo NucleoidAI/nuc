@@ -19,6 +19,8 @@ const BlueprintKnowledge = ({
     <GlassCard
       sx={{
         mt: -0.5,
+        width: 640,
+        maxWidth: "100%",
         height: "85vh",
         overflow: "hidden",
         position: "relative",

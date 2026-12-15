@@ -301,9 +301,9 @@ export default function BlueprintFlow({
         editable={!readOnly}
         height={"100%"}
         fitViewOnMount
-        fitViewOnNodesChange
         fitViewOnResize
         fitViewMinZoom={0.8}
+        fitViewFixedZoom={0.8}
         fitViewAlign="start"
         onChange={readOnly ? undefined : onFlowChange}
         variant="horizontal"

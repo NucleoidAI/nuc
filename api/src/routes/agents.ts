@@ -31,6 +31,10 @@ router.post("/", async (req, res) => {
 router.get("/", async (req, res) => {
   const { projectId: teamId } = req.session;
 
+  if (!teamId) {
+    return res.json([]);
+  }
+
   const agents = await Agent.findAll({
     where: { teamId },
     attributes: { exclude: ["aiEngineId"] },

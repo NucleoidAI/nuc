@@ -82,6 +82,8 @@ function useChat() {
           }
         }
 
+        if (!lastMessageDate) return;
+
         const newMessages = await getMessagesByDate(lastMessageDate);
         const filteredMessages = newMessages.filter(
           (newMessage) =>

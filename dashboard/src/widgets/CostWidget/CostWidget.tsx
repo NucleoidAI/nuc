@@ -24,8 +24,8 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
+import { useEffect, useMemo, useState } from "react";
 import useLLMLogs, { LLMLogEntry, TaskUsage } from "../../hooks/useLLMLogs";
-import { useMemo, useState } from "react";
 import useModelPricings, { ModelPricing } from "../../hooks/useModelPricings";
 
 const TASK_STATUS_COLOR: Record<
@@ -240,6 +240,12 @@ function CostWidget({
   const { agents, loading } = getTeamAgents();
 
   const [selectedAgentId, setSelectedAgentId] = useState<string>(agentId ?? "");
+
+  useEffect(() => {
+    if (!isFixedAgent && !selectedAgentId && agents && agents.length > 0) {
+      setSelectedAgentId(agents[0].id);
+    }
+  }, [isFixedAgent, selectedAgentId, agents]);
 
   const { getUsageByAgent } = useLLMLogs();
   const { usage: rawUsage, loading: usageLoading } =

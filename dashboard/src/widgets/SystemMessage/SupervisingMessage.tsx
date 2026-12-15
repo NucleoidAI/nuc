@@ -1,6 +1,7 @@
 import ReplyIcon from "@mui/icons-material/Reply";
 import { cleanIconName } from "../../utils/cleanIconName";
 import { fDateTime } from "../../utils/formatTime";
+import systemMessagesSx from "./systemMessagesSx";
 import useAgent from "../../hooks/useAgent";
 import { useEffect } from "react";
 import useSupervise from "../../hooks/useSupervise";
@@ -101,12 +102,9 @@ function SupervisingMessage({ id, handleClick, onDateFetched }) {
               </Typography>
               <Label
                 sx={{
+                  ...systemMessagesSx,
                   backgroundColor: "rgba(66,165,245, .6)",
                   color: "rgba(227,242,253, .6)",
-                  textTransform: "none",
-                  whiteSpace: "normal",
-                  wordBreak: "break-word",
-                  my: 0.2,
                 }}
               >
                 {supervising?.status === "ANSWERED"

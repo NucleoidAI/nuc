@@ -207,8 +207,26 @@ function KnowledgeTable({
   };
 
   return (
-    <Card sx={{ borderRadius: 0.5 }}>
-      <TableContainer sx={{ position: "relative", overflow: "unset" }}>
+    <Card
+      sx={{
+        borderRadius: 0.5,
+        flex: 1,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        overflow: "hidden",
+      }}
+    >
+      <TableContainer
+        sx={{
+          position: "relative",
+          overflow: "hidden",
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
         <TableSelectedAction
           dense={table.dense}
           rowCount={knowledges.length}
@@ -220,8 +238,8 @@ function KnowledgeTable({
             )
           }
         />
-        <Scrollbar>
-          <Table>
+        <Scrollbar sx={{ flex: 1, minHeight: 0 }}>
+          <Table stickyHeader>
             <TableHeadCustom
               order={table.order}
               orderBy={table.orderBy}
@@ -378,8 +396,9 @@ function KnowledgeTable({
           page={page}
           onChange={handleChangePage}
           sx={{
-            mt: 2,
-            mb: 2,
+            mt: "auto",
+            pt: 2,
+            pb: 2,
             display: "flex",
             justifyContent: "center",
           }}

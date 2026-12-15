@@ -1,8 +1,7 @@
-import AgentCard from "../../../components/AgentCard";
+import AgentDrawer from "../../../components/AgentDrawer/AgentDrawer";
 import { AvatarGroup } from "@mui/material";
 import Box from "@mui/material/Box";
 import ClickAwayListener from "@mui/material/ClickAwayListener";
-import Dialog from "@mui/material/Dialog";
 import Drawer from "@mui/material/Drawer";
 import IconButton from "@mui/material/IconButton";
 import InputAdornment from "@mui/material/InputAdornment";
@@ -15,7 +14,6 @@ import TeamChatNavSearchResults from "./TeamChatNavSearchResults";
 import TextField from "@mui/material/TextField";
 import { publish } from "@nucleoidai/react-event";
 import useMediaQuery from "@mui/material/useMediaQuery";
-import { useNavigate } from "react-router-dom";
 import { useTheme } from "@mui/material/styles";
 
 import { Iconify, Scrollbar } from "@canmingir/link/platform/components";
@@ -30,19 +28,13 @@ function TeamChatNav({ loading, agents, collapsed, setCollapsed }) {
 
   const NAV_WIDTH = mdDown ? "100%" : 300;
 
-  const navigate = useNavigate();
-
   const mdUp = true;
-  const [agentCardDialogOpen, setAgentCardDialogOpen] = useState(false);
+  const [agentDrawerOpen, setAgentDrawerOpen] = useState(false);
   const [selectedMember, setSelectedMember] = useState(null);
 
   const handleAgentClick = (agent) => {
     setSelectedMember(agent);
-    setAgentCardDialogOpen(true);
-  };
-
-  const handleAgentView = (agent) => {
-    navigate(`/agents/${agent.id}`);
+    setAgentDrawerOpen(true);
   };
 
   const [searchContacts, setSearchContacts] = useState({
@@ -265,18 +257,18 @@ function TeamChatNav({ loading, agents, collapsed, setCollapsed }) {
           {renderContent}
         </Stack>
       )}
-      <Dialog
-        open={agentCardDialogOpen}
-        onClose={() => setAgentCardDialogOpen(false)}
-      >
-        <AgentCard
+      {agentDrawerOpen && (
+        <AgentDrawer
+          open={agentDrawerOpen}
+          onClose={() => {
+            setAgentDrawerOpen(false);
+            setSelectedMember(null);
+          }}
           agent={selectedMember}
+          initialTab="profile"
           allAgentIds={agents ? agents.map((a) => a.id) : undefined}
-          onView={() => handleAgentView(selectedMember)}
-          onEdit={() => {}}
-          onDelete={() => {}}
         />
-      </Dialog>
+      )}
     </>
   );
 }

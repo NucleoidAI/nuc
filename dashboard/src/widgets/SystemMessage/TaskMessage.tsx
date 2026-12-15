@@ -1,6 +1,7 @@
 import ReplyIcon from "@mui/icons-material/Reply";
 import { cleanIconName } from "../../utils/cleanIconName";
 import { fDateTime } from "../../utils/formatTime";
+import systemMessagesSx from "./systemMessagesSx";
 import useAgent from "../../hooks/useAgent";
 import { useEffect } from "react";
 import useTask from "../../hooks/useTask";
@@ -108,20 +109,19 @@ function TaskMessage({ id, handleClick, onDateFetched }) {
                 variant="filled"
               />
               <Typography variant="body2" color="grey.500" sx={{ m: 1 }}>
-                {task?.status === "DONE"
+                {task?.status === "COMPLETED"
                   ? "finished"
                   : task?.status === "IN_PROGRESS"
-                  ? "is in progress with"
+                  ? "is in progress"
+                  : task?.status === "FAILED"
+                  ? "failed"
                   : ""}
               </Typography>
               <Label
                 sx={{
+                  ...systemMessagesSx,
                   backgroundColor: "rgba(171,71,188, .6)",
                   color: "rgba(243,229,245, .6)",
-                  textTransform: "none",
-                  whiteSpace: "normal",
-                  wordBreak: "break-word",
-                  my: 0.2,
                 }}
               >
                 {task?.description
@@ -153,6 +153,8 @@ function TaskMessage({ id, handleClick, onDateFetched }) {
                 return "In Progress";
               case "COMPLETED":
                 return "Completed";
+              case "FAILED":
+                return "Failed";
               default:
                 return task?.status;
             }

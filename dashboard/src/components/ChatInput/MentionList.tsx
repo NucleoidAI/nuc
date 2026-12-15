@@ -1,9 +1,10 @@
+import { Iconify } from "@canmingir/link/platform/components";
 import List from "@mui/material/List";
 import ListItem from "@mui/material/ListItem";
 import ListItemText from "@mui/material/ListItemText";
 import { ReactEditor } from "slate-react";
-import SourcedAvatar from "../SourcedAvatar/SourcedAvatar";
 import { alpha } from "@mui/material";
+import { cleanIconName } from "../../utils/cleanIconName";
 
 import React, { useEffect, useRef, useState } from "react";
 
@@ -88,24 +89,11 @@ const MentionList = ({ agents, onSelect, editor }) => {
           }}
           onClick={() => onSelect(agent)}
         >
-          <SourcedAvatar
-            name={agent.name}
-            source={"MINIMAL"}
-            iconUrl={agent.icon}
-            sx={{ mr: 2 }}
-          />
+          <Iconify icon={cleanIconName(agent.icon)} width="3%" height="3%" />
           <ListItemText
             primary={agent.name}
-            secondary={agent.role}
             slotProps={{
-              primary: { fontWeight: "bold" },
-
-              secondary: {
-                fontSize: "14px",
-                fontWeight: "bold",
-                color: "#91959c",
-                className: "command-description",
-              },
+              primary: { fontWeight: "bold", ml: 1 },
             }}
           />
         </ListItem>

@@ -23,7 +23,10 @@ function useAgents() {
     ];
 
     const { data, loading, error, fetch } = Api(
-      () => http.get(`/agents`),
+      () =>
+        teamSelected?.projectId || storage.get("link", "projectid")
+          ? http.get(`/agents`)
+          : Promise.resolve({ data: [] }),
       [...eventDependencies, ...fetchState]
     );
 

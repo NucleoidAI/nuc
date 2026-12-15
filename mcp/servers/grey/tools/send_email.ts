@@ -195,7 +195,7 @@ function renderShell({
           ${sections}
           <tr>
             <td style="padding:18px 32px 24px;border-top:1px solid #e2e8f0;">
-              <p style="margin:0;color:#94a3b8;font-size:12px;">Bu özet otomatik olarak oluşturulmuştur. Toplantı transkriptleri ve LLM değerlendirmesi ektedir.</p>
+              <p style="margin:0;color:#94a3b8;font-size:12px;">Bu özet otomatik olarak oluşturulmuştur.</p>
             </td>
           </tr>
         </table>

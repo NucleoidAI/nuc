@@ -18,6 +18,7 @@ import SupervisingChat from "../components/SupervisingChat";
 import useBlueprint from "../hooks/useBlueprint";
 import useBlueprintLogic from "../hooks/useBlueprintLogic";
 import useSupervisings from "../hooks/useSupervisings";
+
 import {
   Box,
   Dialog,
@@ -102,6 +103,17 @@ const BlueprintDrawerLayout = ({
   );
   const [liveNodes, setLiveNodes] = useState([]);
   const [showKnowledge, setShowKnowledge] = useState(false);
+  const [knowledgeSize] = useStorage(
+    "nuc",
+    "blueprintknowledge",
+    "size",
+    "narrow"
+  );
+  const setKnowledgeSize = (value: "narrow" | "wide") =>
+    storage.set("nuc", "blueprintknowledge", "size", value);
+  const knowledgeExpanded = knowledgeSize === "wide";
+  const setKnowledgeExpanded = (value: boolean) =>
+    setKnowledgeSize(value ? "wide" : "narrow");
   const [showSettings, setShowSettings] = useState(false);
   const [settingsTab, setSettingsTab] = useState(0);
   const [blocking, setBlocking] = useState<boolean>(true);
@@ -313,11 +325,15 @@ const BlueprintDrawerLayout = ({
           display: "flex",
           flexDirection: "column",
           gap: 1.5,
-          maxWidth: { xs: "calc(100% - 80px)", sm: "50%", md: "45%" },
+          maxWidth: knowledgeExpanded
+            ? "calc(100% - 120px)"
+            : { xs: "calc(100% - 80px)", sm: "50%", md: "45%" },
           maxHeight: "calc(100% - 32px)",
         }}
       >
-        <BlueprintChatTitle title={title} setTitle={setTitle} />
+        <Box sx={{ width: 600, maxWidth: "100%" }}>
+          <BlueprintChatTitle title={title} setTitle={setTitle} />
+        </Box>
 
         <BlueprintSkill
           skill={skill}
@@ -330,6 +346,8 @@ const BlueprintDrawerLayout = ({
         {showKnowledge && (
           <BlueprintKnowledge
             setShowKnowledge={setShowKnowledge}
+            expanded={knowledgeExpanded}
+            setExpanded={setKnowledgeExpanded}
             selectedItem={selectedItem}
             agentId={agentId}
             teamId={teamId}

@@ -47,7 +47,7 @@ const BlueprintSkill = ({
   return (
     <>
       {!showKnowledge && (
-        <GlassCard sx={{ mt: -0.5, width: 600, maxWidth: "100%" }}>
+        <GlassCard sx={{ mt: -0.5 }}>
           <GlassCardContent>
             <Box
               sx={{

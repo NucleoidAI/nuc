@@ -20,11 +20,9 @@ const BlueprintKnowledge = ({
 }) => {
   return (
     <GlassCard
+      mode={expanded ? "wide" : "narrow"}
       sx={{
         mt: -0.5,
-        width: expanded ? 900 : 600,
-        transition: "width 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
-        maxWidth: "100%",
         height: "85vh",
         overflow: "hidden",
         position: "relative",

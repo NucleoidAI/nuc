@@ -148,7 +148,6 @@ const BlueprintChatTitle = ({ title, setTitle }) => {
           sx={{
             p: 1.5,
             width: "100%",
-            minWidth: 500,
           }}
           title={renderTitleContent()}
           action={

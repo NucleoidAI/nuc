@@ -331,9 +331,7 @@ const BlueprintDrawerLayout = ({
           maxHeight: "calc(100% - 32px)",
         }}
       >
-        <Box sx={{ width: 600, maxWidth: "100%" }}>
-          <BlueprintChatTitle title={title} setTitle={setTitle} />
-        </Box>
+        <BlueprintChatTitle title={title} setTitle={setTitle} />
 
         <BlueprintSkill
           skill={skill}

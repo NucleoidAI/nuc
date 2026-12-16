@@ -6,7 +6,9 @@ import BlueprintKnowledge from "../components/BlueprintKnowledge/BlueprintKnowle
 import type { BlueprintMode } from "../components/ApiNode/apiNodes";
 import BlueprintSkill from "../components/BlueprintSkill/BlueprintSkill";
 import CloseIcon from "@mui/icons-material/Close";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { DrawerLayout } from "@canmingir/link/layouts";
+import EditIcon from "@mui/icons-material/Edit";
 import { FlowDefinition } from "../components/BlueprintFlow/helper";
 import HorizontalSplitIcon from "@mui/icons-material/HorizontalSplit";
 import { LowCodeEditor } from "@canmingir/link/platform/components";
@@ -18,6 +20,7 @@ import SupervisingChat from "../components/SupervisingChat";
 import useBlueprint from "../hooks/useBlueprint";
 import useBlueprintLogic from "../hooks/useBlueprintLogic";
 import useSupervisings from "../hooks/useSupervisings";
+
 import {
   Box,
   Dialog,
@@ -25,6 +28,7 @@ import {
   Fab,
   Grid,
   IconButton,
+  InputBase,
   List,
   SvgIcon,
   Tooltip,
@@ -146,6 +150,43 @@ const BlueprintDrawerLayout = ({
   const [selectedLogicRuleId, setSelectedLogicRuleId] = useState<string | null>(
     null
   );
+
+  const [editingRuleId, setEditingRuleId] = useState<string | null>(null);
+  const [draftName, setDraftName] = useState("");
+
+  const handleDeleteLogic = (ruleId: string) => {
+    const index = logicRules.findIndex((rule) => rule.id === ruleId);
+    const remaining = logicRules.filter((rule) => rule.id !== ruleId);
+    setLogicRules(remaining);
+
+    if (ruleId === selectedLogicRuleId) {
+      const next = remaining[index] ?? remaining[index - 1] ?? null;
+      setSelectedLogicRuleId(next ? next.id : null);
+    }
+  };
+  const startRename = (ruleId: string, currentName: string) => {
+    setEditingRuleId(ruleId);
+    setDraftName(currentName);
+  };
+
+  const saveRename = () => {
+    const name = draftName.trim();
+    const isDuplicate = logicRules.some(
+      (rule) =>
+        rule.id !== editingRuleId &&
+        rule.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (name && !isDuplicate) {
+      setLogicRules((prev) =>
+        prev.map((rule) =>
+          rule.id === editingRuleId ? { ...rule, name } : rule
+        )
+      );
+    }
+
+    setEditingRuleId(null);
+  };
   const selectedLogicRule = logicRules.find(
     (rule) => rule.id === selectedLogicRuleId
   );
@@ -153,7 +194,7 @@ const BlueprintDrawerLayout = ({
   useEffect(() => {
     const rules = fetchedLogicRules ?? [];
     setLogicRules(rules);
-    setSelectedLogicRuleId(rules[0]?.id ?? null);
+    setSelectedLogicRuleId(null);
   }, [fetchedLogicRules]);
 
   const handleLogicCodeChange = (value: string) => {
@@ -583,19 +624,72 @@ const BlueprintDrawerLayout = ({
                           rule.id === selectedLogicRuleId
                             ? theme.palette.action.selected
                             : theme.palette.action.hover,
+                        "&:hover .logic-actions": {
+                          visibility: "visible",
+                        },
                       }}
                     >
-                      <Typography
+                      {editingRuleId === rule.id ? (
+                        <InputBase
+                          autoFocus
+                          value={draftName}
+                          onChange={(e) => setDraftName(e.target.value)}
+                          onBlur={saveRename}
+                          onKeyDown={(e) => {
+                            e.stopPropagation();
+                            if (e.key === "Enter") saveRename();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          sx={{ flex: 1, typography: "body2" }}
+                        />
+                      ) : (
+                        <Typography
+                          sx={{
+                            flex: 1,
+                            display: "-webkit-box",
+                            WebkitBoxOrient: "vertical",
+                            WebkitLineClamp: 2,
+                            overflow: "hidden",
+                          }}
+                          variant="body2"
+                        >
+                          {rule.name}
+                        </Typography>
+                      )}
+                      <Box
+                        className="logic-actions"
                         sx={{
-                          display: "-webkit-box",
-                          WebkitBoxOrient: "vertical",
-                          WebkitLineClamp: 2,
-                          overflow: "hidden",
+                          display: "flex",
+                          visibility:
+                            rule.id === selectedLogicRuleId
+                              ? "visible"
+                              : "hidden",
                         }}
-                        variant="body2"
                       >
-                        {rule.name}
-                      </Typography>
+                        <IconButton
+                          size="small"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            startRename(rule.id, rule.name);
+                          }}
+                        >
+                          <EditIcon fontSize="small" />
+                        </IconButton>
+                        <IconButton
+                          size="small"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteLogic(rule.id);
+                          }}
+                          sx={{
+                            "&:hover": {
+                              color: "error.main",
+                            },
+                          }}
+                        >
+                          <DeleteIcon fontSize="small" />
+                        </IconButton>
+                      </Box>
                     </Box>
                   ))}
                 </List>

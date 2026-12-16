@@ -50,6 +50,7 @@ const BlueprintKnowledge = ({
           </IconButton>
         </Tooltip>
         <Knowledge
+          fullHeight
           agentId={selectedItem?.agentId || agentId}
           blueprintId={selectedItem?.id}
           teamId={teamId}

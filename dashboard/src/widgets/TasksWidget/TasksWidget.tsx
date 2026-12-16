@@ -133,10 +133,17 @@ function TasksWidget({
         pb: 2,
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden",
+        overflow: { xs: "auto", md: "hidden" },
       }}
     >
-      <Stack spacing={2} sx={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+      <Stack
+        spacing={2}
+        sx={{
+          flex: { xs: "none", md: 1 },
+          minHeight: 0,
+          overflow: { xs: "visible", md: "hidden" },
+        }}
+      >
         {!supervisionRaised && (
           <Card
             sx={{
@@ -183,15 +190,16 @@ function TasksWidget({
 
         <Box
           sx={{
-            flex: 1,
+            flex: { xs: "none", md: 1 },
             minHeight: 0,
-            overflow: "hidden",
+            overflow: { xs: "visible", md: "hidden" },
             display: "grid",
             gridTemplateColumns:
               supervisionRaised || detailsExpanded
                 ? "1fr"
                 : { xs: "1fr", md: "380px 1fr" },
-            gridTemplateRows: "1fr",
+            gridTemplateRows: { xs: "auto", md: "1fr" },
+            gridAutoRows: "auto",
             gap: 2,
             alignItems: "stretch",
           }}
@@ -202,7 +210,8 @@ function TasksWidget({
                 borderRadius: 2,
                 border: "1px solid",
                 borderColor: "divider",
-                height: "100%",
+                height: { xs: 320, md: "100%" },
+                flexShrink: 0,
                 minHeight: 0,
                 display: "flex",
                 flexDirection: "column",

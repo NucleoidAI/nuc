@@ -1,7 +1,37 @@
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+import fs from "fs";
 import path from "path";
+
+const logStreams = new Map<string, fs.WriteStream>();
+
+function getLogStream(name: string): fs.WriteStream | null {
+  const dir = process.env.MCP_LOG_DIR;
+  if (!dir) {
+    return null;
+  }
+
+  const file = path.join(dir, `${name}.log`);
+  const existing = logStreams.get(file);
+  if (existing) {
+    return existing;
+  }
+
+  try {
+    fs.mkdirSync(dir, { recursive: true });
+    const stream = fs.createWriteStream(file, { flags: "a" });
+    stream.on("error", (err) => {
+      console.error(`MCP log file error (${file}):`, err);
+      logStreams.delete(file);
+    });
+    logStreams.set(file, stream);
+    return stream;
+  } catch (err) {
+    console.error(`Could not open MCP log file ${file}:`, err);
+    return null;
+  }
+}
 
 class McpClient {
   private name: string;
@@ -32,11 +62,21 @@ class McpClient {
         throw new Error(`Invalid MCP server path: ${this.name}`);
       }
 
+      const logStream = getLogStream(this.name);
+
       this.transport = new StdioClientTransport({
         command: "bun",
         args: [serverPath],
         env: { ...(process.env as Record<string, string>), ...env },
+        stderr: logStream ? "pipe" : "inherit",
       });
+
+      if (logStream) {
+        this.transport.stderr?.on("data", (chunk: Buffer) => {
+          process.stderr.write(chunk);
+          logStream.write(chunk);
+        });
+      }
 
       this.mcp = new Client({ name: this.name, version: this.version });
       await this.mcp.connect(this.transport);

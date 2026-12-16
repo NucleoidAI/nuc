@@ -17,10 +17,7 @@ async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function transcribeFile(
-  filePath: string,
-  baseUrl: string,
-): Promise<string> {
+async function buildAudioForm(filePath: string): Promise<FormData> {
   const audioBuffer = await fs.promises.readFile(filePath);
   const form = new FormData();
   form.append(
@@ -28,6 +25,48 @@ async function transcribeFile(
     new Blob([audioBuffer], { type: "audio/wav" }),
     path.basename(filePath),
   );
+  return form;
+}
+
+async function transcribeFileOpenAI(
+  filePath: string,
+  baseUrl: string,
+): Promise<string> {
+  const form = await buildAudioForm(filePath);
+  form.append("model", process.env.ASR_MODEL || "openai/whisper-large-v3");
+  form.append("response_format", "json");
+  form.append("language", process.env.ASR_LANGUAGE || "tr");
+
+  const headers: Record<string, string> = {};
+  if (process.env.ASR_API_KEY) {
+    headers.Authorization = `Bearer ${process.env.ASR_API_KEY}`;
+  }
+
+  const response = await fetch(
+    `${baseUrl.replace(/\/+$/, "")}/v1/audio/transcriptions`,
+    { method: "POST", headers, body: form },
+  );
+
+  if (!response.ok) {
+    const details = await response.text();
+    throw new Error(
+      `ASR transcription failed (${response.status}): ${details}`,
+    );
+  }
+
+  const { text } = (await response.json()) as { text?: string };
+  return (text ?? "").trim();
+}
+
+async function transcribeFile(
+  filePath: string,
+  baseUrl: string,
+): Promise<string> {
+  if (process.env.ASR_PROVIDER === "openai") {
+    return transcribeFileOpenAI(filePath, baseUrl);
+  }
+
+  const form = await buildAudioForm(filePath);
 
   const submitResponse = await fetch(`${baseUrl}/transcribe`, {
     method: "POST",

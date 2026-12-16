@@ -128,14 +128,26 @@ function TasksWidget({
     <Box
       sx={{
         width: "100%",
+        height: "100%",
         px: { xs: 1, md: 2 },
         pb: 2,
+        display: "flex",
+        flexDirection: "column",
+        overflow: { xs: "auto", md: "hidden" },
       }}
     >
-      <Stack spacing={2}>
+      <Stack
+        spacing={2}
+        sx={{
+          flex: { xs: "none", md: 1 },
+          minHeight: 0,
+          overflow: { xs: "visible", md: "hidden" },
+        }}
+      >
         {!supervisionRaised && (
           <Card
             sx={{
+              flexShrink: 0,
               borderRadius: 2,
               border: "1px solid",
               borderColor: "divider",
@@ -178,23 +190,32 @@ function TasksWidget({
 
         <Box
           sx={{
+            flex: { xs: "none", md: 1 },
+            minHeight: 0,
+            overflow: { xs: "visible", md: "hidden" },
             display: "grid",
             gridTemplateColumns:
               supervisionRaised || detailsExpanded
                 ? "1fr"
                 : { xs: "1fr", md: "380px 1fr" },
+            gridTemplateRows: { xs: "auto", md: "1fr" },
+            gridAutoRows: "auto",
             gap: 2,
-            alignItems: "start",
+            alignItems: "stretch",
           }}
         >
           {!supervisionRaised && !detailsExpanded && (
             <Card
               sx={{
                 borderRadius: 2,
-                overflow: "hidden",
                 border: "1px solid",
                 borderColor: "divider",
-                minHeight: "calc(100vh - 380px)",
+                height: { xs: 320, md: "100%" },
+                flexShrink: 0,
+                minHeight: 0,
+                display: "flex",
+                flexDirection: "column",
+                overflowY: "auto",
               }}
             >
               {isLoading ? (
@@ -219,9 +240,9 @@ function TasksWidget({
           )}
 
           <>
-            {isMobile ? (
+            {isMobile && (
               <Dialog
-                open={Boolean(selectedTask)}
+                open={false}
                 onClose={() => setSelectedTask(null)}
                 fullScreen
                 slotProps={{
@@ -257,34 +278,40 @@ function TasksWidget({
                   />
                 </DialogContent>
               </Dialog>
-            ) : (
-              <Card
+            )}
+
+            <Card
+              sx={{
+                width: "100%",
+                borderRadius: 2,
+                border: "1px solid",
+                borderColor: "divider",
+                minHeight: { xs: "calc(100vh - 380px)", md: 0 },
+                overflow: "hidden",
+                display: "flex",
+              }}
+            >
+              <Box
                 sx={{
-                  borderRadius: 2,
-                  border: "1px solid",
-                  borderColor: "divider",
-                  minHeight: "calc(100vh - 380px)",
-                  overflow: "hidden",
-                  display: { xs: "none", md: "block" },
+                  width: "100%",
+                  p: 2,
+                  display: "flex",
+                  flexDirection: "column",
+                  flex: 1,
+                  minHeight: 0,
+                  maxHeight: { xs: "calc(100vh - 380px)", md: "100%" },
+                  overflowY: "auto",
                 }}
               >
-                <Box
-                  sx={{
-                    p: 2,
-                    maxHeight: "calc(100vh - 380px)",
-                    overflow: "auto",
-                  }}
-                >
-                  <TaskDetails
-                    task={selectedTask}
-                    steps={steps}
-                    getSteps={getSteps}
-                    isExpanded={detailsExpanded}
-                    onToggleExpand={() => setDetailsExpanded((prev) => !prev)}
-                  />
-                </Box>
-              </Card>
-            )}
+                <TaskDetails
+                  task={selectedTask}
+                  steps={steps}
+                  getSteps={getSteps}
+                  isExpanded={detailsExpanded}
+                  onToggleExpand={() => setDetailsExpanded((prev) => !prev)}
+                />
+              </Box>
+            </Card>
           </>
         </Box>
       </Stack>

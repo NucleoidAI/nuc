@@ -75,6 +75,9 @@ function createOpenAICompatibleAdapter(
         stream: false,
         temperature,
         ...(max_tokens && { max_tokens }),
+        ...(process.env.LLM_ENABLE_THINKING === "false" && {
+          chat_template_kwargs: { enable_thinking: false },
+        }),
       };
 
       let response: OpenAI.ChatCompletion;

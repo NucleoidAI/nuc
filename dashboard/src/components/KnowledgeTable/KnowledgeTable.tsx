@@ -36,6 +36,7 @@ function KnowledgeTable({
   readOnly = false,
   blueprintsById = {},
   onBlueprintClick = undefined,
+  extraBottomSpace = false,
 }) {
   const handleBlueprintChipClick = (blueprintId) => {
     onBlueprintClick?.(blueprintId);
@@ -387,6 +388,9 @@ function KnowledgeTable({
                 ))}
             </TableBody>
           </Table>
+          {extraBottomSpace && knowledges.length <= rowsPerPage && (
+            <Box sx={{ height: 64 }} />
+          )}
         </Scrollbar>
       </TableContainer>
 

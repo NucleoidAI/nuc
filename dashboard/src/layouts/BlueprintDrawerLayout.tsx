@@ -366,7 +366,7 @@ const BlueprintDrawerLayout = ({
           flexDirection: "column",
           gap: 1.5,
           maxWidth: knowledgeExpanded
-            ? "calc(100% - 120px)"
+            ? { xs: "calc(100% - 80px)", sm: "calc(100% - 120px)" }
             : { xs: "calc(100% - 80px)", sm: "50%", md: "45%" },
           maxHeight: "calc(100% - 32px)",
         }}

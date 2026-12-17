@@ -214,6 +214,7 @@ function Knowledge({
               handleDeleteClick={handleDeleteClick}
               blueprintsById={blueprintsById}
               onBlueprintClick={onBlueprintClick}
+              extraBottomSpace={fullHeight}
             />
           </Box>
         ) : (

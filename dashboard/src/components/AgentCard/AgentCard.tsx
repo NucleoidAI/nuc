@@ -1,7 +1,12 @@
 import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Card from "@mui/material/Card";
+import DeleteIcon from "@mui/icons-material/Delete";
+import DescriptionIcon from "@mui/icons-material/Description";
+import EditIcon from "@mui/icons-material/Edit";
+import MoreVertIcon from "@mui/icons-material/MoreVert";
 import Stack from "@mui/material/Stack";
+import VisibilityIcon from "@mui/icons-material/Visibility";
 import { cleanIconName } from "../../utils/cleanIconName";
 import { getAgentGradients } from "../../utils/gradient";
 
@@ -99,7 +104,7 @@ export default function AgentCard({
             },
           }}
         >
-          <Iconify icon="eva:more-vertical-fill" />
+          <MoreVertIcon />
         </IconButton>
 
         <Box
@@ -181,10 +186,8 @@ export default function AgentCard({
               }}
             >
               <Stack direction="row" alignItems="center" spacing={1} mb={0.5}>
-                <Iconify
-                  icon={"ph:note-pencil-duotone"}
-                  width={14}
-                  color="text.secondary"
+                <DescriptionIcon
+                  sx={{ fontSize: 14, color: "text.secondary" }}
                 />
                 <Typography
                   variant="caption"
@@ -239,7 +242,7 @@ export default function AgentCard({
             onView();
           }}
         >
-          <Iconify icon="solar:eye-bold" />
+          <VisibilityIcon />
           View
         </MenuItem>
 
@@ -250,7 +253,7 @@ export default function AgentCard({
             onEdit();
           }}
         >
-          <Iconify icon="solar:pen-bold" />
+          <EditIcon />
           Edit
         </MenuItem>
 
@@ -262,7 +265,7 @@ export default function AgentCard({
           }}
           sx={{ color: "error.main" }}
         >
-          <Iconify icon="solar:trash-bin-trash-bold" />
+          <DeleteIcon />
           Delete
         </MenuItem>
       </CustomPopover>

@@ -11,6 +11,30 @@ describe("Agent page", () => {
     cy.setAgentIntercept();
   });
 
+  it("uses the shared icons on the agent card", () => {
+    cy.visit("/agents");
+
+    cy.getBySel("agent-card")
+      .first()
+      .find('[data-testid="DescriptionIcon"]')
+      .should("be.visible");
+    cy.getBySel("agent-card-more-vert")
+      .first()
+      .find('[data-testid="MoreVertIcon"]')
+      .should("be.visible");
+    cy.getBySel("agent-card-more-vert").first().click();
+
+    cy.getBySel("agent-card-menu-view")
+      .find('[data-testid="VisibilityIcon"]')
+      .should("be.visible");
+    cy.getBySel("agent-card-menu-edit")
+      .find('[data-testid="EditIcon"]')
+      .should("be.visible");
+    cy.getBySel("agent-card-menu-delete")
+      .find('[data-testid="DeleteIcon"]')
+      .should("be.visible");
+  });
+
   it("visits agents list and opens the agent drawer", function () {
     cy.intercept("GET", `/api/agents/${this.agent.id}`, this.agent);
     cy.visit("/agents");

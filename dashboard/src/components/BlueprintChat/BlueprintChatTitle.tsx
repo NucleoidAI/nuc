@@ -147,7 +147,7 @@ const BlueprintChatTitle = ({ title, setTitle }) => {
         <GlassCardHeader
           sx={{
             p: 1.5,
-            width: 500,
+            width: "100%",
           }}
           title={renderTitleContent()}
           action={

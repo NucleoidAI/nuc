@@ -21,12 +21,14 @@ function Knowledge({
   blueprintId,
   onItemAdded,
   onBlueprintClick,
+  fullHeight = false,
 }: {
   agentId?: string;
   teamId?: string;
   blueprintId?: string;
   onItemAdded?: () => void;
   onBlueprintClick?: (blueprintId: string) => void;
+  fullHeight?: boolean;
 }) {
   const {
     getAgentKnowledges,
@@ -168,7 +170,7 @@ function Knowledge({
       sx={{
         width: "100%",
         height: "100%",
-        maxHeight: "calc(100vh - 220px)",
+        maxHeight: fullHeight ? "none" : "calc(100vh - 220px)",
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
@@ -198,7 +200,7 @@ function Knowledge({
         ) : filteredKnowledges?.length > 0 ? (
           <Box
             sx={{
-              mb: 6,
+              mb: fullHeight ? 0 : 6,
               flex: 1,
               minHeight: 0,
               display: "flex",
@@ -212,6 +214,7 @@ function Knowledge({
               handleDeleteClick={handleDeleteClick}
               blueprintsById={blueprintsById}
               onBlueprintClick={onBlueprintClick}
+              extraBottomSpace={fullHeight}
             />
           </Box>
         ) : (

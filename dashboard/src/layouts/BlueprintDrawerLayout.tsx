@@ -106,6 +106,17 @@ const BlueprintDrawerLayout = ({
   );
   const [liveNodes, setLiveNodes] = useState([]);
   const [showKnowledge, setShowKnowledge] = useState(false);
+  const [knowledgeSize] = useStorage(
+    "nuc",
+    "blueprintknowledge",
+    "size",
+    "narrow"
+  );
+  const setKnowledgeSize = (value: "narrow" | "wide") =>
+    storage.set("nuc", "blueprintknowledge", "size", value);
+  const knowledgeExpanded = knowledgeSize === "wide";
+  const setKnowledgeExpanded = (value: boolean) =>
+    setKnowledgeSize(value ? "wide" : "narrow");
   const [showSettings, setShowSettings] = useState(false);
   const [settingsTab, setSettingsTab] = useState(0);
   const [blocking, setBlocking] = useState<boolean>(true);
@@ -354,7 +365,9 @@ const BlueprintDrawerLayout = ({
           display: "flex",
           flexDirection: "column",
           gap: 1.5,
-          maxWidth: { xs: "calc(100% - 80px)", sm: "50%", md: "45%" },
+          maxWidth: knowledgeExpanded
+            ? { xs: "calc(100% - 80px)", sm: "calc(100% - 120px)" }
+            : { xs: "calc(100% - 80px)", sm: "50%", md: "45%" },
           maxHeight: "calc(100% - 32px)",
         }}
       >
@@ -371,6 +384,8 @@ const BlueprintDrawerLayout = ({
         {showKnowledge && (
           <BlueprintKnowledge
             setShowKnowledge={setShowKnowledge}
+            expanded={knowledgeExpanded}
+            setExpanded={setKnowledgeExpanded}
             selectedItem={selectedItem}
             agentId={agentId}
             teamId={teamId}

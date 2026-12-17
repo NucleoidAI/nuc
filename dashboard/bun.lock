@@ -5,7 +5,7 @@
     "": {
       "name": "nuc-dashboard",
       "dependencies": {
-        "@canmingir/link": "^1.2.102",
+        "@canmingir/link": "1.2.103",
         "@cypress/vite-dev-server": "^5.1.1",
         "@emotion/css": "^11.11.2",
         "@emotion/react": "^11.14.0",
@@ -386,7 +386,7 @@
 
     "@bcoe/v8-coverage": ["@bcoe/v8-coverage@0.2.3", "", {}, "sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw=="],
 
-    "@canmingir/link": ["@canmingir/link@1.2.102", "", { "dependencies": { "@aws-sdk/client-cognito-identity-provider": "^3.968.0", "@chatscope/chat-ui-kit-react": "^1.10.1", "@emoji-mart/data": "^1.1.2", "@emoji-mart/react": "^1.1.1", "@emotion/react": "^11.14.0", "@iconify/react": "^5.0.1", "@monaco-editor/react": "^4.7.0", "@mui/icons-material": "^7.3.9", "@mui/lab": "^7.0.1-beta.23", "@mui/material": "^7.3.9", "@mui/x-data-grid": "^8.27.1", "@mui/x-date-pickers": "^7.10.0", "@mui/x-tree-view": "^8.27.1", "@nucleoidai/react-event": "^1.1.9", "@nucleoidjs/webstorage": "^1.0.5", "@vitejs/plugin-react": "^5.0.0", "autosuggest-highlight": "^3.3.4", "aws-amplify": "^6.16.0", "axios": "^1.10.0", "axios-retry": "^4.4.1", "date-fns": "^3.6.0", "elkjs": "^0.10.0", "framer-motion": "^11.3.6", "highlight.js": "^11.10.0", "joi": "^17.13.3", "jwt-decode": "^4.0.0", "mapbox-gl": "^2.15.0", "mui-one-time-password-input": "^2.0.3", "notistack": "^3.0.1", "nprogress": "^0.2.0", "numeral": "^2.0.6", "qs": "^6.11.2", "react-apexcharts": "^1.4.1", "react-chartjs-2": "^5.2.0", "react-dropzone": "^14.2.3", "react-helmet-async": "^2.0.5", "react-hook-form": "^7.52.1", "react-is": "^18.3.1", "react-lazy-load-image-component": "^1.6.2", "react-map-gl": "^7.1.7", "react-markdown": "^9.0.1", "react-organizational-chart": "^2.2.1", "react-quill": "^2.0.0", "react-router-dom": "^6.25.0", "react-slick": "^0.30.2", "rehype-highlight": "^7.0.0", "rehype-raw": "^7.0.0", "remark-gfm": "^4.0.0", "simplebar-react": "^3.2.6", "styled-components": "^6.1.11", "stylis": "^4.3.2", "stylis-plugin-rtl": "^2.1.1", "swr": "^2.2.5", "use-sound": "^4.0.1", "vite-plugin-checker": "^0.9.0", "vite-plugin-svgr": "^4.2.0", "yet-another-react-lightbox": "^3.21.1" }, "peerDependencies": { "cypress": ">=13", "react": "^18.2.0", "react-dom": "^18.2.0" }, "bin": { "link-server": "server/server.ts", "link-tunnel": "tunnel/tunnel.ts" } }, "sha512-fI3hSSzQFL6JvKOuISTV/Aaa5W2B8kUPfJ3Zc8LnRZ67fMo8+DWPErxbmcec86QQ/3ojS/L5TXEsOfGZ1AJcug=="],
+    "@canmingir/link": ["@canmingir/link@1.2.103", "", { "dependencies": { "@aws-sdk/client-cognito-identity-provider": "^3.968.0", "@chatscope/chat-ui-kit-react": "^1.10.1", "@emoji-mart/data": "^1.1.2", "@emoji-mart/react": "^1.1.1", "@emotion/react": "^11.14.0", "@iconify/react": "^5.0.1", "@monaco-editor/react": "^4.7.0", "@mui/icons-material": "^7.3.9", "@mui/lab": "^7.0.1-beta.23", "@mui/material": "^7.3.9", "@mui/x-data-grid": "^8.27.1", "@mui/x-date-pickers": "^7.10.0", "@mui/x-tree-view": "^8.27.1", "@nucleoidai/react-event": "^1.1.9", "@nucleoidjs/webstorage": "^1.0.5", "@vitejs/plugin-react": "^5.0.0", "autosuggest-highlight": "^3.3.4", "aws-amplify": "^6.16.0", "axios": "^1.10.0", "axios-retry": "^4.4.1", "date-fns": "^3.6.0", "elkjs": "^0.10.0", "framer-motion": "^11.3.6", "highlight.js": "^11.10.0", "joi": "^17.13.3", "jwt-decode": "^4.0.0", "mapbox-gl": "^2.15.0", "mui-one-time-password-input": "^2.0.3", "notistack": "^3.0.1", "nprogress": "^0.2.0", "numeral": "^2.0.6", "qs": "^6.11.2", "react-apexcharts": "^1.4.1", "react-chartjs-2": "^5.2.0", "react-dropzone": "^14.2.3", "react-helmet-async": "^2.0.5", "react-hook-form": "^7.52.1", "react-is": "^18.3.1", "react-lazy-load-image-component": "^1.6.2", "react-map-gl": "^7.1.7", "react-markdown": "^9.0.1", "react-organizational-chart": "^2.2.1", "react-quill": "^2.0.0", "react-router-dom": "^6.25.0", "react-slick": "^0.30.2", "rehype-highlight": "^7.0.0", "rehype-raw": "^7.0.0", "remark-gfm": "^4.0.0", "simplebar-react": "^3.2.6", "styled-components": "^6.1.11", "stylis": "^4.3.2", "stylis-plugin-rtl": "^2.1.1", "swr": "^2.2.5", "use-sound": "^4.0.1", "vite-plugin-checker": "^0.9.0", "vite-plugin-svgr": "^4.2.0", "yet-another-react-lightbox": "^3.21.1" }, "peerDependencies": { "cypress": ">=13", "react": "^18.2.0", "react-dom": "^18.2.0" }, "bin": { "link-server": "server/server.ts", "link-tunnel": "tunnel/tunnel.ts" } }, "sha512-1pWesL1kWKuiYXl/wdSp+7ZoalIffjZi10ow9hBcg3XjUom26Zahe07RGVls3VOqoUXnygoaQULOhBdLorj1SQ=="],
 
     "@chatscope/chat-ui-kit-react": ["@chatscope/chat-ui-kit-react@1.10.1", "", { "dependencies": { "@chatscope/chat-ui-kit-styles": "^1.2.0", "@fortawesome/fontawesome-free": "^5.12.1", "@fortawesome/fontawesome-svg-core": "^1.2.26", "@fortawesome/free-solid-svg-icons": "^5.12.0", "@fortawesome/react-fontawesome": "^0.1.8", "classnames": "^2.2.6", "prop-types": "^15.7.2" }, "peerDependencies": { "react": "^16.12.0 || ^17.0.0 || ^18.2.0", "react-dom": "^16.12.0 || ^17.0.0 || ^18.2.0" } }, "sha512-pJIxvM9zR2oPk601P/S3Du1lZZSQcv76+8/IUhhWo88oy1iqiw2yk71T3nzE0sr8kRfZ8FoSSxOjVx9j7amjow=="],
 
@@ -1677,8 +1677,6 @@
     "glob": ["glob@10.5.0", "", { "dependencies": { "foreground-child": "^3.1.0", "jackspeak": "^3.1.2", "minimatch": "^9.0.4", "minipass": "^7.1.2", "package-json-from-dist": "^1.0.0", "path-scurry": "^1.11.1" }, "bin": { "glob": "dist/esm/bin.mjs" } }, "sha512-DfXN8DfhJ7NH3Oe7cFmu3NCu1wKbkReJ8TorzSAFbSKrlNaQSKfIzqYqVY8zlbs2NLBbWpRiU52GX2PbaBVNkg=="],
 
     "glob-parent": ["glob-parent@6.0.2", "", { "dependencies": { "is-glob": "^4.0.3" } }, "sha512-XxwI8EOhVQgWp6iDL+3b0r86f4d6AX6zSU55HfB4ydCEuXLXc5FcYeOu+nnGftS4TEju/11rt4KJPTMgbfmv4A=="],
-
-    "glob-promise": ["glob-promise@4.2.2", "", { "dependencies": { "@types/glob": "^7.1.3" }, "peerDependencies": { "glob": "^7.1.6" } }, "sha512-xcUzJ8NWN5bktoTIX7eOclO1Npxd/dyVqUJxlLIDasT4C7KZyqlPIwkdJ0Ypiy3p2ZKahTjK4M9uC3sNSfNMzw=="],
 
     "global-dirs": ["global-dirs@3.0.1", "", { "dependencies": { "ini": "2.0.0" } }, "sha512-NBcGGFbBA9s1VzD41QXDG+3++t9Mn5t1FpLdhESY6oKY4gYTFpX4wO3sqGUa0Srjtbfj3szX0RnemmrVRUdULA=="],
 
@@ -3040,6 +3038,8 @@
 
     "@joshwooding/vite-plugin-react-docgen-typescript/glob": ["glob@7.2.3", "", { "dependencies": { "fs.realpath": "^1.0.0", "inflight": "^1.0.4", "inherits": "2", "minimatch": "^3.1.1", "once": "^1.3.0", "path-is-absolute": "^1.0.0" } }, "sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q=="],
 
+    "@joshwooding/vite-plugin-react-docgen-typescript/glob-promise": ["glob-promise@4.2.2", "", { "dependencies": { "@types/glob": "^7.1.3" }, "peerDependencies": { "glob": "^7.1.6" } }, "sha512-xcUzJ8NWN5bktoTIX7eOclO1Npxd/dyVqUJxlLIDasT4C7KZyqlPIwkdJ0Ypiy3p2ZKahTjK4M9uC3sNSfNMzw=="],
+
     "@joshwooding/vite-plugin-react-docgen-typescript/magic-string": ["magic-string@0.27.0", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.4.13" } }, "sha512-8UnnX2PeRAPZuN12svgR9j7M1uWMovg/CEnIwIG0LFkXSJJe4PdfUGiTGl8V9bsBHFUtfVINcSyYxd7q+kx9fA=="],
 
     "@mapbox/geojson-rewind/get-stream": ["get-stream@6.0.1", "", {}, "sha512-ts6Wi+2j3jQjqi70w5AlN8DFnkSwC+MqmxEzdEALB2qXZYV3X/b1CTfgPLGJNMeAWxdPfU8FO1ms3NUfaHCPYg=="],
@@ -3217,8 +3217,6 @@
     "foreground-child/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
 
     "glob/minimatch": ["minimatch@9.0.9", "", { "dependencies": { "brace-expansion": "^2.0.2" } }, "sha512-OBwBN9AL4dqmETlpS2zasx+vTeWclWzkblfZk7KTA5j3jeOONz/tRCnZomUyvNg83wL5Zv9Ss6HMJXAgL8R2Yg=="],
-
-    "glob-promise/glob": ["glob@7.2.3", "", { "dependencies": { "fs.realpath": "^1.0.0", "inflight": "^1.0.4", "inherits": "2", "minimatch": "^3.1.1", "once": "^1.3.0", "path-is-absolute": "^1.0.0" } }, "sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q=="],
 
     "globals/type-fest": ["type-fest@0.20.2", "", {}, "sha512-Ne+eE4r0/iWnpAxD852z3A+N0Bt5RN//NjJwRd2VFHEmrywxf5vsZlh4R6lixl6B+wz/8d+maTSAkN1FIkI3LQ=="],
 
@@ -3490,8 +3488,6 @@
 
     "find-cache-dir/pkg-dir/find-up": ["find-up@4.1.0", "", { "dependencies": { "locate-path": "^5.0.0", "path-exists": "^4.0.0" } }, "sha512-PpOwAdQ/YlXQ2vj8a3h8IipDuYRi3wceVQQGYWxNINccq40Anw7BlsEXCMbt1Zt+OLA6Fq9suIpIWD0OsnISlw=="],
 
-    "glob-promise/glob/minimatch": ["minimatch@3.1.5", "", { "dependencies": { "brace-expansion": "^1.1.7" } }, "sha512-VgjWUsnnT6n+NUk6eZq77zeFdpW2LWDzP6zFGrCbHXiYNul5Dzqk2HHQ5uFH2DNW5Xbp8+jVzaeNt94ssEEl4w=="],
-
     "glob/minimatch/brace-expansion": ["brace-expansion@2.1.3", "", { "dependencies": { "balanced-match": "^1.0.0" } }, "sha512-DRdx5neNsG/QXbniLFWi2YmC/68oeOOmKz6zOjVk6ZS1ZLXgLIKqVEc6hWsmkjBbgii0SwaBTcJ5XKj5gzY/4A=="],
 
     "import-local/pkg-dir/find-up": ["find-up@4.1.0", "", { "dependencies": { "locate-path": "^5.0.0", "path-exists": "^4.0.0" } }, "sha512-PpOwAdQ/YlXQ2vj8a3h8IipDuYRi3wceVQQGYWxNINccq40Anw7BlsEXCMbt1Zt+OLA6Fq9suIpIWD0OsnISlw=="],
@@ -3632,8 +3628,6 @@
 
     "find-cache-dir/pkg-dir/find-up/locate-path": ["locate-path@5.0.0", "", { "dependencies": { "p-locate": "^4.1.0" } }, "sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g=="],
 
-    "glob-promise/glob/minimatch/brace-expansion": ["brace-expansion@1.1.16", "", { "dependencies": { "balanced-match": "^1.0.0", "concat-map": "0.0.1" } }, "sha512-IDw48K2/2kRkg9LdJxurvq3lV3aBgq0REY89duEqFRthjlPdXHKMj7EnQOXVckxzgisinf3nHfrcE2FufFLXMw=="],
-
     "glob/minimatch/brace-expansion/balanced-match": ["balanced-match@1.0.2", "", {}, "sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw=="],
 
     "import-local/pkg-dir/find-up/locate-path": ["locate-path@5.0.0", "", { "dependencies": { "p-locate": "^4.1.0" } }, "sha512-t7hw9pI+WvuwNJXwk5zVHpyhIqzg2qTlklJOf0mVxGSbe3Fp2VieZcduNYjaLDoy6p9uGpQEGWG87WpMKlNq8g=="],
@@ -3661,8 +3655,6 @@
     "@joshwooding/vite-plugin-react-docgen-typescript/glob/minimatch/brace-expansion/balanced-match": ["balanced-match@1.0.2", "", {}, "sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw=="],
 
     "find-cache-dir/pkg-dir/find-up/locate-path/p-locate": ["p-locate@4.1.0", "", { "dependencies": { "p-limit": "^2.2.0" } }, "sha512-R79ZZ/0wAxKGu3oYMlz8jy/kbhsNrS7SKZ7PxEHBgJ5+F2mtFW2fK2cOtBh1cHYkQsbzFV7I+EoRKe6Yt0oK7A=="],
-
-    "glob-promise/glob/minimatch/brace-expansion/balanced-match": ["balanced-match@1.0.2", "", {}, "sha512-3oSeUO0TMV67hN1AmbXsK4yaqU7tjiHlbxRDZOpH0KW9+CeX4bRAaX0Anxt0tx2MrpRpWwQaPwIlISEJhYU5Pw=="],
 
     "import-local/pkg-dir/find-up/locate-path/p-locate": ["p-locate@4.1.0", "", { "dependencies": { "p-limit": "^2.2.0" } }, "sha512-R79ZZ/0wAxKGu3oYMlz8jy/kbhsNrS7SKZ7PxEHBgJ5+F2mtFW2fK2cOtBh1cHYkQsbzFV7I+EoRKe6Yt0oK7A=="],
 

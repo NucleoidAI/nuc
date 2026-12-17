@@ -36,6 +36,7 @@ function KnowledgeTable({
   readOnly = false,
   blueprintsById = {},
   onBlueprintClick = undefined,
+  extraBottomSpace = false,
 }) {
   const handleBlueprintChipClick = (blueprintId) => {
     onBlueprintClick?.(blueprintId);
@@ -178,7 +179,7 @@ function KnowledgeTable({
 
   const renderBlueprintContent = (row) => {
     return (
-      <Stack direction="row" alignItems="center" spacing={1}>
+      <Stack direction="column" alignItems="flex-start" spacing={1}>
         {renderContentCell(row)}
         {row.type !== "BLUEPRINT" && row.blueprintId && (
           <Label
@@ -387,6 +388,9 @@ function KnowledgeTable({
                 ))}
             </TableBody>
           </Table>
+          {extraBottomSpace && knowledges.length <= rowsPerPage && (
+            <Box sx={{ height: 64 }} />
+          )}
         </Scrollbar>
       </TableContainer>
 

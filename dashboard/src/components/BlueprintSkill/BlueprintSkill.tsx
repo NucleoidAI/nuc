@@ -52,7 +52,7 @@ const BlueprintSkill = ({
             <Box
               sx={{
                 p: 1,
-                width: 500,
+                width: "100%",
               }}
             >
               <ListItemButton

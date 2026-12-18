@@ -36,7 +36,7 @@ function TasksWidget({
   const isLoading = useLoading(loading);
 
   const [selectedStatus, setSelectedStatus] = useState<
-    "All" | "COMPLETED" | "IN_PROGRESS"
+    "All" | "COMPLETED" | "IN_PROGRESS" | "FAILED"
   >("All");
   const [query, setQuery] = useState<string>("");
   const [selectedTask, setSelectedTask] = useState<{
@@ -131,7 +131,7 @@ function TasksWidget({
                 alignItems={{ xs: "stretch", sm: "center" }}
               >
                 <StatusToolbar
-                  statuses={["All", "COMPLETED", "IN_PROGRESS"]}
+                  statuses={["All", "COMPLETED", "IN_PROGRESS", "FAILED"]}
                   selectedStatus={selectedStatus}
                   handleChange={(e) => setSelectedStatus(e.target.value)}
                 />
@@ -175,7 +175,10 @@ function TasksWidget({
                 overflow: "hidden",
                 border: "1px solid",
                 borderColor: "divider",
-                minHeight: "calc(100vh - 380px)",
+                height: "calc(100vh - 380px)",
+                minHeight: 320,
+                display: "flex",
+                flexDirection: "column",
               }}
             >
               {isLoading ? (
@@ -190,11 +193,13 @@ function TasksWidget({
                   ))}
                 </Stack>
               ) : (
-                <TaskList
-                  tasks={filteredTasks}
-                  selectedTask={selectedTask}
-                  onTaskSelect={handleTaskSelect}
-                />
+                <Box sx={{ flex: 1, minHeight: 0 }}>
+                  <TaskList
+                    tasks={filteredTasks}
+                    selectedTask={selectedTask}
+                    onTaskSelect={handleTaskSelect}
+                  />
+                </Box>
               )}
             </Card>
           )}

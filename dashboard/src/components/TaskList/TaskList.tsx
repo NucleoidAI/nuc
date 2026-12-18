@@ -1,5 +1,4 @@
 import { Iconify } from "@canmingir/link/platform/components";
-import React from "react";
 import TaskIcon from "@mui/icons-material/Task";
 
 import {
@@ -12,6 +11,23 @@ import {
   Typography,
   alpha,
 } from "@mui/material";
+
+type PaletteKey = "primary" | "success" | "error" | "grey";
+
+const TASK_STATUS: Record<string, { label: string; palette: PaletteKey }> = {
+  IN_PROGRESS: { label: "In Progress", palette: "primary" },
+  COMPLETED: { label: "Completed", palette: "success" },
+  FAILED: { label: "Failed", palette: "error" },
+};
+
+const getTaskStatus = (status: string) => {
+  const { label, palette } = TASK_STATUS[status] ?? {
+    label: status ? status.replace(/_/g, " ") : "Unknown",
+    palette: "grey" as PaletteKey,
+  };
+  const color = palette === "grey" ? "grey.500" : `${palette}.main`;
+  return { label, palette, color };
+};
 
 const TaskList = ({
   tasks,
@@ -55,12 +71,13 @@ const TaskList = ({
       disablePadding
       sx={{
         height: "100%",
-        overflow: "auto",
+        minHeight: 0,
+        overflowY: "auto",
       }}
     >
       {tasks.map((task) => {
         const isSelected = selectedTask?.id === task.id;
-        const isInProgress = task.status === "IN_PROGRESS";
+        const { label, palette, color } = getTaskStatus(task.status);
 
         return (
           <ListItem
@@ -104,10 +121,14 @@ const TaskList = ({
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    bgcolor: isInProgress
-                      ? alpha("#1976d2", 0.1)
-                      : alpha("#2e7d32", 0.1),
-                    color: isInProgress ? "primary.main" : "success.main",
+                    bgcolor: (theme) =>
+                      alpha(
+                        palette === "grey"
+                          ? theme.palette.grey[500]
+                          : theme.palette[palette].main,
+                        0.1
+                      ),
+                    color,
                     flexShrink: 0,
                   }}
                 >
@@ -138,20 +159,16 @@ const TaskList = ({
                   >
                     <Chip
                       size="small"
-                      label={isInProgress ? "In Progress" : "Completed"}
+                      label={label}
                       sx={{
                         mt: 0.5,
                         height: 20,
                         fontSize: 11,
                         fontWeight: 800,
-                        bgcolor: isInProgress ? "primary.main" : "success.main",
+                        bgcolor: color,
                         color: "common.white",
                         "& .MuiChip-label": { px: 1 },
-                        "&:hover": {
-                          bgcolor: isInProgress
-                            ? "primary.main"
-                            : "success.main",
-                        },
+                        "&:hover": { bgcolor: color },
                       }}
                     />
 

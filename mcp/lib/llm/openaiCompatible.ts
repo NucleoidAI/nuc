@@ -28,6 +28,27 @@ function isResponseFormatError(err: unknown): boolean {
   );
 }
 
+function mergeSystemMessages<T extends { role: string; content: unknown }>(
+  messages: T[],
+): T[] {
+  const systemContents = messages
+    .filter((message) => message.role === "system")
+    .map((message) =>
+      typeof message.content === "string"
+        ? message.content
+        : JSON.stringify(message.content),
+    )
+    .filter((content) => content.length > 0);
+  const others = messages.filter((message) => message.role !== "system");
+  if (systemContents.length === 0) {
+    return others;
+  }
+  return [
+    { role: "system", content: systemContents.join("\n\n") } as T,
+    ...others,
+  ];
+}
+
 function createOpenAICompatibleAdapter(
   options: OpenAICompatibleOptions,
 ): LLMAdapter {
@@ -48,7 +69,7 @@ function createOpenAICompatibleAdapter(
       temperature = 0,
       max_tokens = 8192,
     }: GenerateParams) {
-      const chatMessages = [
+      const chatMessages = mergeSystemMessages([
         ...messages,
         ...(responseFormat
           ? [
@@ -67,7 +88,7 @@ function createOpenAICompatibleAdapter(
               },
             ]
           : []),
-      ];
+      ]);
 
       const baseParams: Parameters<typeof client.chat.completions.create>[0] = {
         model,

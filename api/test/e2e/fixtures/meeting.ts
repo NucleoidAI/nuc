@@ -15,7 +15,7 @@ const PARTICIPANTS = [
     email: "selcuk.kocyigit@meeting.invalid",
     joinTime: "2026-08-24T06:56:46Z",
     leaveTime: "2026-08-24T09:43:48Z",
-    audioFile: "16778240.wav",
+    audioFile: "16778240.mp3",
   },
   {
     userId: "16779264",
@@ -24,7 +24,7 @@ const PARTICIPANTS = [
     email: "onur.temel@meeting.invalid",
     joinTime: "2026-08-24T07:04:22Z",
     leaveTime: "2026-08-24T09:43:48Z",
-    audioFile: "16779264.wav",
+    audioFile: "16779264.mp3",
   },
   {
     userId: "16781312",
@@ -33,7 +33,7 @@ const PARTICIPANTS = [
     email: "ismail.odabasi@meeting.invalid",
     joinTime: "2026-08-24T07:10:24Z",
     leaveTime: "2026-08-24T09:43:50Z",
-    audioFile: "16781312.wav",
+    audioFile: "16781312.mp3",
   },
   {
     userId: "16782336",
@@ -42,7 +42,7 @@ const PARTICIPANTS = [
     email: "gm.umraniye.t203@meeting.invalid",
     joinTime: "2026-08-24T07:12:54Z",
     leaveTime: "2026-08-24T09:43:52Z",
-    audioFile: "16782336.wav",
+    audioFile: "16782336.mp3",
   },
 ];
 
@@ -65,8 +65,8 @@ function meetingTranscripts(): {
   };
 }
 
-function meetingWavFiles(): string[] {
-  return ["meeting-audio.wav", ...PARTICIPANTS.map((p) => p.audioFile)].map(
+function meetingAudioFiles(): string[] {
+  return ["meeting-audio.mp3", ...PARTICIPANTS.map((p) => p.audioFile)].map(
     (file) => path.join(MEETING_DIR, file)
   );
 }
@@ -87,7 +87,7 @@ function meetingRequest(): string {
     topic: MEETING_TOPIC,
     status: "completed",
     recording: {
-      mixedAudio: "meeting-audio.wav",
+      mixedAudio: "meeting-audio.mp3",
     },
     participants: PARTICIPANTS,
   });
@@ -102,5 +102,5 @@ export {
   meetingAttachments,
   meetingRequest,
   meetingTranscripts,
-  meetingWavFiles,
+  meetingAudioFiles,
 };

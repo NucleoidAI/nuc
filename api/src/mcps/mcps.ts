@@ -9224,11 +9224,11 @@ const MCPs = [
   },
   {
     id: "019fa200-0000-4000-8000-000000000001",
-    action: "TELCO:pcm_to_wav",
+    action: "TELCO:pcm_to_mp3",
     label: "Telco",
     provider: "TELCO",
     description:
-      "Convert all PCM audio files (.pcm) in a directory to WAV format",
+      "Convert all PCM audio files (.pcm) in a directory to MP3 format",
     direction: "OUTGOING",
     lib: "mcp",
     icon: "mdi:waveform",
@@ -9250,7 +9250,7 @@ const MCPs = [
         },
         converted: {
           type: "array",
-          description: "List of output .wav file paths.",
+          description: "List of output .mp3 file paths.",
         },
         errors: {
           type: "array",
@@ -9273,7 +9273,7 @@ const MCPs = [
     label: "Telco",
     provider: "TELCO",
     description:
-      "Transcribe WAV audio files in a directory with the self-hosted ASR service, write each transcript as a .txt file next to the audio, and return the individual and combined transcripts. Speaker recordings can be skipped when only the mixed meeting transcript is needed. Existing .txt files in the directory are reused, so re-running on the same meeting does not transcribe a second time.",
+      "Transcribe MP3 audio files in a directory with the self-hosted ASR service, write each transcript as a .txt file next to the audio, and return the individual and combined transcripts. Speaker recordings can be skipped when only the mixed meeting transcript is needed. Existing .txt files in the directory are reused, so re-running on the same meeting does not transcribe a second time.",
     direction: "OUTGOING",
     lib: "mcp",
     icon: "mdi:account-voice",
@@ -9283,7 +9283,7 @@ const MCPs = [
         directoryPath: {
           type: "string",
           description:
-            "Absolute path to the directory containing .wav files. The .txt transcripts are written into this same directory.",
+            "Absolute path to the directory containing .mp3 files. The .txt transcripts are written into this same directory.",
         },
         force: {
           type: "boolean",
@@ -9293,7 +9293,7 @@ const MCPs = [
         includeSpeakerTranscripts: {
           type: "boolean",
           description:
-            "Whether to transcribe participant WAV files in addition to meeting-audio.wav. Defaults to true. Set to false when only the mixed full-meeting transcript is needed.",
+            "Whether to transcribe participant MP3 files in addition to meeting-audio.mp3. Defaults to true. Set to false when only the mixed full-meeting transcript is needed.",
         },
       },
       required: ["directoryPath"],
@@ -9610,7 +9610,7 @@ const MCPs = [
         directoryPath: {
           type: "string",
           description:
-            "Absolute path to the meeting directory containing the .wav files. Transcript .txt files and the audio zip are written into its 'attachments' subdirectory.",
+            "Absolute path to the meeting directory containing the .mp3 files. Transcript .txt files and the audio zip are written into its 'attachments' subdirectory.",
         },
         full_meeting_transcript: {
           type: "string",
@@ -9685,7 +9685,7 @@ const MCPs = [
         includeAudio: {
           type: "boolean",
           description:
-            "Whether to bundle the .wav audio files into meeting-audio.zip and attach it. Defaults to false - meeting audio is not emailed.",
+            "Whether to bundle the .mp3 audio files into meeting-audio.zip and attach it. Defaults to false - meeting audio is not emailed.",
         },
         maxTotalBytes: {
           type: "number",

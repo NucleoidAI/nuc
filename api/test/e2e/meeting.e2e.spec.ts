@@ -7,7 +7,7 @@ import {
 import {
   meetingRequest,
   meetingTranscripts,
-  meetingWavFiles,
+  meetingAudioFiles,
 } from "./fixtures/meeting";
 
 import event from "./mocks/events";
@@ -26,14 +26,14 @@ describe("Meeting Agent", () => {
   afterEach(event.releaseAll);
 
   it("summarizes the meeting from the full transcript only and emails the participants", async () => {
-    const wavFiles = meetingWavFiles();
+    const audioFiles = meetingAudioFiles();
     const transcripts = meetingTranscripts();
 
-    mcp.tool("TELCO:pcm_to_wav").returns({
+    mcp.tool("TELCO:pcm_to_mp3").returns({
       success: true,
-      converted: wavFiles,
-      totalFound: wavFiles.length,
-      totalConverted: wavFiles.length,
+      converted: audioFiles,
+      totalFound: audioFiles.length,
+      totalConverted: audioFiles.length,
     });
 
     mcp.tool("TELCO:transcribe_meeting").returns(transcripts);

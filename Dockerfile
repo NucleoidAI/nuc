@@ -3,6 +3,7 @@ FROM oven/bun:1
 RUN apt-get update && apt-get install -y \
     ca-certificates \
     procps \
+    lame \
     chromium \
     chromium-sandbox \
     --no-install-recommends \

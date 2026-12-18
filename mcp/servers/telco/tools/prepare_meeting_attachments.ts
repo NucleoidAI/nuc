@@ -75,7 +75,7 @@ export const prepareMeetingAttachmentsTool: Tool<PrepareMeetingAttachmentsInput>
         directoryPath: {
           type: "string",
           description:
-            "Absolute path to the meeting directory containing the .wav files. Transcript .txt files and the audio zip are written into its 'attachments' subdirectory.",
+            "Absolute path to the meeting directory containing the .mp3 files. Transcript .txt files and the audio zip are written into its 'attachments' subdirectory.",
         },
         full_meeting_transcript: {
           type: "string",
@@ -126,7 +126,7 @@ export const prepareMeetingAttachmentsTool: Tool<PrepareMeetingAttachmentsInput>
         includeAudio: {
           type: "boolean",
           description:
-            "Whether to bundle the .wav audio files into meeting-audio.zip and attach it. Defaults to false - meeting audio is not emailed.",
+            "Whether to bundle the .mp3 audio files into meeting-audio.zip and attach it. Defaults to false - meeting audio is not emailed.",
         },
         maxTotalBytes: {
           type: "number",
@@ -220,9 +220,9 @@ export const prepareMeetingAttachmentsTool: Tool<PrepareMeetingAttachmentsInput>
           | undefined;
 
         if (includeAudio) {
-          const wavFiles = fs
+          const audioFiles = fs
             .readdirSync(directoryPath)
-            .filter((f) => f.toLowerCase().endsWith(".wav"))
+            .filter((f) => f.toLowerCase().endsWith(".mp3"))
             .sort((a, b) => {
               // Keep the mixed meeting audio first inside the archive.
               const aStem = path.basename(a, path.extname(a)).toLowerCase();
@@ -232,10 +232,10 @@ export const prepareMeetingAttachmentsTool: Tool<PrepareMeetingAttachmentsInput>
               return a.localeCompare(b);
             });
 
-          if (wavFiles.length > 0) {
+          if (audioFiles.length > 0) {
             const archivePath = path.join(outputDir, AUDIO_ARCHIVE_NAME);
             const archive = await createZip(
-              wavFiles.map((file) => ({
+              audioFiles.map((file) => ({
                 name: file,
                 path: path.join(directoryPath, file),
               })),

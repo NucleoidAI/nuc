@@ -10,7 +10,7 @@
         }
       ],
       "tools": [
-        "TELCO:pcm_to_wav",
+        "TELCO:pcm_to_mp3",
         "TELCO:transcribe_meeting",
         "TELCO:summarize_meeting_by_speaker",
         "TELCO:resolve_participants",
@@ -19,13 +19,13 @@
       ],
       "steps": [
         {
-          "action": "TELCO:pcm_to_wav",
+          "action": "TELCO:pcm_to_mp3",
           "status": "COMPLETED",
           "parameters": {
             "directoryPath": "/recordings/2026-07-30-weekly-sync"
           },
-          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-07-30-weekly-sync/1.wav\",\"/recordings/2026-07-30-weekly-sync/2.wav\"],\"totalFound\":2,\"totalConverted\":2}",
-          "comment": "Converting per-participant PCM recordings to WAV before transcription"
+          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-07-30-weekly-sync/1.mp3\",\"/recordings/2026-07-30-weekly-sync/2.mp3\"],\"totalFound\":2,\"totalConverted\":2}",
+          "comment": "Converting per-participant PCM recordings to MP3 before transcription"
         },
         {
           "action": "TELCO:transcribe_meeting",
@@ -34,7 +34,7 @@
             "directoryPath": "/recordings/2026-07-30-weekly-sync"
           },
           "result": "{\"full_meeting_transcript\":\"Speaker 1: Let's review this week's progress. Speaker 2: The integration tests are passing now.\",\"speaker_transcripts\":[{\"id\":\"1\",\"transcript\":\"Let's review this week's progress.\"},{\"id\":\"2\",\"transcript\":\"The integration tests are passing now.\"}]}",
-          "comment": "Transcribing all WAV files in the meeting directory"
+          "comment": "Transcribing all MP3 files in the meeting directory"
         }
       ],
       "forced_action": "TELCO:summarize_meeting_by_speaker",
@@ -62,7 +62,7 @@
         }
       ],
       "tools": [
-        "TELCO:pcm_to_wav",
+        "TELCO:pcm_to_mp3",
         "TELCO:transcribe_meeting",
         "TELCO:summarize_meeting_by_speaker",
         "TELCO:resolve_participants",
@@ -71,13 +71,13 @@
       ],
       "steps": [
         {
-          "action": "TELCO:pcm_to_wav",
+          "action": "TELCO:pcm_to_mp3",
           "status": "COMPLETED",
           "parameters": {
             "directoryPath": "/recordings/2026-08-03-sprint-planning"
           },
-          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-03-sprint-planning/9001.wav\",\"/recordings/2026-08-03-sprint-planning/9002.wav\",\"/recordings/2026-08-03-sprint-planning/9003.wav\"],\"totalFound\":3,\"totalConverted\":3}",
-          "comment": "Converting per-participant PCM recordings to WAV before transcription"
+          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-03-sprint-planning/9001.mp3\",\"/recordings/2026-08-03-sprint-planning/9002.mp3\",\"/recordings/2026-08-03-sprint-planning/9003.mp3\"],\"totalFound\":3,\"totalConverted\":3}",
+          "comment": "Converting per-participant PCM recordings to MP3 before transcription"
         },
         {
           "action": "TELCO:transcribe_meeting",
@@ -86,7 +86,7 @@
             "directoryPath": "/recordings/2026-08-03-sprint-planning"
           },
           "result": "{\"full_meeting_transcript\":\"[several thousand words of dialogue - omitted here, but present in full in the real step result]\",\"speaker_transcripts\":[{\"id\":\"9001\",\"transcript\":\"[long individual transcript segment]\"},{\"id\":\"9002\",\"transcript\":\"[long individual transcript segment]\"},{\"id\":\"9003\",\"transcript\":\"[long individual transcript segment]\"}]}",
-          "comment": "Transcribing all WAV files in the meeting directory"
+          "comment": "Transcribing all MP3 files in the meeting directory"
         },
         {
           "action": "TELCO:summarize_meeting_by_speaker",

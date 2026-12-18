@@ -87,7 +87,7 @@ export interface MeetingJudgement {
   reasoning?: string;
 }
 
-export interface PcmToWavInput {
+export interface PcmToMp3Input {
   directoryPath: string;
 }
 

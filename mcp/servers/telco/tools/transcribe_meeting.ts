@@ -22,7 +22,7 @@ async function buildAudioForm(filePath: string): Promise<FormData> {
   const form = new FormData();
   form.append(
     "file",
-    new Blob([audioBuffer], { type: "audio/wav" }),
+    new Blob([audioBuffer], { type: "audio/mpeg" }),
     path.basename(filePath),
   );
   return form;
@@ -122,19 +122,19 @@ async function transcribeFile(
 export const transcribeMeetingTool: Tool<TranscribeMeetingInput> = {
   name: "TELCO:transcribe_meeting",
   description:
-    "Transcribe WAV audio files in a directory with the self-hosted ASR service, write each transcript as a .txt file next to the audio, and return the individual and combined transcripts. Speaker recordings can be skipped when only the mixed meeting transcript is needed. Every run transcribes the current audio and overwrites any existing .txt file.",
+    "Transcribe MP3 audio files in a directory with the self-hosted ASR service, write each transcript as a .txt file next to the audio, and return the individual and combined transcripts. Speaker recordings can be skipped when only the mixed meeting transcript is needed. Every run transcribes the current audio and overwrites any existing .txt file.",
   inputSchema: {
     type: "object",
     properties: {
       directoryPath: {
         type: "string",
         description:
-          "Absolute path to the directory containing .wav files. The .txt transcripts are written into this same directory.",
+          "Absolute path to the directory containing .mp3 files. The .txt transcripts are written into this same directory.",
       },
       includeSpeakerTranscripts: {
         type: "boolean",
         description:
-          "Whether to transcribe participant WAV files in addition to meeting-audio.wav. Defaults to true. Set to false when only the mixed full-meeting transcript is needed.",
+          "Whether to transcribe participant MP3 files in addition to meeting-audio.mp3. Defaults to true. Set to false when only the mixed full-meeting transcript is needed.",
       },
     },
     required: ["directoryPath"],
@@ -183,40 +183,40 @@ export const transcribeMeetingTool: Tool<TranscribeMeetingInput> = {
         });
       }
 
-      const allWavFiles = fs
+      const allAudioFiles = fs
         .readdirSync(directoryPath)
-        .filter((f) => f.toLowerCase().endsWith(".wav"))
+        .filter((f) => f.toLowerCase().endsWith(".mp3"))
         .sort();
 
-      if (allWavFiles.length === 0) {
-        return toolResult({ error: "No .wav files found in directory" });
+      if (allAudioFiles.length === 0) {
+        return toolResult({ error: "No .mp3 files found in directory" });
       }
 
-      const wavFiles = includeSpeakerTranscripts
-        ? allWavFiles
-        : allWavFiles.filter(
+      const audioFiles = includeSpeakerTranscripts
+        ? allAudioFiles
+        : allAudioFiles.filter(
             (file) =>
-              path.basename(file, ".wav").toLowerCase() === MIX_FILE_STEM,
+              path.basename(file, ".mp3").toLowerCase() === MIX_FILE_STEM,
           );
 
-      if (wavFiles.length === 0) {
+      if (audioFiles.length === 0) {
         return toolResult({
           error:
-            "meeting-audio.wav is required when includeSpeakerTranscripts is false",
+            "meeting-audio.mp3 is required when includeSpeakerTranscripts is false",
         });
       }
 
       logger.info(
-        { tool: "TELCO:transcribe_meeting", wavFiles },
-        "Resolved WAV files to transcribe",
+        { tool: "TELCO:transcribe_meeting", audioFiles },
+        "Resolved MP3 files to transcribe",
       );
 
       const speakerTranscripts: SpeakerTranscript[] = [];
       const fullParts: string[] = [];
       let mixTranscript: string | null = null;
 
-      for (const file of wavFiles) {
-        const stem = path.basename(file, ".wav");
+      for (const file of audioFiles) {
+        const stem = path.basename(file, ".mp3");
         const filePath = path.join(directoryPath, file);
         const transcriptPath = path.join(directoryPath, `${stem}.txt`);
 

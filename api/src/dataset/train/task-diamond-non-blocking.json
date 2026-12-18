@@ -1225,14 +1225,14 @@
       "blueprint": {
         "id": "d493adda-eaa4-4bd3-9bd2-769b74dca14a",
         "title": "Meeting Recording Transcription & Summary",
-        "description": "Converts per-participant PCM recordings to WAV, transcribes each one, produces a structured meeting summary attributed by speaker ID, resolves participant IDs to real names in that summary, and emails it to all participants.",
+        "description": "Converts per-participant PCM recordings to MP3, transcribes each one, produces a structured meeting summary attributed by speaker ID, resolves participant IDs to real names in that summary, and emails it to all participants.",
         "agentId": "ab2d404b-3358-45eb-a468-338485924fea",
         "nodes": [
           {
             "id": "8e9bf438-8c6d-4fb4-a3a9-34ed229b4128",
             "type": "NORMAL",
             "properties": {
-              "action": "TELCO:pcm_to_wav"
+              "action": "TELCO:pcm_to_mp3"
             },
             "next": ["03f944b2-b178-4f90-b0d2-b53e7b4a3202"]
           },
@@ -1295,7 +1295,7 @@
         }
       ],
       "tools": [
-        "TELCO:pcm_to_wav",
+        "TELCO:pcm_to_mp3",
         "TELCO:transcribe_meeting",
         "TELCO:summarize_meeting_by_speaker",
         "TELCO:resolve_participants",
@@ -1305,13 +1305,13 @@
       "steps": [
         {
           "taskId": "6bb390aa-e188-4856-9397-43995023c8c9",
-          "action": "TELCO:pcm_to_wav",
+          "action": "TELCO:pcm_to_mp3",
           "status": "COMPLETED",
           "parameters": {
             "directoryPath": "/recordings/2026-07-08-retrospective"
           },
-          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-07-08-retrospective/16780288.wav\",\"/recordings/2026-07-08-retrospective/16782336.wav\",\"/recordings/2026-07-08-retrospective/16783360.wav\"],\"totalFound\":3,\"totalConverted\":3}",
-          "comment": "Converting per-participant PCM recordings to WAV before transcription"
+          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-07-08-retrospective/16780288.mp3\",\"/recordings/2026-07-08-retrospective/16782336.mp3\",\"/recordings/2026-07-08-retrospective/16783360.mp3\"],\"totalFound\":3,\"totalConverted\":3}",
+          "comment": "Converting per-participant PCM recordings to MP3 before transcription"
         },
         {
           "taskId": "6bb390aa-e188-4856-9397-43995023c8c9",
@@ -1321,7 +1321,7 @@
             "directoryPath": "/recordings/2026-07-08-retrospective"
           },
           "result": "{\"full_meeting_transcript\":\"Ayşe Kaya: Son iki toplantıya katılım düşüktü, bunun sebebini konuşalım. Mehmet Yılmaz: Herkese hatırlatma maili göndereyim. Halil Cengel: Ayrıca Smart TV entegrasyonu bu sprintte tamamlanmalı.\",\"speaker_transcripts\":[{\"id\":\"16780288\",\"transcript\":\"Son iki toplantıya katılım düşüktü, bunun sebebini konuşalım.\"},{\"id\":\"16782336\",\"transcript\":\"Herkese hatırlatma maili göndereyim.\"},{\"id\":\"16783360\",\"transcript\":\"Ayrıca Smart TV entegrasyonu bu sprintte tamamlanmalı.\"}]}",
-          "comment": "Transcribing all WAV files in the meeting directory"
+          "comment": "Transcribing all MP3 files in the meeting directory"
         },
         {
           "taskId": "6bb390aa-e188-4856-9397-43995023c8c9",
@@ -1418,7 +1418,7 @@
         }
       ],
       "tools": [
-        "TELCO:pcm_to_wav",
+        "TELCO:pcm_to_mp3",
         "TELCO:transcribe_meeting",
         "TELCO:summarize_meeting_by_speaker",
         "TELCO:resolve_participants",
@@ -1427,13 +1427,13 @@
       ],
       "steps": [
         {
-          "action": "TELCO:pcm_to_wav",
+          "action": "TELCO:pcm_to_mp3",
           "status": "COMPLETED",
           "parameters": {
             "directoryPath": "/recordings/2026-07-30-weekly-sync"
           },
-          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-07-30-weekly-sync/1.wav\",\"/recordings/2026-07-30-weekly-sync/2.wav\"],\"totalFound\":2,\"totalConverted\":2}",
-          "comment": "Converting per-participant PCM recordings to WAV before transcription"
+          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-07-30-weekly-sync/1.mp3\",\"/recordings/2026-07-30-weekly-sync/2.mp3\"],\"totalFound\":2,\"totalConverted\":2}",
+          "comment": "Converting per-participant PCM recordings to MP3 before transcription"
         },
         {
           "action": "TELCO:transcribe_meeting",
@@ -1442,7 +1442,7 @@
             "directoryPath": "/recordings/2026-07-30-weekly-sync"
           },
           "result": "{\"full_meeting_transcript\":\"Speaker 1: Let's review this week's progress. Speaker 2: The integration tests are passing now.\",\"speaker_transcripts\":[{\"id\":\"1\",\"transcript\":\"Let's review this week's progress.\"},{\"id\":\"2\",\"transcript\":\"The integration tests are passing now.\"}]}",
-          "comment": "Transcribing all WAV files in the meeting directory"
+          "comment": "Transcribing all MP3 files in the meeting directory"
         }
       ],
       "next_step": {
@@ -1470,7 +1470,7 @@
         }
       ],
       "tools": [
-        "TELCO:pcm_to_wav",
+        "TELCO:pcm_to_mp3",
         "TELCO:transcribe_meeting",
         "TELCO:summarize_meeting_by_speaker",
         "TELCO:resolve_participants",
@@ -1479,13 +1479,13 @@
       ],
       "steps": [
         {
-          "action": "TELCO:pcm_to_wav",
+          "action": "TELCO:pcm_to_mp3",
           "status": "COMPLETED",
           "parameters": {
             "directoryPath": "/recordings/2026-08-03-sprint-planning"
           },
-          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-03-sprint-planning/9001.wav\",\"/recordings/2026-08-03-sprint-planning/9002.wav\",\"/recordings/2026-08-03-sprint-planning/9003.wav\"],\"totalFound\":3,\"totalConverted\":3}",
-          "comment": "Converting per-participant PCM recordings to WAV before transcription"
+          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-03-sprint-planning/9001.mp3\",\"/recordings/2026-08-03-sprint-planning/9002.mp3\",\"/recordings/2026-08-03-sprint-planning/9003.mp3\"],\"totalFound\":3,\"totalConverted\":3}",
+          "comment": "Converting per-participant PCM recordings to MP3 before transcription"
         },
         {
           "action": "TELCO:transcribe_meeting",
@@ -1494,7 +1494,7 @@
             "directoryPath": "/recordings/2026-08-03-sprint-planning"
           },
           "result": "{\"full_meeting_transcript\":\"[several thousand words of dialogue - omitted here, but present in full in the real step result]\",\"speaker_transcripts\":[{\"id\":\"9001\",\"transcript\":\"[long individual transcript segment]\"},{\"id\":\"9002\",\"transcript\":\"[long individual transcript segment]\"},{\"id\":\"9003\",\"transcript\":\"[long individual transcript segment]\"}]}",
-          "comment": "Transcribing all WAV files in the meeting directory"
+          "comment": "Transcribing all MP3 files in the meeting directory"
         },
         {
           "action": "TELCO:summarize_meeting_by_speaker",
@@ -1623,7 +1623,7 @@
       "id": "5524f617-8aaa-408f-8c9e-f49048252f56",
       "description": "Summarize a meeting from the combined transcript only (variant A) and email the notes to the participants at yonetim-sync@example.com.",
       "tools": [
-        "TELCO:pcm_to_wav",
+        "TELCO:pcm_to_mp3",
         "TELCO:transcribe_meeting",
         "TELCO:summarize_meeting",
         "TELCO:send_email_ews",
@@ -1631,13 +1631,13 @@
       ],
       "steps": [
         {
-          "action": "TELCO:pcm_to_wav",
+          "action": "TELCO:pcm_to_mp3",
           "status": "COMPLETED",
           "parameters": {
             "directoryPath": "/recordings/2026-08-14-management-sync"
           },
-          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-14-management-sync/meeting-audio.wav\"],\"totalFound\":1,\"totalConverted\":1}",
-          "comment": "Converting the meeting recording to WAV before transcription"
+          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-14-management-sync/meeting-audio.mp3\"],\"totalFound\":1,\"totalConverted\":1}",
+          "comment": "Converting the meeting recording to MP3 before transcription"
         },
         {
           "action": "TELCO:transcribe_meeting",
@@ -1665,7 +1665,7 @@
       "id": "2101853f-3178-4856-a6bd-33b40a306533",
       "description": "Summarize a meeting from the combined transcript only (variant A) and email the notes to the participants at yonetim-sync@example.com.",
       "tools": [
-        "TELCO:pcm_to_wav",
+        "TELCO:pcm_to_mp3",
         "TELCO:transcribe_meeting",
         "TELCO:summarize_meeting",
         "TELCO:send_email_ews",
@@ -1673,13 +1673,13 @@
       ],
       "steps": [
         {
-          "action": "TELCO:pcm_to_wav",
+          "action": "TELCO:pcm_to_mp3",
           "status": "COMPLETED",
           "parameters": {
             "directoryPath": "/recordings/2026-08-14-management-sync"
           },
-          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-14-management-sync/meeting-audio.wav\"],\"totalFound\":1,\"totalConverted\":1}",
-          "comment": "Converting the meeting recording to WAV before transcription"
+          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-14-management-sync/meeting-audio.mp3\"],\"totalFound\":1,\"totalConverted\":1}",
+          "comment": "Converting the meeting recording to MP3 before transcription"
         },
         {
           "action": "TELCO:transcribe_meeting",
@@ -1716,7 +1716,7 @@
       "id": "d30c6ece-2c55-4aae-aaba-f517dc525076",
       "description": "Summarize a meeting from the combined transcript only (variant A) and email the notes to the participants at yonetim-sync@example.com.",
       "tools": [
-        "TELCO:pcm_to_wav",
+        "TELCO:pcm_to_mp3",
         "TELCO:transcribe_meeting",
         "TELCO:summarize_meeting",
         "TELCO:send_email_ews",
@@ -1724,13 +1724,13 @@
       ],
       "steps": [
         {
-          "action": "TELCO:pcm_to_wav",
+          "action": "TELCO:pcm_to_mp3",
           "status": "COMPLETED",
           "parameters": {
             "directoryPath": "/recordings/2026-08-14-management-sync"
           },
-          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-14-management-sync/meeting-audio.wav\"],\"totalFound\":1,\"totalConverted\":1}",
-          "comment": "Converting the meeting recording to WAV before transcription"
+          "result": "{\"success\":true,\"converted\":[\"/recordings/2026-08-14-management-sync/meeting-audio.mp3\"],\"totalFound\":1,\"totalConverted\":1}",
+          "comment": "Converting the meeting recording to MP3 before transcription"
         },
         {
           "action": "TELCO:transcribe_meeting",

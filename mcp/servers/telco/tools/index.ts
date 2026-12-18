@@ -3,7 +3,7 @@ import { addressTool } from "./address_tool";
 import { configurationTool } from "./configuration";
 import { inventoryTool } from "./inventory_tool";
 import { judgeSummaryTool } from "./judge_summary";
-import { pcmToWavTool } from "./pcm_to_wav";
+import { pcmToMp3Tool } from "./pcm_to_mp3";
 import { portAllocationTool } from "./port_allocation";
 import { portConnectionTool } from "./port_connection";
 import { prepareMeetingAttachmentsTool } from "./prepare_meeting_attachments";
@@ -22,7 +22,7 @@ export const tools = [
   portAllocationTool,
   portConnectionTool,
   configurationTool,
-  pcmToWavTool,
+  pcmToMp3Tool,
   transcribeMeetingTool,
   summarizeMeetingTool,
   summarizeMeetingBySpeakerTool,

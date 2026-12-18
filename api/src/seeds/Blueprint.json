@@ -431,19 +431,19 @@
     {
       "id": "019fa100-0000-4000-8000-000000000001",
       "title": "Meeting Summary A - Full Transcript Only",
-      "description": "Variant A of the meeting summarizer A/B test. Converts PCM recordings to WAV, transcribes only the mixed meeting-audio recording with includeSpeakerTranscripts disabled, and summarizes that full transcript into an overall summary and the meeting's highlights. The summarizer reads the transcript straight from the transcription step's result through a parameter reference, so the transcript is never retyped or regenerated. It deliberately skips per-speaker transcription, produces no next steps and attributes nothing to individual speakers. The summary is emailed to the meeting participants; the transcript is not judged and nothing is attached.",
+      "description": "Variant A of the meeting summarizer A/B test. Converts PCM recordings to MP3, transcribes only the mixed meeting-audio recording with includeSpeakerTranscripts disabled, and summarizes that full transcript into an overall summary and the meeting's highlights. The summarizer reads the transcript straight from the transcription step's result through a parameter reference, so the transcript is never retyped or regenerated. It deliberately skips per-speaker transcription, produces no next steps and attributes nothing to individual speakers. The summary is emailed to the meeting participants; the transcript is not judged and nothing is attached.",
       "agentId": "ab2d404b-3358-45eb-a468-338485924fea",
       "blocking": false,
       "force": true,
-      "skill": "**Meeting Recording - Summary Variant A (transcript only)**\n\nUse this Blueprint for the lightweight arm of the summarizer A/B test: only the mixed meeting recording is transcribed, and the summary is written from that full transcript without transcribing each participant's own recording.\n\nFlow: Convert PCM to WAV -> Transcribe only meeting-audio.wav (includeSpeakerTranscripts: false) -> Summarize the full transcript, read by reference from the transcription result (summary + highlights) -> Send email to all participants -> Complete.\n\nProduces a summary and highlights only - no next steps, no speaker transcription, no speaker attribution, no LLM judgement, no attachments and no separate manager email. Exits after emailing the participants.",
+      "skill": "**Meeting Recording - Summary Variant A (transcript only)**\n\nUse this Blueprint for the lightweight arm of the summarizer A/B test: only the mixed meeting recording is transcribed, and the summary is written from that full transcript without transcribing each participant's own recording.\n\nFlow: Convert PCM to MP3 -> Transcribe only meeting-audio.mp3 (includeSpeakerTranscripts: false) -> Summarize the full transcript, read by reference from the transcription result (summary + highlights) -> Send email to all participants -> Complete.\n\nProduces a summary and highlights only - no next steps, no speaker transcription, no speaker attribution, no LLM judgement, no attachments and no separate manager email. Exits after emailing the participants.",
       "nodes": [
         {
           "id": "019fa100-0001-4000-8000-000000000001",
           "type": "NORMAL",
           "properties": {
-            "action": "TELCO:pcm_to_wav",
-            "description": "Convert all PCM audio files in the meeting directory to WAV format",
-            "label": "Convert PCM to WAV",
+            "action": "TELCO:pcm_to_mp3",
+            "description": "Convert all PCM audio files in the meeting directory to MP3 format",
+            "label": "Convert PCM to MP3",
             "icon": "mdi:waveform"
           },
           "next": ["019fa100-0002-4000-8000-000000000001"],
@@ -454,7 +454,7 @@
           "type": "NORMAL",
           "properties": {
             "action": "TELCO:transcribe_meeting",
-            "description": "Transcribe only meeting-audio.wav with the self-hosted ASR service. Skip participant recordings because Variant A does not use speaker transcripts. The transcript is cached as a .txt file next to the audio",
+            "description": "Transcribe only meeting-audio.mp3 with the self-hosted ASR service. Skip participant recordings because Variant A does not use speaker transcripts. The transcript is cached as a .txt file next to the audio",
             "label": "Transcribe Meeting",
             "icon": "mdi:account-voice",
             "parameters": {

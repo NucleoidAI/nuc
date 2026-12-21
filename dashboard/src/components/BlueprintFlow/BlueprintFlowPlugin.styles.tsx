@@ -580,16 +580,18 @@ export const NodeConnectHandle = styled("div")(({ theme }) => ({
   },
 }));
 
-type DependencyVariant = "dependsOn" | "requiredBy" | "missing";
+type DependencyVariant = "dependsOn" | "requiredBy" | "missing" | "mutual";
 
 function dependencyAccent(theme: Theme, variant: DependencyVariant) {
   if (variant === "missing") return theme.palette.error.main;
 
-  return theme.palette.mode === "dark" ? "#2dd4bf" : "#0f766e";
+  return theme.palette.mode === "dark" ? "#f59e0b" : "#d97706";
 }
 
-export const DependencyOutline = styled("div")(({ theme }) => {
-  const accent = dependencyAccent(theme, "dependsOn");
+export const DependencyOutline = styled("div", {
+  shouldForwardProp: (prop) => prop !== "variant",
+})<{ variant: DependencyVariant }>(({ theme, variant }) => {
+  const accent = dependencyAccent(theme, variant);
 
   return {
     position: "absolute",
@@ -607,13 +609,15 @@ export const DependencyOutline = styled("div")(({ theme }) => {
 
 export const DependencyBadges = styled("div")({
   position: "absolute",
-  bottom: "-12px",
-  left: "50%",
-  transform: "translateX(-50%)",
+  bottom: "-11px",
+  left: "8px",
+  right: "8px",
   display: "flex",
-  gap: 6,
-  maxWidth: "calc(100% - 24px)",
+  flexWrap: "wrap",
+  justifyContent: "center",
+  gap: 4,
   zIndex: 12,
+  pointerEvents: "none",
 });
 
 export const DependencyBadge = styled("div", {
@@ -621,17 +625,18 @@ export const DependencyBadge = styled("div", {
 })<{ variant: DependencyVariant }>(({ theme, variant }) => {
   const accent = dependencyAccent(theme, variant);
   const paper = theme.palette.background.paper;
-  const isFilled = variant !== "requiredBy";
+  const isFilled = variant === "missing";
 
   return {
     display: "inline-flex",
     alignItems: "center",
-    gap: 5,
+    gap: 4,
     minWidth: 0,
-    height: 22,
-    padding: "0 10px 0 8px",
+    maxWidth: "100%",
+    height: 20,
+    padding: "0 8px 0 6px",
     borderRadius: 999,
-    fontSize: 11,
+    fontSize: 10.5,
     lineHeight: 1,
     whiteSpace: "nowrap",
     color: isFilled ? theme.palette.getContrastText(accent) : accent,
@@ -642,13 +647,15 @@ export const DependencyBadge = styled("div", {
           0.14
         )}), ${paper}`,
     border: `1px solid ${isFilled ? accent : alpha(accent, 0.6)}`,
-    boxShadow: `0 0 0 2px ${paper}, 0 2px 6px rgba(0, 0, 0, 0.25)`,
+    boxShadow: `0 0 0 2px ${paper}, 0 1px 4px rgba(0, 0, 0, 0.2)`,
+    pointerEvents: "auto",
   };
 });
 
 export const DependencyBadgePrefix = styled("span")({
   fontWeight: 500,
-  opacity: 0.8,
+  opacity: 0.75,
+  flexShrink: 0,
 });
 
 export const DependencyBadgeName = styled("span")({
@@ -656,4 +663,9 @@ export const DependencyBadgeName = styled("span")({
   fontWeight: 700,
   overflow: "hidden",
   textOverflow: "ellipsis",
+});
+
+export const DependencyBadgeCount = styled("span")({
+  fontWeight: 700,
+  flexShrink: 0,
 });

@@ -6,6 +6,7 @@ import {
   ChangeBadge,
   ChangeLabel,
   DependencyBadge,
+  DependencyBadgeCount,
   DependencyBadgeName,
   DependencyBadgePrefix,
   DependencyBadges,
@@ -31,6 +32,7 @@ import {
   ListItemText,
   Menu,
   MenuItem,
+  Tooltip,
 } from "@mui/material";
 import type { NodeDependencies, NodeDependency } from "./helper";
 import {
@@ -159,6 +161,23 @@ function NodeHandles({
 
 function labelsOf(dependencies: NodeDependency[]) {
   return dependencies.map(({ label }) => label).join(", ");
+}
+
+function DependencyBadgeContent({
+  dependencies,
+}: {
+  dependencies: NodeDependency[];
+}) {
+  if (dependencies.length === 1) {
+    return <DependencyBadgeName>{dependencies[0].label}</DependencyBadgeName>;
+  }
+
+  return (
+    <>
+      <DependencyBadgeName>{dependencies[0].label}</DependencyBadgeName>
+      <DependencyBadgeCount>+{dependencies.length - 1}</DependencyBadgeCount>
+    </>
+  );
 }
 
 export default function FlowNodeRenderer({
@@ -309,31 +328,21 @@ export default function FlowNodeRenderer({
         : {})}
     >
       {isPinned && <PinnedBadge>Pinned</PinnedBadge>}
-      {(dependsOn.length > 0 || mutual.length > 0) && <DependencyOutline />}
+      {(dependsOn.length > 0 || requiredBy.length > 0 || mutual.length > 0) && (
+        <DependencyOutline
+          variant={
+            missingDependencies.length > 0
+              ? "missing"
+              : mutual.length > 0
+              ? "mutual"
+              : presentDependencies.length > 0
+              ? "dependsOn"
+              : "requiredBy"
+          }
+        />
+      )}
       {(dependsOn.length > 0 || requiredBy.length > 0 || mutual.length > 0) && (
         <DependencyBadges>
-          {mutual.length > 0 && (
-            <DependencyBadge
-              variant="dependsOn"
-              title={`Depends on each other: ${labelsOf(mutual)}`}
-            >
-              <Iconify icon="mdi:swap-horizontal" width={13} height={13} />
-              <DependencyBadgePrefix>Linked with</DependencyBadgePrefix>
-              <DependencyBadgeName>{labelsOf(mutual)}</DependencyBadgeName>
-            </DependencyBadge>
-          )}
-          {presentDependencies.length > 0 && (
-            <DependencyBadge
-              variant="dependsOn"
-              title={`Depends on: ${labelsOf(presentDependencies)}`}
-            >
-              <Iconify icon="mdi:link-variant" width={13} height={13} />
-              <DependencyBadgePrefix>Depends on</DependencyBadgePrefix>
-              <DependencyBadgeName>
-                {labelsOf(presentDependencies)}
-              </DependencyBadgeName>
-            </DependencyBadge>
-          )}
           {missingDependencies.length > 0 && (
             <DependencyBadge
               variant="missing"
@@ -341,22 +350,37 @@ export default function FlowNodeRenderer({
                 missingDependencies
               )}`}
             >
-              <Iconify icon="mdi:link-variant-off" width={13} height={13} />
+              <Iconify icon="mdi:link-variant-off" width={12} height={12} />
               <DependencyBadgePrefix>Needs</DependencyBadgePrefix>
-              <DependencyBadgeName>
-                {labelsOf(missingDependencies)}
-              </DependencyBadgeName>
+              <DependencyBadgeContent dependencies={missingDependencies} />
             </DependencyBadge>
           )}
-          {requiredBy.length > 0 && (
-            <DependencyBadge
-              variant="requiredBy"
-              title={`Required by: ${labelsOf(requiredBy)}`}
+          {mutual.length > 0 && (
+            <Tooltip title={`Linked with: ${labelsOf(mutual)}`} arrow>
+              <DependencyBadge variant="mutual">
+                <Iconify icon="mdi:swap-horizontal" width={12} height={12} />
+                <DependencyBadgeContent dependencies={mutual} />
+              </DependencyBadge>
+            </Tooltip>
+          )}
+          {presentDependencies.length > 0 && (
+            <Tooltip
+              title={`Depends on: ${labelsOf(presentDependencies)}`}
+              arrow
             >
-              <Iconify icon="mdi:lock-outline" width={13} height={13} />
-              <DependencyBadgePrefix>Required by</DependencyBadgePrefix>
-              <DependencyBadgeName>{labelsOf(requiredBy)}</DependencyBadgeName>
-            </DependencyBadge>
+              <DependencyBadge variant="dependsOn">
+                <Iconify icon="mdi:login-variant" width={12} height={12} />
+                <DependencyBadgeContent dependencies={presentDependencies} />
+              </DependencyBadge>
+            </Tooltip>
+          )}
+          {requiredBy.length > 0 && (
+            <Tooltip title={`Required by: ${labelsOf(requiredBy)}`} arrow>
+              <DependencyBadge variant="requiredBy">
+                <Iconify icon="mdi:logout-variant" width={12} height={12} />
+                <DependencyBadgeContent dependencies={requiredBy} />
+              </DependencyBadge>
+            </Tooltip>
           )}
         </DependencyBadges>
       )}

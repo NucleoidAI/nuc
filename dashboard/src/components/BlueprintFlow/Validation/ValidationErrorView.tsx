@@ -16,7 +16,7 @@ const ValidationErrorView = ({
       onClose={() => setShowValidationErrors(false)}
       sx={{
         position: "absolute",
-        top: 80,
+        top: 110,
         right: 16,
         maxWidth: 500,
         zIndex: 1001,

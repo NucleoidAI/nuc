@@ -1,6 +1,7 @@
 import ApiNodeDrawer from "../../components/ApiNode/ApiNodeDrawer";
 import BlueprintFlow from "../../components/BlueprintFlow/BlueprintFlow";
 import BlueprintFlowSkeleton from "../../components/Skeletons/BlueprintFlowSkeleton";
+import type { LogicRule } from "../../components/BlueprintFlow/BlueprintFlow.types";
 import NodeEditorWidget from "../NodeEditorWidget/NodeEditorWidget";
 import type { ParameterBinding } from "../../components/BlueprintFlow/NodeConnectionOverlay";
 import PinNodeDialog from "../../components/BlueprintFlow/PinNodeDialog";
@@ -155,6 +156,8 @@ function BlueprintFlowWidget({
   liteMode = false,
   mode,
   showConnections: showConnectionsProp,
+  showLogicChecks = false,
+  logicRules = [],
   debugMode = false,
   onDescriptionChange,
   onDescriptionLoadingChange,
@@ -190,6 +193,8 @@ function BlueprintFlowWidget({
   liteMode?: boolean;
   mode?: BlueprintMode;
   showConnections?: boolean;
+  showLogicChecks?: boolean;
+  logicRules?: LogicRule[];
   debugMode?: boolean;
   onSave?: () => void;
 }) {
@@ -2239,6 +2244,8 @@ function BlueprintFlowWidget({
           isSuperviseFlow={isSuperviseFlow}
           isSubmitting={isSubmitting}
           showConnections={showConnections}
+          showLogicChecks={showLogicChecks}
+          logicRules={logicRules}
           onConnectParameter={handleConnectParameter}
           onDisconnectParameter={handleDisconnectParameter}
           onConnectNode={handleConnectNode}

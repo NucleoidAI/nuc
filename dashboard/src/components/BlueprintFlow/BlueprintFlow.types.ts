@@ -9,6 +9,13 @@ export interface BaselineNodes {
   nodes: SavedNode[];
 }
 
+export interface LogicRule {
+  id: string;
+  name: string;
+  description: string | null;
+  code: string;
+}
+
 export interface BlueprintFlowProps {
   graphData: DefinitionGraph;
   enrichedGraphData: DefinitionGraph;
@@ -35,6 +42,8 @@ export interface BlueprintFlowProps {
   isSuperviseFlow?: boolean;
   isSubmitting?: boolean;
   showConnections?: boolean;
+  showLogicChecks?: boolean;
+  logicRules?: LogicRule[];
   onConnectParameter?: (binding: ParameterBinding) => void;
   onDisconnectParameter?: (targetNodeId: string, targetField: string) => void;
   onConnectNode?: (sourceNodeId: string, targetNodeId: string) => void;

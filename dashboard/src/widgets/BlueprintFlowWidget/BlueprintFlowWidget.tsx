@@ -547,21 +547,23 @@ function BlueprintFlowWidget({
   }, [mode, graphData, readOnly]);
 
   useEffect(() => {
-    if (graphData && mcps?.content?.mcps) {
-      const errors = [
-        ...validateFlow(graphData, mcps.content.mcps).errors,
-        ...actionDependencyErrors(
-          graphData,
-          (action) =>
-            allIntegrations.find((integration) => integration.action === action)
-              ?.dependsOn
-        ),
-      ];
-      setValidationErrors(errors);
+    if (!graphData) return;
 
-      if (errors.length === 0 && showValidationErrors) {
-        setShowValidationErrors(false);
-      }
+    const errors = [
+      ...(mcps?.content?.mcps
+        ? validateFlow(graphData, mcps.content.mcps).errors
+        : []),
+      ...actionDependencyErrors(
+        graphData,
+        (action) =>
+          allIntegrations.find((integration) => integration.action === action)
+            ?.dependsOn
+      ),
+    ];
+    setValidationErrors(errors);
+
+    if (errors.length === 0 && showValidationErrors) {
+      setShowValidationErrors(false);
     }
   }, [graphData, mcps, allIntegrations, showValidationErrors]);
 

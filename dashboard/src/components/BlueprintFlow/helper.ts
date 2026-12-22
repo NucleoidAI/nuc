@@ -317,13 +317,10 @@ export function nodeDependenciesOf(
   });
 
   const group = (entries: [string, NodeDependency][]) =>
-    entries.reduce<Record<string, NodeDependency[]>>(
-      (result, [id, entry]) => ({
-        ...result,
-        [id]: [...(result[id] ?? []), entry],
-      }),
-      {}
-    );
+    entries.reduce<Record<string, NodeDependency[]>>((result, [id, entry]) => {
+      (result[id] ??= []).push(entry);
+      return result;
+    }, Object.create(null));
 
   const requirements = nodes.flatMap((node) =>
     requiredActionsOf(node.id).map((action) => ({

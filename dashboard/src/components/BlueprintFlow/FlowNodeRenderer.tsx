@@ -5,6 +5,12 @@ import {
   ActionButtonWrapper,
   ChangeBadge,
   ChangeLabel,
+  DependencyBadge,
+  DependencyBadgeCount,
+  DependencyBadgeName,
+  DependencyBadgePrefix,
+  DependencyBadges,
+  DependencyOutline,
   ForceBadge,
   ForceIndicatorWrapper,
   HighlightOverlay,
@@ -26,7 +32,9 @@ import {
   ListItemText,
   Menu,
   MenuItem,
+  Tooltip,
 } from "@mui/material";
+import type { NodeDependencies, NodeDependency } from "./helper";
 import {
   type NodeFields,
   isApiNode,
@@ -151,6 +159,27 @@ function NodeHandles({
   );
 }
 
+function labelsOf(dependencies: NodeDependency[]) {
+  return dependencies.map(({ label }) => label).join(", ");
+}
+
+function DependencyBadgeContent({
+  dependencies,
+}: {
+  dependencies: NodeDependency[];
+}) {
+  if (dependencies.length === 1) {
+    return <DependencyBadgeName>{dependencies[0].label}</DependencyBadgeName>;
+  }
+
+  return (
+    <>
+      <DependencyBadgeName>{dependencies[0].label}</DependencyBadgeName>
+      <DependencyBadgeCount>+{dependencies.length - 1}</DependencyBadgeCount>
+    </>
+  );
+}
+
 export default function FlowNodeRenderer({
   node,
   nodeStyle,
@@ -179,6 +208,7 @@ export default function FlowNodeRenderer({
     ) => void;
     onNodeHandleDragStart?: (nodeId: string, e: React.PointerEvent) => void;
     liteMode?: boolean;
+    dependencies?: NodeDependencies;
     [key: string]: unknown;
   };
 }) {
@@ -197,7 +227,13 @@ export default function FlowNodeRenderer({
     onOverrideParameter,
     onNodeHandleDragStart,
     liteMode,
+    dependencies,
   } = nodeStyle || {};
+  const dependsOn = dependencies?.dependsOn[node.id] ?? [];
+  const requiredBy = dependencies?.requiredBy[node.id] ?? [];
+  const mutual = dependencies?.mutual[node.id] ?? [];
+  const missingDependencies = dependsOn.filter(({ isMissing }) => isMissing);
+  const presentDependencies = dependsOn.filter(({ isMissing }) => !isMissing);
   const isLocked = isApiNode(node);
   const canAddChild = node.nodeType !== "END";
   const fields =
@@ -292,6 +328,62 @@ export default function FlowNodeRenderer({
         : {})}
     >
       {isPinned && <PinnedBadge>Pinned</PinnedBadge>}
+      {(dependsOn.length > 0 || requiredBy.length > 0 || mutual.length > 0) && (
+        <DependencyOutline
+          variant={
+            missingDependencies.length > 0
+              ? "missing"
+              : mutual.length > 0
+              ? "mutual"
+              : presentDependencies.length > 0
+              ? "dependsOn"
+              : "requiredBy"
+          }
+        />
+      )}
+      {(dependsOn.length > 0 || requiredBy.length > 0 || mutual.length > 0) && (
+        <DependencyBadges>
+          {missingDependencies.length > 0 && (
+            <DependencyBadge
+              variant="missing"
+              title={`Missing in this blueprint: ${labelsOf(
+                missingDependencies
+              )}`}
+            >
+              <Iconify icon="mdi:link-variant-off" width={12} height={12} />
+              <DependencyBadgePrefix>Needs</DependencyBadgePrefix>
+              <DependencyBadgeContent dependencies={missingDependencies} />
+            </DependencyBadge>
+          )}
+          {mutual.length > 0 && (
+            <Tooltip title={`Linked with: ${labelsOf(mutual)}`} arrow>
+              <DependencyBadge variant="mutual">
+                <Iconify icon="mdi:swap-horizontal" width={12} height={12} />
+                <DependencyBadgeContent dependencies={mutual} />
+              </DependencyBadge>
+            </Tooltip>
+          )}
+          {presentDependencies.length > 0 && (
+            <Tooltip
+              title={`Depends on: ${labelsOf(presentDependencies)}`}
+              arrow
+            >
+              <DependencyBadge variant="dependsOn">
+                <Iconify icon="mdi:login-variant" width={12} height={12} />
+                <DependencyBadgeContent dependencies={presentDependencies} />
+              </DependencyBadge>
+            </Tooltip>
+          )}
+          {requiredBy.length > 0 && (
+            <Tooltip title={`Required by: ${labelsOf(requiredBy)}`} arrow>
+              <DependencyBadge variant="requiredBy">
+                <Iconify icon="mdi:logout-variant" width={12} height={12} />
+                <DependencyBadgeContent dependencies={requiredBy} />
+              </DependencyBadge>
+            </Tooltip>
+          )}
+        </DependencyBadges>
+      )}
       {!isLocked && !isReadOnly && node.nodeType === "NORMAL" && (
         <NodeConnectHandle
           className="node-connect-handle"

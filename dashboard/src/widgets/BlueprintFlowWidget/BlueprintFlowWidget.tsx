@@ -12,7 +12,6 @@ import useAllIntegrations from "../../hooks/useAllIntegrations";
 import useBlueprint from "../../hooks/useBlueprint";
 import useMCPs from "../../hooks/useMCPs";
 import { v4 as uuid } from "uuid";
-import { validateFlow } from "../../components/BlueprintFlow/Validation/validation";
 
 import {
   type BlueprintMode,
@@ -36,6 +35,10 @@ import type {
   PinOutputMode,
 } from "../../components/BlueprintFlow/PinNodeDialog";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  actionDependencyErrors,
+  validateFlow,
+} from "../../components/BlueprintFlow/Validation/validation";
 import {
   calculateDiffStats,
   calculateNodeChanges,
@@ -549,15 +552,25 @@ function BlueprintFlowWidget({
   }, [mode, graphData, readOnly]);
 
   useEffect(() => {
-    if (graphData && mcps?.content?.mcps) {
-      const validationResult = validateFlow(graphData, mcps.content.mcps);
-      setValidationErrors(validationResult.errors);
+    if (!graphData) return;
 
-      if (validationResult.errors.length === 0 && showValidationErrors) {
-        setShowValidationErrors(false);
-      }
+    const errors = [
+      ...(mcps?.content?.mcps
+        ? validateFlow(graphData, mcps.content.mcps).errors
+        : []),
+      ...actionDependencyErrors(
+        graphData,
+        (action) =>
+          allIntegrations.find((integration) => integration.action === action)
+            ?.dependsOn
+      ),
+    ];
+    setValidationErrors(errors);
+
+    if (errors.length === 0 && showValidationErrors) {
+      setShowValidationErrors(false);
     }
-  }, [graphData, mcps, showValidationErrors]);
+  }, [graphData, mcps, allIntegrations, showValidationErrors]);
 
   const pseudocodeSourceRef = useRef<string | null>(null);
 

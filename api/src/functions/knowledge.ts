@@ -113,11 +113,15 @@ async function list({
   teamId,
   type,
   excludeTypes,
+  page,
+  limit,
 }: {
   teamId?: string;
   agentId?: string;
   type?: string;
   excludeTypes?: string[];
+  page?: number;
+  limit?: number;
 }) {
   const typeWhere = {} as {
     type?: string | { [Op.notIn]: string[] };
@@ -151,7 +155,15 @@ async function list({
     knowledgeWhere.push({ teamId });
   }
 
-  const knowledgeInstances = await Knowledge.findAll({
+  const findOptions: {
+    where: typeof typeWhere;
+    include: {
+      model: typeof AgentKnowledge;
+      where: { [Op.or]: typeof knowledgeWhere };
+    }[];
+    limit?: number;
+    offset?: number;
+  } = {
     where: typeWhere,
     include: [
       {
@@ -161,7 +173,30 @@ async function list({
         },
       },
     ],
-  });
+  };
+
+  const isPaginated = Boolean(page && limit);
+
+  if (isPaginated) {
+    findOptions.limit = limit;
+    findOptions.offset = (page - 1) * limit;
+  }
+
+  const total = isPaginated
+    ? await Knowledge.count({
+        where: typeWhere,
+        include: [
+          {
+            model: AgentKnowledge,
+            where: {
+              [Op.or]: knowledgeWhere,
+            },
+          },
+        ],
+      })
+    : undefined;
+
+  const knowledgeInstances = await Knowledge.findAll(findOptions);
 
   const knowledgesInstances = knowledgeInstances
     .map((knowledge) => knowledge.toJSON())
@@ -174,6 +209,10 @@ async function list({
     }));
 
   // await event.publish("KNOWLEDGES_LOADED", knowledgesInstances);
+
+  if (isPaginated) {
+    return { items: knowledgesInstances, total, page, limit };
+  }
 
   return knowledgesInstances;
 }

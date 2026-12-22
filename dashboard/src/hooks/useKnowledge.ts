@@ -63,8 +63,10 @@ function useKnowledge() {
 
   const getTeamKnowledges = (
     teamId: string,
+    pagination: { page?: number; limit?: number; type?: string } = {},
     fetchState: DependencyArray = []
   ) => {
+    const { page, limit, type } = pagination;
     const eventDependencies = [
       knowledgeCreated,
       knowledgeUpdated,
@@ -72,17 +74,30 @@ function useKnowledge() {
       knowledgeStatusChanged,
     ];
 
-    const { data, loading, error, fetch } = Api(
-      () => (teamId ? http.get(`/knowledge?teamId=${teamId}`) : null),
-      [teamId, ...eventDependencies, ...fetchState]
-    );
+    const { data, loading, error, fetch } = Api(() => {
+      if (!teamId) {
+        return null;
+      }
+
+      const params = new URLSearchParams({ teamId });
+      if (page) params.set("page", String(page));
+      if (limit) params.set("limit", String(limit));
+      if (type) params.set("type", type);
+
+      return http.get(`/knowledge?${params.toString()}`);
+    }, [teamId, page, limit, type, ...eventDependencies, ...fetchState]);
+
+    const isPaginated = Boolean(data && !Array.isArray(data));
 
     if (data) {
-      publish("KNOWLEDGE_LOADED", { knowledge: data });
+      publish("KNOWLEDGE_LOADED", {
+        knowledge: isPaginated ? data.items : data,
+      });
     }
 
     return {
-      knowledges: data,
+      knowledges: isPaginated ? data.items : data,
+      total: isPaginated ? data.total : undefined,
       loading,
       error,
       fetch,
@@ -91,8 +106,10 @@ function useKnowledge() {
 
   const getAgentKnowledges = (
     agentId: string,
+    pagination: { page?: number; limit?: number; type?: string } = {},
     fetchState: DependencyArray = []
   ) => {
+    const { page, limit, type } = pagination;
     const eventDependencies = [
       knowledgeCreated,
       knowledgeUpdated,
@@ -100,17 +117,30 @@ function useKnowledge() {
       knowledgeStatusChanged,
     ];
 
-    const { data, loading, error, fetch } = Api(
-      () => (agentId ? http.get(`/knowledge?agentId=${agentId}`) : null),
-      [agentId, ...eventDependencies, ...fetchState]
-    );
+    const { data, loading, error, fetch } = Api(() => {
+      if (!agentId) {
+        return null;
+      }
+
+      const params = new URLSearchParams({ agentId });
+      if (page) params.set("page", String(page));
+      if (limit) params.set("limit", String(limit));
+      if (type) params.set("type", type);
+
+      return http.get(`/knowledge?${params.toString()}`);
+    }, [agentId, page, limit, type, ...eventDependencies, ...fetchState]);
+
+    const isPaginated = Boolean(data && !Array.isArray(data));
 
     if (data) {
-      publish("KNOWLEDGE_LOADED", { knowledge: data });
+      publish("KNOWLEDGE_LOADED", {
+        knowledge: isPaginated ? data.items : data,
+      });
     }
 
     return {
-      knowledges: data,
+      knowledges: isPaginated ? data.items : data,
+      total: isPaginated ? data.total : undefined,
       loading,
       error,
       fetch,

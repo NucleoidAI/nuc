@@ -45,7 +45,11 @@ const LogicPanel = ({
       <Typography sx={{ flex: 1, fontWeight: 700, fontSize: 14 }}>
         Logics
       </Typography>
-      <IconButton size="small" onClick={onClose}>
+      <IconButton
+        size="small"
+        onClick={onClose}
+        aria-label="Close logic details"
+      >
         <CloseIcon fontSize="small" />
       </IconButton>
     </Box>

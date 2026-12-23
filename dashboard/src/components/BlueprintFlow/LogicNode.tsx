@@ -156,6 +156,7 @@ const LogicNode = ({
 }) => {
   const targetNodeId = node.targetNodeId;
   const logicCount = node.logicCount ?? 1;
+  const clickable = Boolean(onLogicClick && targetNodeId);
   const layerSx = {
     position: "absolute",
     top: LOGIC_CAPTION_HEIGHT + LOGIC_DIAMOND_BOX / 2,
@@ -168,19 +169,35 @@ const LogicNode = ({
     pointerEvents: "none",
   } as const;
 
+  const openDetails = () => {
+    if (!onLogicClick || !targetNodeId) return;
+    onLogicClick(targetNodeId);
+  };
+
   return (
     <Box
+      role={clickable ? "button" : undefined}
+      tabIndex={clickable ? 0 : undefined}
+      aria-label={clickable ? `Show logics for ${node.label}` : undefined}
       onClick={(e) => {
-        if (!onLogicClick || !targetNodeId) return;
+        if (!clickable) return;
         e.stopPropagation();
-        onLogicClick(targetNodeId);
+        openDetails();
+      }}
+      onKeyDown={(e) => {
+        if (!clickable) return;
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        e.stopPropagation();
+        openDetails();
       }}
       sx={{
         position: "relative",
-        cursor: onLogicClick ? "pointer" : "default",
+        cursor: clickable ? "pointer" : "default",
         animation: `${logicEnter} 0.25s ease-out`,
         transition: "filter 0.2s ease",
-        "&:hover": {
+        outline: "none",
+        "&:hover, &:focus-visible": {
           filter: "brightness(1.15)",
         },
       }}

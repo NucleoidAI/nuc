@@ -31,6 +31,12 @@ type FlowHandle = {
   setCenter: (x: number, y: number, options?: { zoom?: number }) => void;
 };
 
+const stripStringsAndComments = (code: string) =>
+  code
+    .replace(/("""|''')[\s\S]*?\1/g, " ")
+    .replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, " ")
+    .replace(/#.*$/gm, " ");
+
 export default function BlueprintFlow({
   graphData,
   enrichedGraphData,
@@ -164,16 +170,21 @@ export default function BlueprintFlow({
   const nodeLogics = useMemo(() => {
     if (!showLogicChecks) return {};
 
+    const logicCodes = logicRules.map((logic) => ({
+      logic,
+      code: stripStringsAndComments(logic.code ?? ""),
+    }));
+
     const result: Record<string, LogicRule[]> = {};
     for (const nodeId of Object.keys(nodeFields)) {
       const inputs = nodeFields[nodeId].inputs;
       if (!inputs.length) continue;
 
-      const matched = logicRules.filter((logic) =>
-        inputs.some((name) =>
-          new RegExp(`\\b${name}\\b`).test(logic.code ?? "")
+      const matched = logicCodes
+        .filter(({ code }) =>
+          inputs.some((name) => new RegExp(`\\b${name}\\b`).test(code))
         )
-      );
+        .map(({ logic }) => logic);
       if (matched.length) result[nodeId] = matched;
     }
     return result;

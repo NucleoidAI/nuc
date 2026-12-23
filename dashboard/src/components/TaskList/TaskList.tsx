@@ -123,11 +123,15 @@ const TaskList = ({
                         ? alpha(theme.palette.warning.main, 0.12)
                         : isInProgress
                         ? alpha("#1976d2", 0.1)
+                        : isFailed
+                        ? alpha(theme.palette.error.main, 0.1)
                         : alpha("#2e7d32", 0.1),
                     color: isDebug
                       ? "warning.main"
                       : isInProgress
                       ? "primary.main"
+                      : isFailed
+                      ? "error.main"
                       : "success.main",
                     flexShrink: 0,
                   }}

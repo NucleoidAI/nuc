@@ -1,6 +1,10 @@
 import DependencyEdgeLabel from "./DependencyEdgeLabel";
 import type { EdgeDependency } from "./helper";
 import FlowNodeRenderer from "./FlowNodeRenderer";
+import LogicNode, {
+  LOGIC_CAPTION_HEIGHT,
+  LOGIC_DIAMOND_BOX,
+} from "./LogicNode";
 import {
   NODE_TYPE_STYLE_CONFIG,
   type NodeFields,
@@ -16,12 +20,36 @@ export type { FlowGraphNode } from "./FlowNodeRenderer";
 const DECISION_ENDPOINT_LAYOUT_VARIANT: "split-icon-panel" | undefined =
   "split-icon-panel";
 
+const LOGIC_NODE_HEIGHT = LOGIC_DIAMOND_BOX + LOGIC_CAPTION_HEIGHT * 2;
+
 export const blueprintFlowPlugin = {
   id: "blueprintChart",
 
   style: (args) => {
     const { node, style } = args;
     const styleTokens = style || {};
+    const layoutExtraSpacing = styleTokens.showConnections
+      ? maxConnectionsPanelPixelHeight(
+          styleTokens.nodeFields as Record<string, NodeFields> | undefined
+        )
+      : 0;
+
+    if (node?.nodeType === "LOGIC") {
+      return {
+        ...styleTokens,
+        minWidth: LOGIC_DIAMOND_BOX,
+        maxWidth: LOGIC_DIAMOND_BOX,
+        minHeight: LOGIC_NODE_HEIGHT,
+        maxHeight: LOGIC_NODE_HEIGHT,
+        gap: styleTokens.gap ?? 6,
+        levelGap: styleTokens.levelGap ?? 15,
+        startGap: 3,
+        endGap: -5,
+        nodeHeight: LOGIC_NODE_HEIGHT,
+        layoutExtraSpacing,
+      };
+    }
+
     const isComplete = node?.action === "PLATFORM:complete";
     const category = resolveNodeCategory(node);
     const { bgFrom, bgTo, borderColor, isCompact, useDecisionLayout } =
@@ -63,11 +91,7 @@ export const blueprintFlowPlugin = {
       startGap,
       endGap,
       nodeHeight: maxHeight,
-      layoutExtraSpacing: styleTokens.showConnections
-        ? maxConnectionsPanelPixelHeight(
-            styleTokens.nodeFields as Record<string, NodeFields> | undefined
-          )
-        : 0,
+      layoutExtraSpacing,
     };
   },
 
@@ -167,5 +191,15 @@ export const blueprintFlowPlugin = {
     };
   },
 
-  node: (props) => <FlowNodeRenderer {...props} />,
+  node: (props) => {
+    if (props.node?.nodeType === "LOGIC") {
+      return (
+        <LogicNode
+          node={props.node}
+          onLogicClick={props.nodeStyle?.onLogicClick}
+        />
+      );
+    }
+    return <FlowNodeRenderer {...props} />;
+  },
 };

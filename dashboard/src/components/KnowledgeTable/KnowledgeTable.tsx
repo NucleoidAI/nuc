@@ -37,6 +37,10 @@ function KnowledgeTable({
   blueprintsById = {},
   onBlueprintClick = undefined,
   extraBottomSpace = false,
+  page: controlledPage = undefined,
+  rowsPerPage: controlledRowsPerPage = undefined,
+  total = undefined,
+  onPageChange = undefined,
 }) {
   const handleBlueprintChipClick = (blueprintId) => {
     onBlueprintClick?.(blueprintId);
@@ -118,10 +122,19 @@ function KnowledgeTable({
     return getLevelLabel(row) ? <Label>{getLevelLabel(row)}</Label> : null;
   };
 
-  const [page, setPage] = useState(1);
-  const rowsPerPage = 10;
+  const isServerPaginated = Boolean(onPageChange);
+  const rowsPerPage = controlledRowsPerPage || 10;
+  const [internalPage, setInternalPage] = useState(1);
+  const page = isServerPaginated ? controlledPage : internalPage;
+  const pageCount = isServerPaginated
+    ? Math.ceil((total || 0) / rowsPerPage)
+    : Math.ceil(knowledges.length / rowsPerPage);
   const handleChangePage = (event, newPage) => {
-    setPage(newPage);
+    if (isServerPaginated) {
+      onPageChange(newPage);
+    } else {
+      setInternalPage(newPage);
+    }
   };
 
   const formatDataText = (text) => {
@@ -249,154 +262,151 @@ function KnowledgeTable({
               )}
             />
             <TableBody>
-              {knowledges
-                .slice((page - 1) * rowsPerPage, page * rowsPerPage)
-                .map((row, index) => (
-                  <TableRow hover key={index} tabIndex={-1}>
-                    {selectedType === "ALL" && (
-                      <>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {row.type}
-                        </TableCell>
-                        <TableCell
-                          onClick={
-                            row.type === "LOGIC"
-                              ? () => handleOpenLogicEditor(row)
-                              : row.type === "BLUEPRINT"
-                              ? () => handleBlueprintChipClick(row.blueprintId)
-                              : undefined
-                          }
-                          sx={
-                            row.type === "LOGIC" || row.type === "BLUEPRINT"
-                              ? { cursor: "pointer" }
-                              : undefined
-                          }
-                        >
-                          {renderBlueprintContent(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {getLevel(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {new Date(row.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </>
-                    )}
-                    {selectedType === "BLUEPRINT" && (
-                      <>
-                        <TableCell
-                          onClick={() =>
-                            handleBlueprintChipClick(row.blueprintId)
-                          }
-                          sx={{ cursor: "pointer" }}
-                        >
-                          {renderBlueprintContent(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {getLevel(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {new Date(row.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </>
-                    )}
-                    {selectedType === "URL" && (
-                      <>
-                        <TableCell>
-                          <div style={{ wordBreak: "break-all" }}>
-                            {row.url}
-                          </div>
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {getLevel(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {new Date(row.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </>
-                    )}
-                    {selectedType === "TEXT" && (
-                      <>
-                        <TableCell>{row.text}</TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {getLevel(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {new Date(row.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </>
-                    )}
-                    {selectedType === "QA" && (
-                      <>
-                        <TableCell>{row.question}</TableCell>
-                        <TableCell>{row.answer}</TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {getLevel(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {new Date(row.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </>
-                    )}
-                    {selectedType === "DATA" && (
-                      <>
-                        <TableCell>
-                          <CodeBlock>{formatDataText(row.text)}</CodeBlock>
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {getLevel(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {new Date(row.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </>
-                    )}
-                    {selectedType === "LOGIC" && (
-                      <>
-                        <TableCell
-                          onClick={() => handleOpenLogicEditor(row)}
-                          sx={{ cursor: "pointer" }}
-                        >
-                          {renderBlueprintContent(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {getLevel(row)}
-                        </TableCell>
-                        <TableCell sx={{ whiteSpace: "nowrap" }}>
-                          {new Date(row.createdAt).toLocaleDateString()}
-                        </TableCell>
-                      </>
-                    )}
-                    {!readOnly && (
-                      <TableCell align="right" sx={{ width: "5%" }}>
-                        <IconButton
-                          data-cy="delete-knowledge-button"
-                          onClick={() => handleDeleteClick(row)}
-                          sx={{
-                            "&:hover": {
-                              "& svg": {
-                                color: "error.main",
-                              },
-                            },
-                          }}
-                        >
-                          <Iconify icon="mdi:trash" />
-                        </IconButton>
+              {(isServerPaginated
+                ? knowledges
+                : knowledges.slice((page - 1) * rowsPerPage, page * rowsPerPage)
+              ).map((row, index) => (
+                <TableRow hover key={index} tabIndex={-1}>
+                  {selectedType === "ALL" && (
+                    <>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {row.type}
                       </TableCell>
-                    )}
-                  </TableRow>
-                ))}
+                      <TableCell
+                        onClick={
+                          row.type === "LOGIC"
+                            ? () => handleOpenLogicEditor(row)
+                            : row.type === "BLUEPRINT"
+                            ? () => handleBlueprintChipClick(row.blueprintId)
+                            : undefined
+                        }
+                        sx={
+                          row.type === "LOGIC" || row.type === "BLUEPRINT"
+                            ? { cursor: "pointer" }
+                            : undefined
+                        }
+                      >
+                        {renderBlueprintContent(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {getLevel(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {new Date(row.createdAt).toLocaleDateString()}
+                      </TableCell>
+                    </>
+                  )}
+                  {selectedType === "BLUEPRINT" && (
+                    <>
+                      <TableCell
+                        onClick={() =>
+                          handleBlueprintChipClick(row.blueprintId)
+                        }
+                        sx={{ cursor: "pointer" }}
+                      >
+                        {renderBlueprintContent(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {getLevel(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {new Date(row.createdAt).toLocaleDateString()}
+                      </TableCell>
+                    </>
+                  )}
+                  {selectedType === "URL" && (
+                    <>
+                      <TableCell>
+                        <div style={{ wordBreak: "break-all" }}>{row.url}</div>
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {getLevel(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {new Date(row.createdAt).toLocaleDateString()}
+                      </TableCell>
+                    </>
+                  )}
+                  {selectedType === "TEXT" && (
+                    <>
+                      <TableCell>{row.text}</TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {getLevel(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {new Date(row.createdAt).toLocaleDateString()}
+                      </TableCell>
+                    </>
+                  )}
+                  {selectedType === "QA" && (
+                    <>
+                      <TableCell>{row.question}</TableCell>
+                      <TableCell>{row.answer}</TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {getLevel(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {new Date(row.createdAt).toLocaleDateString()}
+                      </TableCell>
+                    </>
+                  )}
+                  {selectedType === "DATA" && (
+                    <>
+                      <TableCell>
+                        <CodeBlock>{formatDataText(row.text)}</CodeBlock>
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {getLevel(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {new Date(row.createdAt).toLocaleDateString()}
+                      </TableCell>
+                    </>
+                  )}
+                  {selectedType === "LOGIC" && (
+                    <>
+                      <TableCell
+                        onClick={() => handleOpenLogicEditor(row)}
+                        sx={{ cursor: "pointer" }}
+                      >
+                        {renderBlueprintContent(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {getLevel(row)}
+                      </TableCell>
+                      <TableCell sx={{ whiteSpace: "nowrap" }}>
+                        {new Date(row.createdAt).toLocaleDateString()}
+                      </TableCell>
+                    </>
+                  )}
+                  {!readOnly && (
+                    <TableCell align="right" sx={{ width: "5%" }}>
+                      <IconButton
+                        data-cy="delete-knowledge-button"
+                        onClick={() => handleDeleteClick(row)}
+                        sx={{
+                          "&:hover": {
+                            "& svg": {
+                              color: "error.main",
+                            },
+                          },
+                        }}
+                      >
+                        <Iconify icon="mdi:trash" />
+                      </IconButton>
+                    </TableCell>
+                  )}
+                </TableRow>
+              ))}
             </TableBody>
           </Table>
-          {extraBottomSpace && knowledges.length <= rowsPerPage && (
-            <Box sx={{ height: 64 }} />
-          )}
+          {extraBottomSpace && pageCount <= 1 && <Box sx={{ height: 64 }} />}
         </Scrollbar>
       </TableContainer>
 
-      {knowledges.length > rowsPerPage && (
+      {pageCount > 1 && (
         <Pagination
-          count={Math.ceil(knowledges.length / rowsPerPage)}
+          count={pageCount}
           page={page}
           onChange={handleChangePage}
           sx={{

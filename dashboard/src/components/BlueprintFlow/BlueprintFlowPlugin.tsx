@@ -1,3 +1,5 @@
+import DependencyEdgeLabel from "./DependencyEdgeLabel";
+import type { EdgeDependency } from "./helper";
 import FlowNodeRenderer from "./FlowNodeRenderer";
 import {
   NODE_TYPE_STYLE_CONFIG,
@@ -70,7 +72,7 @@ export const blueprintFlowPlugin = {
   },
 
   edge: (args) => {
-    const { node, child } = args;
+    const { node, child, style } = args;
     if (node?.nodeType === "SWITCH" && child) {
       const label = (node?.cases || []).find(
         (switchCase) => switchCase.nodeId === child.id
@@ -130,7 +132,39 @@ export const blueprintFlowPlugin = {
       }
     }
 
-    return {};
+    if (!node || !child) return {};
+
+    const edgeDependencies = style?.edgeDependencies as
+      | Record<string, EdgeDependency[]>
+      | undefined;
+    const entries = edgeDependencies?.[`${node.id}:${child.id}`] ?? [];
+
+    if (!entries.length) return {};
+
+    return {
+      label: (
+        <DependencyEdgeLabel
+          label={
+            entries.length === 1
+              ? entries[0].label
+              : `${entries.length} dependencies`
+          }
+          title={entries.map(({ title }) => title).join(", ")}
+          nodeIds={entries.flatMap(({ nodeIds }) => nodeIds)}
+          onHighlight={
+            style?.onHighlightNodes as ((nodeIds: string[]) => void) | undefined
+          }
+        />
+      ),
+      labelStyle: {
+        fontSize: "11px",
+        fontWeight: 600,
+        color: "#EF9F27",
+        textColor: "#EF9F27",
+      },
+      labelPosition: 0.5,
+      labelOffsetY: 24,
+    };
   },
 
   node: (props) => <FlowNodeRenderer {...props} />,

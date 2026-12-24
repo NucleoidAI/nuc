@@ -8,7 +8,6 @@ import ValidationButtons from "./Validation/ValidationButtons";
 import ValidationErrorView from "./Validation/ValidationErrorView";
 import { blueprintFlowPlugin } from "./BlueprintFlowPlugin";
 import { definitionGraphToRawNodes } from "./miniTypes";
-import { nodeDependenciesOf } from "./helper";
 import useAllIntegrations from "../../hooks/useAllIntegrations";
 import {
   type ApiField,
@@ -20,6 +19,7 @@ import NodeConnectionOverlay, {
   type DragState,
   type NodeDragState,
 } from "./NodeConnectionOverlay";
+import { edgeDependenciesOf, nodeDependenciesOf } from "./helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type FlowHandle = {
@@ -67,6 +67,7 @@ export default function BlueprintFlow({
   const flowRef = useRef<FlowHandle>(null);
   const [dragging, setDragging] = useState<DragState | null>(null);
   const [nodeDragging, setNodeDragging] = useState<NodeDragState | null>(null);
+  const [highlightedNodeIds, setHighlightedNodeIds] = useState<string[]>([]);
   const allIntegrations = useAllIntegrations();
 
   useEffect(() => {
@@ -193,6 +194,11 @@ export default function BlueprintFlow({
             ?.dependsOn
       ),
     [graphData, allIntegrations]
+  );
+
+  const edgeDependencies = useMemo(
+    () => edgeDependenciesOf(graphData, dependencies),
+    [graphData, dependencies]
   );
 
   const impliedConnections = useMemo(() => {
@@ -345,6 +351,9 @@ export default function BlueprintFlow({
             : (nodeId: string) => setNodeDragging({ sourceNodeId: nodeId }),
           liteMode,
           dependencies,
+          edgeDependencies,
+          highlightedNodeIds,
+          onHighlightNodes: setHighlightedNodeIds,
         })}
       />
 

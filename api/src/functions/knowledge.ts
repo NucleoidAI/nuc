@@ -167,6 +167,10 @@ async function list({
       },
     ],
     distinct: true,
+    order: [
+      ["type", "ASC"],
+      ["id", "ASC"],
+    ] as [string, "ASC"][],
   };
 
   const isPaginated = Boolean(page && limit);

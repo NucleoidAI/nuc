@@ -1,14 +1,16 @@
+import { Iconify } from "@canmingir/link/platform/components";
+
 import { Box, Tooltip } from "@mui/material";
 
 type DependencyEdgeLabelProps = {
-  label: string;
+  count: number;
   title: string;
   nodeIds: string[];
   onHighlight?: (nodeIds: string[]) => void;
 };
 
 export default function DependencyEdgeLabel({
-  label,
+  count,
   title,
   nodeIds,
   onHighlight,
@@ -20,21 +22,32 @@ export default function DependencyEdgeLabel({
         onMouseEnter={() => onHighlight?.(nodeIds)}
         onMouseLeave={() => onHighlight?.([])}
         sx={{
-          display: "block",
-          boxSizing: "border-box",
-          maxWidth: 115,
+          position: "relative",
+          display: "flex",
+          alignItems: "center",
+          gap: 0.5,
           mx: -1,
           my: -0.5,
-          px: 1,
+          px: 0.75,
           py: 0.5,
-          overflow: "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace: "nowrap",
           pointerEvents: "auto",
           cursor: "default",
+          "&::before, &::after": {
+            content: '""',
+            position: "absolute",
+            top: "50%",
+            width: 3,
+            height: 6,
+            transform: "translateY(-50%)",
+            backgroundColor: "background.default",
+            pointerEvents: "none",
+          },
+          "&::before": { right: "calc(100% + 1px)" },
+          "&::after": { left: "calc(100% + 1px)" },
         }}
       >
-        {label}
+        <Iconify icon="mdi:link-variant" width={22} height={22} />
+        {count > 1 && count}
       </Box>
     </Tooltip>
   );

@@ -27,9 +27,7 @@ const dependencyLabelOf = (
   onHighlight?: (nodeIds: string[]) => void
 ) => (
   <DependencyEdgeLabel
-    label={
-      entries.length === 1 ? entries[0].label : `${entries.length} dependencies`
-    }
+    count={entries.length}
     title={entries.map(({ title }) => title).join(", ")}
     nodeIds={entries.flatMap(({ nodeIds }) => nodeIds)}
     onHighlight={onHighlight}
@@ -86,6 +84,11 @@ export const blueprintFlowPlugin = {
     const shape = 16;
     const endGap = -5;
     const startGap = 3;
+    const hasDependencyEdge = [node?.next]
+      .flat()
+      .some(
+        (childId) => styleTokens.edgeDependencies?.[`${node?.id}:${childId}`]
+      );
 
     return {
       ...styleTokens,
@@ -104,6 +107,7 @@ export const blueprintFlowPlugin = {
       levelGap: styleTokens.levelGap ?? 15,
       startGap,
       endGap,
+      nodeWidth: hasDependencyEdge ? maxWidth + 80 : maxWidth,
       nodeHeight: maxHeight,
       layoutExtraSpacing,
     };
@@ -188,7 +192,7 @@ export const blueprintFlowPlugin = {
         textColor: "#EF9F27",
       },
       labelPosition: 0.5,
-      labelOffsetY: 24,
+      labelOffsetY: 0,
     };
   },
 

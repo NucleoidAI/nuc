@@ -368,3 +368,8 @@ export function nodeDependenciesOf(
     ),
   };
 }
+export const stripStringsAndComments = (code: string) =>
+  code
+    .replace(/("""|''')[\s\S]*?\1/g, " ")
+    .replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, " ")
+    .replace(/#.*$/gm, " ");

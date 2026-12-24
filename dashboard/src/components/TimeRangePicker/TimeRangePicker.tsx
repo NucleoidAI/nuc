@@ -11,6 +11,8 @@ const TIME_RANGES = [
   "Custom",
 ] as const;
 
+type TimeRange = (typeof TIME_RANGES)[number];
+
 function TimeRangePicker({
   range,
   onRangeChange,
@@ -18,14 +20,53 @@ function TimeRangePicker({
   customTo,
   onCustomFromChange,
   onCustomToChange,
+  options = TIME_RANGES,
 }: {
   range: string;
-  onRangeChange: (range: string) => void;
+  onRangeChange?: (range: string) => void;
   customFrom: string;
   customTo: string;
   onCustomFromChange: (value: string) => void;
   onCustomToChange: (value: string) => void;
+  options?: readonly TimeRange[];
 }) {
+  const showButtons = options.length > 1;
+
+  const customFields = (
+    <Stack
+      direction={showButtons ? "row" : "column"}
+      spacing={1.5}
+      sx={{ flexWrap: "wrap", gap: 1.5, mt: showButtons ? 1.5 : 0 }}
+    >
+      <TextField
+        type="date"
+        size="small"
+        label="From"
+        fullWidth={!showButtons}
+        slotProps={{
+          inputLabel: { shrink: true },
+          htmlInput: { max: customTo || undefined },
+        }}
+        value={customFrom}
+        onChange={(e) => onCustomFromChange(e.target.value)}
+      />
+      <TextField
+        type="date"
+        size="small"
+        label="To"
+        fullWidth={!showButtons}
+        slotProps={{
+          inputLabel: { shrink: true },
+          htmlInput: { min: customFrom || undefined },
+        }}
+        value={customTo}
+        onChange={(e) => onCustomToChange(e.target.value)}
+      />
+    </Stack>
+  );
+
+  if (!showButtons) return customFields;
+
   return (
     <Card
       sx={{
@@ -36,11 +77,11 @@ function TimeRangePicker({
       }}
     >
       <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", gap: 1.5 }}>
-        {TIME_RANGES.map((option) => (
+        {options.map((option) => (
           <Button
             key={option}
             size="small"
-            onClick={() => onRangeChange(option)}
+            onClick={() => onRangeChange?.(option)}
             variant={range === option ? "contained" : "outlined"}
             sx={{ fontWeight: 600, textTransform: "none" }}
           >
@@ -49,30 +90,7 @@ function TimeRangePicker({
         ))}
       </Stack>
 
-      {range === "Custom" && (
-        <Stack
-          direction="row"
-          spacing={1.5}
-          sx={{ flexWrap: "wrap", gap: 1.5, mt: 1.5 }}
-        >
-          <TextField
-            type="date"
-            size="small"
-            label="From"
-            slotProps={{ inputLabel: { shrink: true } }}
-            value={customFrom}
-            onChange={(e) => onCustomFromChange(e.target.value)}
-          />
-          <TextField
-            type="date"
-            size="small"
-            label="To"
-            slotProps={{ inputLabel: { shrink: true } }}
-            value={customTo}
-            onChange={(e) => onCustomToChange(e.target.value)}
-          />
-        </Stack>
-      )}
+      {range === "Custom" && customFields}
     </Card>
   );
 }

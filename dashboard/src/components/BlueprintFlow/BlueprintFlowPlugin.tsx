@@ -22,6 +22,20 @@ const DECISION_ENDPOINT_LAYOUT_VARIANT: "split-icon-panel" | undefined =
 
 const LOGIC_NODE_HEIGHT = LOGIC_DIAMOND_BOX + LOGIC_CAPTION_HEIGHT * 2;
 
+const dependencyLabelOf = (
+  entries: EdgeDependency[],
+  onHighlight?: (nodeIds: string[]) => void
+) => (
+  <DependencyEdgeLabel
+    label={
+      entries.length === 1 ? entries[0].label : `${entries.length} dependencies`
+    }
+    title={entries.map(({ title }) => title).join(", ")}
+    nodeIds={entries.flatMap(({ nodeIds }) => nodeIds)}
+    onHighlight={onHighlight}
+  />
+);
+
 export const blueprintFlowPlugin = {
   id: "blueprintChart",
 
@@ -166,20 +180,7 @@ export const blueprintFlowPlugin = {
     if (!entries.length) return {};
 
     return {
-      label: (
-        <DependencyEdgeLabel
-          label={
-            entries.length === 1
-              ? entries[0].label
-              : `${entries.length} dependencies`
-          }
-          title={entries.map(({ title }) => title).join(", ")}
-          nodeIds={entries.flatMap(({ nodeIds }) => nodeIds)}
-          onHighlight={
-            style?.onHighlightNodes as ((nodeIds: string[]) => void) | undefined
-          }
-        />
-      ),
+      label: dependencyLabelOf(entries, style?.onHighlightNodes),
       labelStyle: {
         fontSize: "11px",
         fontWeight: 600,
@@ -193,9 +194,19 @@ export const blueprintFlowPlugin = {
 
   node: (props) => {
     if (props.node?.nodeType === "LOGIC") {
+      const edgeDependencies = (props.nodeStyle?.edgeDependencies ??
+        {}) as Record<string, EdgeDependency[]>;
+      const entries = Object.entries(edgeDependencies)
+        .filter(([edgeId]) => edgeId.endsWith(`:${props.node.targetNodeId}`))
+        .flatMap(([, items]) => items);
+
       return (
         <LogicNode
           node={props.node}
+          dependencyLabel={
+            entries.length > 0 &&
+            dependencyLabelOf(entries, props.nodeStyle?.onHighlightNodes)
+          }
           onLogicClick={props.nodeStyle?.onLogicClick}
         />
       );

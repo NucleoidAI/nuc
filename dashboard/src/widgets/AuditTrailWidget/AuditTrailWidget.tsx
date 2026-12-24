@@ -36,8 +36,21 @@ const MENU_PROPS = {
   disableScrollLock: true,
   anchorOrigin: { vertical: "bottom", horizontal: "left" },
   transformOrigin: { vertical: "top", horizontal: "left" },
-  PaperProps: { sx: { maxHeight: 400 } },
+  MenuListProps: { sx: { py: 0.5 } },
+  PaperProps: {
+    sx: {
+      maxHeight: 400,
+      "& .MuiMenuItem-root": {
+        py: 0.5,
+        minHeight: "auto",
+      },
+      "& .MuiListSubheader-root": {
+        lineHeight: "28px",
+      },
+    },
+  },
 } as const;
+
 function formatTimestamp(value: string) {
   const date = new Date(value);
   const datePart = date.toLocaleDateString("en-US", {
@@ -186,7 +199,7 @@ function AuditTrailWidget() {
       <Card
         sx={{
           borderRadius: 0.5,
-          maxHeight: "70vh",
+          height: "70vh",
           minHeight: 0,
           display: "flex",
           flexDirection: "column",

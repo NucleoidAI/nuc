@@ -10,6 +10,8 @@ import {
 
 import type { BlueprintMode } from "../lib/apiNodes";
 import Node from "../schemas/Node";
+import { actionDependencyErrors } from "../lib/actionDependencies";
+import actions from "../actions";
 
 export type BlueprintContext = {
   agent?: { name?: string | null; description?: string | null };
@@ -87,6 +89,15 @@ class Blueprint extends Model {
             if (!validatedNode.success) {
               throw new Error(validatedNode.error.message);
             }
+          }
+
+          const errors = actionDependencyErrors({
+            nodes: value,
+            dependenciesOf: (action) => actions.find(action)?.dependsOn,
+          });
+
+          if (errors.length) {
+            throw new Error(errors.join("; "));
           }
         }
       },

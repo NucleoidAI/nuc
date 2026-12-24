@@ -1,6 +1,7 @@
 import ApiNodeDrawer from "../../components/ApiNode/ApiNodeDrawer";
 import BlueprintFlow from "../../components/BlueprintFlow/BlueprintFlow";
 import BlueprintFlowSkeleton from "../../components/Skeletons/BlueprintFlowSkeleton";
+import type { LogicRule } from "../../components/BlueprintFlow/BlueprintFlow.types";
 import NodeEditorWidget from "../NodeEditorWidget/NodeEditorWidget";
 import type { ParameterBinding } from "../../components/BlueprintFlow/NodeConnectionOverlay";
 import PinNodeDialog from "../../components/BlueprintFlow/PinNodeDialog";
@@ -11,7 +12,6 @@ import useAllIntegrations from "../../hooks/useAllIntegrations";
 import useBlueprint from "../../hooks/useBlueprint";
 import useMCPs from "../../hooks/useMCPs";
 import { v4 as uuid } from "uuid";
-import { validateFlow } from "../../components/BlueprintFlow/Validation/validation";
 
 import {
   type BlueprintMode,
@@ -35,6 +35,10 @@ import type {
   PinOutputMode,
 } from "../../components/BlueprintFlow/PinNodeDialog";
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import {
+  actionDependencyErrors,
+  validateFlow,
+} from "../../components/BlueprintFlow/Validation/validation";
 import {
   calculateDiffStats,
   calculateNodeChanges,
@@ -155,6 +159,8 @@ function BlueprintFlowWidget({
   liteMode = false,
   mode,
   showConnections: showConnectionsProp,
+  showLogicChecks = false,
+  logicRules = [],
   debugMode = false,
   onDescriptionChange,
   onDescriptionLoadingChange,
@@ -190,6 +196,8 @@ function BlueprintFlowWidget({
   liteMode?: boolean;
   mode?: BlueprintMode;
   showConnections?: boolean;
+  showLogicChecks?: boolean;
+  logicRules?: LogicRule[];
   debugMode?: boolean;
   onSave?: () => void;
 }) {
@@ -544,15 +552,25 @@ function BlueprintFlowWidget({
   }, [mode, graphData, readOnly]);
 
   useEffect(() => {
-    if (graphData && mcps?.content?.mcps) {
-      const validationResult = validateFlow(graphData, mcps.content.mcps);
-      setValidationErrors(validationResult.errors);
+    if (!graphData) return;
 
-      if (validationResult.errors.length === 0 && showValidationErrors) {
-        setShowValidationErrors(false);
-      }
+    const errors = [
+      ...(mcps?.content?.mcps
+        ? validateFlow(graphData, mcps.content.mcps).errors
+        : []),
+      ...actionDependencyErrors(
+        graphData,
+        (action) =>
+          allIntegrations.find((integration) => integration.action === action)
+            ?.dependsOn
+      ),
+    ];
+    setValidationErrors(errors);
+
+    if (errors.length === 0 && showValidationErrors) {
+      setShowValidationErrors(false);
     }
-  }, [graphData, mcps, showValidationErrors]);
+  }, [graphData, mcps, allIntegrations, showValidationErrors]);
 
   const pseudocodeSourceRef = useRef<string | null>(null);
 
@@ -2239,6 +2257,8 @@ function BlueprintFlowWidget({
           isSuperviseFlow={isSuperviseFlow}
           isSubmitting={isSubmitting}
           showConnections={showConnections}
+          showLogicChecks={showLogicChecks}
+          logicRules={logicRules}
           onConnectParameter={handleConnectParameter}
           onDisconnectParameter={handleDisconnectParameter}
           onConnectNode={handleConnectNode}

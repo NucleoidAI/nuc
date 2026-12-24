@@ -1,4 +1,10 @@
-import { isBranchNodeType, parseByNodeRef } from "../helper";
+import {
+  type ActionDependenciesOf,
+  type DefinitionGraph,
+  isBranchNodeType,
+  nodeDependenciesOf,
+  parseByNodeRef,
+} from "../helper";
 
 type ValidationError = {
   nodeId: string;
@@ -289,5 +295,36 @@ function canNodesConnect(
   };
 }
 
-export { validateFlow, getCompatibleNodes, canNodesConnect, buildPropertyMap };
+function actionDependencyErrors(
+  graph: DefinitionGraph,
+  dependenciesOf: ActionDependenciesOf
+): ValidationError[] {
+  const { dependsOn } = nodeDependenciesOf(graph, dependenciesOf);
+
+  return Object.entries(dependsOn).flatMap(([nodeId, dependencies]) =>
+    dependencies
+      .filter(({ isMissing }) => isMissing)
+      .map(({ id: action }) => {
+        const node = graph.nodes[nodeId];
+        const nodeLabel = node?.label || nodeId;
+
+        return {
+          nodeId,
+          nodeLabel,
+          nextNodeId: nodeId,
+          nextNodeLabel: nodeLabel,
+          missingProperties: [action],
+          message: `Node "${nodeLabel}" uses ${node?.action}, which requires a ${action} node in this blueprint.`,
+        };
+      })
+  );
+}
+
+export {
+  validateFlow,
+  actionDependencyErrors,
+  getCompatibleNodes,
+  canNodesConnect,
+  buildPropertyMap,
+};
 export type { ValidationError, CompatibleNode };

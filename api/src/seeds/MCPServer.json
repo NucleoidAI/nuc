@@ -29,7 +29,14 @@
       "id": "sap",
       "mcpProviderId": "019f9c00-0000-4000-8000-000000000011",
       "description": "SAP MCP server exposing 16 tools.",
-      "icon": "simple-icons:sap"
+      "icon": "simple-icons:sap",
+      "environmentVariables": [
+        {
+          "name": "SAP_API_URL",
+          "description": "Base URL of the SAP API",
+          "isSecret": false
+        }
+      ]
     },
     {
       "id": "salesforce",
@@ -53,7 +60,14 @@
       "id": "oracle",
       "mcpProviderId": "019f9c00-0000-4000-8000-000000000015",
       "description": "Oracle MCP server exposing 17 tools.",
-      "icon": "simple-icons:oracle"
+      "icon": "simple-icons:oracle",
+      "environmentVariables": [
+        {
+          "name": "ORACLE_API_URL",
+          "description": "Base URL of the Oracle API",
+          "isSecret": false
+        }
+      ]
     },
     {
       "id": "microsoft",

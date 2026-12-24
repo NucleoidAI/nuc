@@ -2,12 +2,14 @@ export type EnvironmentVariable = {
   key: string;
   value: string;
   secret: boolean;
+  serverId?: string;
 };
 
 export type EnvironmentVariableInput = {
   key: string;
   value?: string | null;
   secret?: boolean;
+  serverId?: string | null;
 };
 
 export type MaskedEnvironmentVariable = {
@@ -15,18 +17,38 @@ export type MaskedEnvironmentVariable = {
   value: string | null;
   secret: boolean;
   hasValue: boolean;
+  serverId?: string;
+};
+
+export type EnvironmentVariableDeclaration = {
+  name: string;
+  description?: string;
+  isRequired?: boolean;
+  isSecret?: boolean;
+  default?: string;
 };
 
 export const ENVIRONMENT_REF_PREFIX = "environment";
 
+export function scopedKeyOf({
+  key,
+  serverId,
+}: {
+  key: string;
+  serverId?: string | null;
+}): string {
+  return `${serverId ?? ""}:${key}`;
+}
+
 export function maskVariables(
   variables: EnvironmentVariable[]
 ): MaskedEnvironmentVariable[] {
-  return variables.map(({ key, value, secret }) => ({
+  return variables.map(({ key, value, secret, serverId }) => ({
     key,
     secret,
     value: secret ? null : value,
     hasValue: value !== "",
+    ...(serverId && { serverId }),
   }));
 }
 
@@ -37,18 +59,19 @@ export function mergeVariables({
   previous: EnvironmentVariable[];
   next: EnvironmentVariableInput[];
 }): EnvironmentVariable[] {
-  const previousByKey = new Map(
-    previous.map((variable) => [variable.key, variable])
+  const previousByScopedKey = new Map(
+    previous.map((variable) => [scopedKeyOf(variable), variable])
   );
 
-  return next.map(({ key, value, secret = false }) => {
-    const kept = previousByKey.get(key);
+  return next.map(({ key, value, secret = false, serverId }) => {
+    const kept = previousByScopedKey.get(scopedKeyOf({ key, serverId }));
     const isUnchangedSecret = secret && value == null && kept?.secret === true;
 
     return {
       key,
       secret,
       value: isUnchangedSecret ? kept.value : value ?? "",
+      ...(serverId && { serverId }),
     };
   });
 }
@@ -82,6 +105,34 @@ export function processEnvOf(
 ): Record<string, string> {
   return Object.fromEntries(
     Object.entries(values).filter(([key]) => !isReservedProcessKey(key))
+  );
+}
+
+export function variablesFor({
+  variables,
+  serverId,
+}: {
+  variables: EnvironmentVariable[] | null | undefined;
+  serverId?: string | null;
+}): EnvironmentVariable[] {
+  const all = variables ?? [];
+  const shared = all.filter((variable) => !variable.serverId);
+
+  if (!serverId) return shared;
+
+  return [
+    ...shared,
+    ...all.filter((variable) => variable.serverId === serverId),
+  ];
+}
+
+export function defaultsOf(
+  declarations: EnvironmentVariableDeclaration[] | null | undefined
+): Record<string, string> {
+  return Object.fromEntries(
+    (declarations ?? []).flatMap(({ name, default: value }) =>
+      value === undefined ? [] : [[name, value]]
+    )
   );
 }
 

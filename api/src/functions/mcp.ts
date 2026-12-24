@@ -1,14 +1,11 @@
 import registry from "../mcps";
 import mcpServer from "./mcpServer";
+import { serverIdOf } from "../lib/mcpServerId";
 
 type Scope = {
   teamId?: string | null;
   agentId?: string | null;
 };
-
-function serverIdOf(action: string) {
-  return action.split(":")[0].toLowerCase();
-}
 
 async function tools(
   scope: Scope = {},

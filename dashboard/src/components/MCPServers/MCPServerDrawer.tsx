@@ -68,7 +68,7 @@ const MCPServerDrawer = ({
         sx={{ mb: 2 }}
       >
         Reads its settings, such as API URLs and keys, from the environment the
-        run uses. Manage them on{" "}
+        run uses. Give this server its own values on{" "}
         <Link component={RouterLink} to="/environments" onClick={onClose}>
           Environments
         </Link>

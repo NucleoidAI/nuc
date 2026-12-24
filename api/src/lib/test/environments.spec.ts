@@ -7,6 +7,7 @@ import {
   mergeVariables,
   processEnvOf,
   valuesOf,
+  variablesFor,
 } from "../environments";
 import { resolveParameterRefs } from "../parameterRefs";
 
@@ -85,6 +86,63 @@ describe("mergeVariables", () => {
         next: [{ key: "BASE_URL", value: "https://prod.example" }],
       }),
       [{ key: "BASE_URL", value: "https://prod.example", secret: false }]
+    );
+  });
+});
+
+describe("MCP server scoped variables", () => {
+  const variables = [
+    { key: "SAME_API_KEY", value: "for-a", secret: true, serverId: "server_a" },
+    { key: "SAME_API_KEY", value: "for-b", secret: true, serverId: "server_b" },
+    { key: "SAME_API_KEY", value: "shared", secret: true },
+    { key: "BASE_URL", value: "https://dev.example", secret: false },
+  ];
+
+  it("gives each server its own value for the same key", () => {
+    assert.deepEqual(
+      valuesOf(variablesFor({ variables, serverId: "server_a" })),
+      { SAME_API_KEY: "for-a", BASE_URL: "https://dev.example" }
+    );
+    assert.deepEqual(
+      valuesOf(variablesFor({ variables, serverId: "server_b" })),
+      { SAME_API_KEY: "for-b", BASE_URL: "https://dev.example" }
+    );
+  });
+
+  it("falls back to shared values without a matching server", () => {
+    const shared = { SAME_API_KEY: "shared", BASE_URL: "https://dev.example" };
+
+    assert.deepEqual(
+      valuesOf(variablesFor({ variables, serverId: "server_c" })),
+      shared
+    );
+    assert.deepEqual(valuesOf(variablesFor({ variables })), shared);
+  });
+
+  it("keeps the stored secret of each server apart", () => {
+    assert.deepEqual(
+      mergeVariables({
+        previous: variables,
+        next: variables.map((variable) => ({ ...variable, value: null })),
+      }).slice(0, 3),
+      variables.slice(0, 3)
+    );
+  });
+
+  it("does not hand one server's secret to another", () => {
+    assert.deepEqual(
+      mergeVariables({
+        previous: variables.slice(0, 1),
+        next: [
+          {
+            key: "SAME_API_KEY",
+            value: null,
+            secret: true,
+            serverId: "server_b",
+          },
+        ],
+      }),
+      [{ key: "SAME_API_KEY", value: "", secret: true, serverId: "server_b" }]
     );
   });
 });

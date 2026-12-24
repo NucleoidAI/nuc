@@ -12,7 +12,7 @@ router.get("/", async (_req, res) => {
 });
 
 router.post("/", async (req, res) => {
-  const { id, mcpProviderId, description } = Joi.attempt(
+  const { id, mcpProviderId, description, environmentVariables } = Joi.attempt(
     req.body,
     schemas.MCPServer.create
   );
@@ -21,6 +21,7 @@ router.post("/", async (req, res) => {
     id,
     mcpProviderId,
     description,
+    environmentVariables,
   });
 
   res.status(201).json(server);

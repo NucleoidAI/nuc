@@ -84,15 +84,17 @@ export default function NodeInputValues({
   properties,
   parameters,
   onChange,
+  serverId,
   menuZIndexOffset = 3,
 }: {
   properties: Record<string, InputSchema>;
   parameters: Record<string, unknown>;
   onChange: (parameters: Record<string, unknown>) => void;
+  serverId?: string;
   menuZIndexOffset?: number;
 }) {
   const [editingField, setEditingField] = useState<string | null>(null);
-  const environmentKeys = useEnvironmentKeys();
+  const environmentKeys = useEnvironmentKeys(serverId);
   if (!Object.keys(properties).length) return null;
   return (
     <Stack spacing={2} sx={{ mb: 2 }}>
@@ -162,7 +164,7 @@ export default function NodeInputValues({
                 helperText={
                   environmentKeys.includes(environmentKey)
                     ? "Resolved from the run's team environment."
-                    : "No environment defines this variable."
+                    : "No environment defines this variable for this node."
                 }
                 SelectProps={{
                   MenuProps: {

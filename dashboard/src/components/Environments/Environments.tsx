@@ -6,6 +6,7 @@ import NewEnvironmentDialog from "./NewEnvironmentDialog";
 import VariablesTable from "./VariablesTable";
 import useEnvironments from "../../hooks/useEnvironments";
 import useLoading from "../../hooks/useLoading";
+import useMCPServers from "../../hooks/useMCPServers";
 import { useState } from "react";
 
 import {
@@ -139,9 +140,12 @@ export default function Environments() {
   const { environments, loading, error, create, update, remove } =
     useEnvironments();
   const isLoading = useLoading(loading);
+  const { getAllServers } = useMCPServers();
+  const { servers } = getAllServers();
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [createdName, setCreatedName] = useState<string | null>(null);
+  const [serverId, setServerId] = useState<string | undefined>();
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -258,6 +262,9 @@ export default function Environments() {
               <VariablesTable
                 key={`${selected.id}:${JSON.stringify(selected.variables)}`}
                 environment={selected}
+                servers={servers}
+                serverId={serverId}
+                onSelectServer={setServerId}
                 search={search}
                 onSave={(variables) => update(selected.id, { variables })}
               />

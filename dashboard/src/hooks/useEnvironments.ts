@@ -6,6 +6,7 @@ export type EnvironmentVariable = {
   value: string | null;
   secret: boolean;
   hasValue?: boolean;
+  serverId?: string;
 };
 
 export type Environment = {
@@ -101,7 +102,7 @@ function useEnvironments() {
   return { environments, loading, error, reload, create, update, remove };
 }
 
-export function useEnvironmentKeys(): string[] {
+export function useEnvironmentKeys(serverId?: string): string[] {
   const { environments } = useEnvironments();
 
   return useMemo(
@@ -109,11 +110,16 @@ export function useEnvironmentKeys(): string[] {
       Array.from(
         new Set(
           environments.flatMap(({ variables }) =>
-            variables.map(({ key }) => key)
+            variables
+              .filter(
+                (variable) =>
+                  !variable.serverId || variable.serverId === serverId
+              )
+              .map(({ key }) => key)
           )
         )
       ).sort((left, right) => left.localeCompare(right)),
-    [environments]
+    [environments, serverId]
   );
 }
 

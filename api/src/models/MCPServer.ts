@@ -2,10 +2,13 @@ import {
   AllowNull,
   Column,
   DataType,
+  Default,
   Model,
   PrimaryKey,
   Table,
 } from "@canmingir/link-express/sequelize";
+
+import type { EnvironmentVariableDeclaration } from "../lib/environments";
 
 @Table({
   tableName: "MCPServer",
@@ -28,6 +31,11 @@ class MCPServer extends Model {
   @AllowNull(true)
   @Column(DataType.STRING)
   declare icon: string | null;
+
+  @Default([])
+  @AllowNull(false)
+  @Column(DataType.JSONB)
+  declare environmentVariables: EnvironmentVariableDeclaration[];
 }
 
 export default MCPServer;

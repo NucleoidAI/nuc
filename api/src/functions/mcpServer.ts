@@ -3,6 +3,8 @@ import {
   NotFoundError,
 } from "@canmingir/link-express/error";
 
+import type { EnvironmentVariableDeclaration } from "../lib/environments";
+
 import Agent from "../models/Agent";
 import catalog from "../mcps";
 import MCPProvider from "../models/MCPProvider";
@@ -104,11 +106,13 @@ async function createServer({
   mcpProviderId,
   description,
   icon,
+  environmentVariables,
 }: {
   id: string;
   mcpProviderId: string;
   description?: string;
   icon?: string;
+  environmentVariables?: EnvironmentVariableDeclaration[];
 }) {
   const providerInstance = await MCPProvider.findByPk(mcpProviderId);
 
@@ -122,7 +126,13 @@ async function createServer({
     throw new Error("MCP_SERVER_ID_ALREADY_EXISTS");
   }
 
-  return MCPServer.create({ id, mcpProviderId, description, icon });
+  return MCPServer.create({
+    id,
+    mcpProviderId,
+    description,
+    icon,
+    ...(environmentVariables && { environmentVariables }),
+  });
 }
 
 async function assign({

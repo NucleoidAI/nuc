@@ -7,11 +7,20 @@ export type MCPProvider = {
   name: string;
 };
 
+export type EnvironmentVariableDeclaration = {
+  name: string;
+  description?: string;
+  isRequired?: boolean;
+  isSecret?: boolean;
+  default?: string;
+};
+
 export type MCPServer = {
   id: string;
   mcpProviderId: string;
   description: string | null;
   icon: string | null;
+  environmentVariables?: EnvironmentVariableDeclaration[];
   provider?: MCPProvider;
 };
 

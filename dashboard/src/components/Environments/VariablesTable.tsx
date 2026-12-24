@@ -1,4 +1,6 @@
 import { Icon } from "@iconify/react";
+import type { MCPServer } from "../../hooks/useMCPServers";
+import ServerList from "./ServerList";
 
 import {
   Box,
@@ -20,10 +22,13 @@ import type {
   EnvironmentVariable,
 } from "../../hooks/useEnvironments";
 import {
+  type VariableRow,
   filledVariablesOf,
+  hasSharedValue,
   isSameVariables,
   keyErrorOf,
   referenceOf,
+  rowsOf,
 } from "./variables";
 import { useEffect, useState } from "react";
 
@@ -48,6 +53,23 @@ function valuePlaceholderOf({ secret, value, hasValue }: EnvironmentVariable) {
   if (!secret || value !== null) return "value";
   if (hasValue === false) return "Not set, type a value";
   return "Saved secret, type to replace";
+}
+
+function declaredPlaceholderOf({
+  row: { index, variable, declaration },
+  variables,
+}: {
+  row: VariableRow;
+  variables: EnvironmentVariable[];
+}) {
+  if (index !== null || !declaration) return valuePlaceholderOf(variable);
+  if (hasSharedValue(variables, variable.key)) return "Uses the shared value";
+  if (declaration.default !== undefined) {
+    return declaration.isSecret
+      ? "Uses the server default"
+      : `Default: ${declaration.default}`;
+  }
+  return declaration.isRequired ? "Required, type a value" : "Not set";
 }
 
 function CopyReferenceButton({ variableKey }: { variableKey: string }) {
@@ -86,9 +108,11 @@ function CopyReferenceButton({ variableKey }: { variableKey: string }) {
 
 function EmptyVariables({
   environmentName,
+  serverId,
   onAdd,
 }: {
   environmentName: string;
+  serverId?: string;
   onAdd: () => void;
 }) {
   return (
@@ -97,15 +121,16 @@ function EmptyVariables({
         <Icon icon="mdi:variable" width="40" height="40" />
       </Box>
       <Typography variant="subtitle1">
-        No variables in {environmentName} yet
+        No {serverId ?? "shared"} variables in {environmentName} yet
       </Typography>
       <Typography
         variant="body2"
         color="text.secondary"
         sx={{ maxWidth: 380, textAlign: "center" }}
       >
-        Add base URLs, tokens and IDs here once. Blueprint nodes and MCP servers
-        in this team can then read them.
+        {serverId
+          ? `Only ${serverId} reads these. A key set here replaces the shared one with the same name.`
+          : "Add base URLs, tokens and IDs here once. Blueprint nodes and every MCP server in this team can then read them."}
       </Typography>
       <Button
         variant="contained"
@@ -120,10 +145,16 @@ function EmptyVariables({
 
 export default function VariablesTable({
   environment,
+  servers,
+  serverId,
+  onSelectServer,
   search,
   onSave,
 }: {
   environment: Environment;
+  servers: MCPServer[];
+  serverId?: string;
+  onSelectServer: (serverId?: string) => void;
   search: string;
   onSave: (variables: EnvironmentVariable[]) => Promise<unknown>;
 }) {
@@ -136,11 +167,21 @@ export default function VariablesTable({
   const hasError = draft.some((_, index) => keyErrorOf(draft, index) !== "");
   const query = search.trim().toLowerCase();
 
-  const rows = draft
-    .map((variable, index) => ({ variable, index }))
-    .filter(
-      ({ variable }) => !query || variable.key.toLowerCase().includes(query)
+  const declarations =
+    servers.find(({ id }) => id === serverId)?.environmentVariables ?? [];
+  const rows = rowsOf({ variables: draft, serverId, declarations }).filter(
+    ({ variable }) => !query || variable.key.toLowerCase().includes(query)
+  );
+  const isScopeEmpty =
+    !declarations.length &&
+    [...draft, ...environment.variables].every(
+      (variable) => variable.serverId !== serverId
     );
+  const invalidServerIds = new Set(
+    draft
+      .filter((_, index) => keyErrorOf(draft, index) !== "")
+      .map((variable) => variable.serverId)
+  );
 
   const change = (index: number, next: Partial<EnvironmentVariable>) =>
     setDraft((previous) =>
@@ -153,12 +194,27 @@ export default function VariablesTable({
     setFocusIndex(draft.length);
     setDraft((previous) => [
       ...previous,
-      { key: "", value: "", secret: false },
+      { key: "", value: "", secret: false, ...(serverId && { serverId }) },
     ]);
   };
 
   const removeAt = (index: number) =>
     setDraft((previous) => previous.filter((_, current) => current !== index));
+
+  const changeValue = (
+    { index, variable, declaration }: VariableRow,
+    value: string
+  ) => {
+    if (index === null) {
+      setDraft((previous) => [...previous, { ...variable, value }]);
+      return;
+    }
+    if (declaration && !value) {
+      removeAt(index);
+      return;
+    }
+    change(index, { value });
+  };
 
   const toggleSecret = (index: number) => {
     const { secret, value } = draft[index];
@@ -171,12 +227,8 @@ export default function VariablesTable({
     setSaving(false);
   };
 
-  if (!draft.length && !isDirty) {
-    return <EmptyVariables environmentName={environment.name} onAdd={add} />;
-  }
-
-  return (
-    <Box>
+  const variablesTable = (
+    <>
       <Table size="small" sx={{ tableLayout: "fixed" }}>
         <TableHead>
           <TableRow>
@@ -186,27 +238,28 @@ export default function VariablesTable({
           </TableRow>
         </TableHead>
         <TableBody>
-          {rows.map(({ variable, index }) => {
-            const keyError = keyErrorOf(draft, index);
+          {rows.map((row) => {
+            const { id, variable, index, declaration } = row;
+            const keyError = index === null ? "" : keyErrorOf(draft, index);
             const isStoredSecret = variable.secret && variable.value === null;
             const isUnsetSecret = isStoredSecret && variable.hasValue === false;
 
             return (
-              <TableRow key={index} hover>
+              <TableRow key={id} hover>
                 <TableCell sx={{ py: 0.5 }}>
                   <Stack direction="row" alignItems="center" spacing={0.5}>
-                    <Tooltip
-                      title={keyError}
-                      open={keyError ? undefined : false}
-                    >
+                    <Tooltip title={keyError || declaration?.description || ""}>
                       <InputBase
-                        autoFocus={focusIndex === index}
+                        autoFocus={index !== null && focusIndex === index}
+                        readOnly={Boolean(declaration)}
                         value={variable.key}
                         placeholder="KEY_NAME"
                         error={Boolean(keyError) && variable.key !== ""}
-                        onChange={(event) =>
-                          change(index, { key: event.target.value })
-                        }
+                        onChange={(event) => {
+                          if (index !== null) {
+                            change(index, { key: event.target.value });
+                          }
+                        }}
                         inputProps={{
                           spellCheck: false,
                           "aria-label": "Variable key",
@@ -220,10 +273,11 @@ export default function VariablesTable({
                   <InputBase
                     type={variable.secret ? "password" : "text"}
                     value={variable.value ?? ""}
-                    placeholder={valuePlaceholderOf(variable)}
-                    onChange={(event) =>
-                      change(index, { value: event.target.value })
-                    }
+                    placeholder={declaredPlaceholderOf({
+                      row,
+                      variables: draft,
+                    })}
+                    onChange={(event) => changeValue(row, event.target.value)}
                     autoComplete="off"
                     inputProps={{
                       spellCheck: false,
@@ -248,37 +302,55 @@ export default function VariablesTable({
                         : "Plain: visible to the team. Click to make secret."
                     }
                   >
-                    <IconButton
-                      size="small"
-                      aria-pressed={variable.secret}
-                      aria-label={`Secret ${variable.key || "variable"}`}
-                      onClick={() => toggleSecret(index)}
-                      sx={{
-                        color: variable.secret
-                          ? "warning.main"
-                          : "text.disabled",
-                      }}
-                    >
-                      <Icon
-                        icon={
-                          variable.secret
-                            ? "mdi:lock"
-                            : "mdi:lock-open-variant-outline"
-                        }
-                        width="18"
-                        height="18"
-                      />
-                    </IconButton>
+                    <span>
+                      <IconButton
+                        size="small"
+                        aria-pressed={variable.secret}
+                        aria-label={`Secret ${variable.key || "variable"}`}
+                        disabled={index === null}
+                        onClick={() => {
+                          if (index !== null) toggleSecret(index);
+                        }}
+                        sx={{
+                          color: variable.secret
+                            ? "warning.main"
+                            : "text.disabled",
+                        }}
+                      >
+                        <Icon
+                          icon={
+                            variable.secret
+                              ? "mdi:lock"
+                              : "mdi:lock-open-variant-outline"
+                          }
+                          width="18"
+                          height="18"
+                        />
+                      </IconButton>
+                    </span>
                   </Tooltip>
                   <CopyReferenceButton variableKey={variable.key} />
-                  <Tooltip title="Remove variable">
-                    <IconButton
-                      size="small"
-                      aria-label={`Remove ${variable.key || "variable"}`}
-                      onClick={() => removeAt(index)}
-                    >
-                      <Icon icon="mdi:delete-outline" width="18" height="18" />
-                    </IconButton>
+                  <Tooltip
+                    title={declaration ? "Clear value" : "Remove variable"}
+                  >
+                    <span>
+                      <IconButton
+                        size="small"
+                        aria-label={`${declaration ? "Clear" : "Remove"} ${
+                          variable.key || "variable"
+                        }`}
+                        disabled={index === null}
+                        onClick={() => {
+                          if (index !== null) removeAt(index);
+                        }}
+                      >
+                        <Icon
+                          icon="mdi:delete-outline"
+                          width="18"
+                          height="18"
+                        />
+                      </IconButton>
+                    </span>
                   </Tooltip>
                 </TableCell>
               </TableRow>
@@ -316,6 +388,34 @@ export default function VariablesTable({
         <Icon icon="mdi:plus" width="18" height="18" />
         <Typography variant="body2">Add variable</Typography>
       </ButtonBase>
+    </>
+  );
+
+  return (
+    <Box>
+      <Stack
+        direction={{ xs: "column", md: "row" }}
+        sx={{ borderTop: 1, borderColor: "divider" }}
+      >
+        <ServerList
+          servers={servers}
+          variables={draft}
+          invalidServerIds={invalidServerIds}
+          selectedId={serverId}
+          onSelect={onSelectServer}
+        />
+        <Box sx={{ flex: 1, minWidth: 0 }}>
+          {isScopeEmpty ? (
+            <EmptyVariables
+              environmentName={environment.name}
+              serverId={serverId}
+              onAdd={add}
+            />
+          ) : (
+            variablesTable
+          )}
+        </Box>
+      </Stack>
 
       {isDirty && (
         <Stack

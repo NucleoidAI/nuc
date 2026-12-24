@@ -455,4 +455,113 @@ describe("MCP process env", () => {
       FEDEX_TOKEN: "local-token",
     });
   });
+
+  it("gives each MCP server its own value for the same key", async () => {
+    const { default: environmentFn } = await import(
+      "../../src/functions/environment"
+    );
+    const selected = await createEnvironment({
+      name: "scoped",
+      variables: [
+        { key: "SAME_API_KEY", value: "slack-key", serverId: "slack" },
+        { key: "SAME_API_KEY", value: "jira-key", serverId: "jira" },
+        { key: "BASE_URL", value: "https://dev.example" },
+      ],
+    });
+
+    expect(await mcpEnvForSession({ environmentId: selected.id })).toEqual({
+      SAME_API_KEY: "slack-key",
+      BASE_URL: "https://dev.example",
+    });
+    expect(
+      await environmentFn.values({
+        environmentId: selected.id,
+        serverId: "jira",
+      })
+    ).toEqual({ SAME_API_KEY: "jira-key", BASE_URL: "https://dev.example" });
+  });
+
+  it("rejects the same key twice within one MCP server", async () => {
+    await supertest(app)
+      .post("/environments")
+      .send({
+        name: "duplicated",
+        variables: [
+          { key: "SAME_API_KEY", value: "1", serverId: "slack" },
+          { key: "SAME_API_KEY", value: "2", serverId: "slack" },
+        ],
+      })
+      .expect(400);
+  });
+});
+
+describe("MCP server environment variable declarations", () => {
+  afterEach(async () => {
+    jest.restoreAllMocks();
+    await supertest(app)
+      .patch("/mcp-servers/slack")
+      .send({ environmentVariables: [] })
+      .expect(200);
+  });
+
+  it("lists the variables SAP and Oracle declare", async () => {
+    const { body: servers } = await supertest(app)
+      .get("/mcp-servers")
+      .expect(200);
+
+    const declaredBy = (serverId: string) =>
+      servers
+        .find(({ id }) => id === serverId)
+        .environmentVariables.map(({ name }) => name);
+
+    expect(declaredBy("sap")).toEqual(["SAP_API_URL"]);
+    expect(declaredBy("oracle")).toEqual(["ORACLE_API_URL"]);
+    expect(declaredBy("slack")).toEqual([]);
+  });
+
+  it("stores registry declarations and drops fields it does not use", async () => {
+    const { body: server } = await supertest(app)
+      .patch("/mcp-servers/slack")
+      .send({
+        environmentVariables: [
+          { name: "SLACK_TOKEN", isSecret: true, format: "string" },
+        ],
+      })
+      .expect(200);
+
+    expect(server.environmentVariables).toEqual([
+      { name: "SLACK_TOKEN", isSecret: true },
+    ]);
+  });
+
+  it("starts the server with declared defaults under the environment's values", async () => {
+    const { default: McpClient } = await import("../../../mcp/McpClient");
+    const { default: mcp } =
+      jest.requireActual<typeof import("../../src/lib/mcp")>(
+        "../../src/lib/mcp"
+      );
+    const connectToServer = jest
+      .spyOn(McpClient.prototype, "connectToServer")
+      .mockResolvedValue(undefined);
+
+    await supertest(app)
+      .patch("/mcp-servers/slack")
+      .send({
+        environmentVariables: [
+          { name: "LOG_LEVEL", default: "info" },
+          { name: "BASE_URL", default: "https://default.example" },
+        ],
+      })
+      .expect(200);
+
+    const { id: environmentId } = await createEnvironment(development);
+
+    await mcp.connect({ name: "slack", teamId: TEAM_ID, environmentId });
+
+    expect(connectToServer.mock.calls[0][0]?.env).toEqual({
+      LOG_LEVEL: "info",
+      BASE_URL: "https://dev.example",
+      API_KEY: "dev-secret",
+    });
+  });
 });

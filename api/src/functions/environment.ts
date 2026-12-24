@@ -1,8 +1,10 @@
 import {
+  type EnvironmentVariable,
   type EnvironmentVariableInput,
   maskVariables,
   mergeVariables,
   valuesOf,
+  variablesFor,
 } from "../lib/environments";
 import Agent from "../models/Agent";
 import Environment from "../models/Environment";
@@ -245,18 +247,30 @@ async function defaultId({
   return created.id;
 }
 
-async function values({
+async function variablesOf({
   environmentId,
 }: {
   environmentId?: string | null;
-}): Promise<Record<string, string>> {
-  if (!environmentId) return {};
+}): Promise<EnvironmentVariable[]> {
+  if (!environmentId) return [];
 
   const environment = await Environment.findByPk(environmentId, {
     attributes: ["variables"],
   });
 
-  return valuesOf(environment?.variables);
+  return environment?.variables ?? [];
+}
+
+async function values({
+  environmentId,
+  serverId,
+}: {
+  environmentId?: string | null;
+  serverId?: string | null;
+}): Promise<Record<string, string>> {
+  const variables = await variablesOf({ environmentId });
+
+  return valuesOf(variablesFor({ variables, serverId }));
 }
 
 export default {
@@ -269,5 +283,6 @@ export default {
   resolve,
   belongsToTeam,
   defaultId,
+  variablesOf,
   values,
 };

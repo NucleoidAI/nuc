@@ -37,7 +37,13 @@ import apiSchema from "../../../lib/apiSchema";
 import { approvalQuestion } from "../approval";
 import environmentFn from "../../environment";
 import blueprintFn from "../../blueprint";
-import { ENVIRONMENT_REF_PREFIX } from "../../../lib/environments";
+import {
+  ENVIRONMENT_REF_PREFIX,
+  type EnvironmentVariable,
+  valuesOf,
+  variablesFor,
+} from "../../../lib/environments";
+import { serverIdOf } from "../../../lib/mcpServerId";
 import { resolveParameterRefs } from "../../../lib/parameterRefs";
 import session from "../../session";
 import stepScoreFn from "../../stepScore";
@@ -74,6 +80,7 @@ type TaskState = {
   sessionId?: string;
   blueprintId?: string;
   environmentId?: string | null;
+  environmentVariables: EnvironmentVariable[];
   description: string;
   inheritedSteps?: Step[] | null;
   debug: boolean;
@@ -199,6 +206,20 @@ function refError(err: unknown, steps: Step[]) {
   return `${message}. ${available} Use the index field of a step and only reference result fields that exist.`;
 }
 
+function refSourceFor({ action, state }: { action: string; state: TaskState }) {
+  if (!catalog.find(action)) return state.refSource;
+
+  return {
+    ...state.refSource,
+    [ENVIRONMENT_REF_PREFIX]: valuesOf(
+      variablesFor({
+        variables: state.environmentVariables,
+        serverId: serverIdOf(action),
+      })
+    ),
+  };
+}
+
 async function prepareParameters({
   selection,
   node,
@@ -210,6 +231,7 @@ async function prepareParameters({
   state: TaskState;
   generate: (previousError?: string) => Promise<Generation>;
 }) {
+  const refSource = refSourceFor({ action: selection.action, state });
   let previousError: string | undefined;
 
   for (let attempt = 1; ; attempt++) {
@@ -233,7 +255,7 @@ async function prepareParameters({
         ok: true as const,
         ...generation,
         parameters,
-        resolvedParameters: resolveParameterRefs(parameters, state.refSource),
+        resolvedParameters: resolveParameterRefs(parameters, refSource),
       };
     } catch (err) {
       const error = refError(err, state.steps);
@@ -583,12 +605,13 @@ async function load({
     return { result: await fail(taskId, "Failed due to too many steps") };
   }
 
-  const [agentInstance, blueprint, variables, environment] = await Promise.all([
-    agentId ? agentData.get({ agentId }) : null,
-    blueprintId ? blueprintFn.get({ blueprintId }) : null,
-    taskVariables ?? (sessionId ? sessionVariables({ sessionId }) : {}),
-    environmentFn.values({ environmentId }),
-  ]);
+  const [agentInstance, blueprint, variables, environmentVariables] =
+    await Promise.all([
+      agentId ? agentData.get({ agentId }) : null,
+      blueprintId ? blueprintFn.get({ blueprintId }) : null,
+      taskVariables ?? (sessionId ? sessionVariables({ sessionId }) : {}),
+      environmentFn.variablesOf({ environmentId }),
+    ]);
 
   const isBlocking = blueprint?.blocking !== false;
   const isLite = blueprint?.executionMode === "LITE";
@@ -629,7 +652,9 @@ async function load({
     steps,
     inherited_steps: inheritedSteps ?? [],
     session_variables: variables,
-    [ENVIRONMENT_REF_PREFIX]: environment,
+    [ENVIRONMENT_REF_PREFIX]: valuesOf(
+      variablesFor({ variables: environmentVariables })
+    ),
     byNode: Object.fromEntries(
       steps.filter((s) => s.nodeId).map((s) => [s.nodeId, s]),
     ),
@@ -641,6 +666,7 @@ async function load({
     sessionId,
     blueprintId,
     environmentId,
+    environmentVariables,
     description,
     inheritedSteps,
     debug,

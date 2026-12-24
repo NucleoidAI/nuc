@@ -48,11 +48,14 @@ export default function NewEnvironmentDialog({
     setSaving(true);
     const failure = await onCreate({
       name: name.trim(),
-      variables: (source?.variables ?? []).map(({ key, value, secret }) => ({
-        key,
-        secret,
-        value: secret ? "" : value,
-      })),
+      variables: (source?.variables ?? []).map(
+        ({ key, value, secret, serverId }) => ({
+          key,
+          secret,
+          serverId,
+          value: secret ? "" : value,
+        })
+      ),
     });
     setSaving(false);
 

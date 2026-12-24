@@ -1,6 +1,6 @@
 import McpClient from "../../../mcp/McpClient";
 import environmentFn from "../functions/environment";
-import { processEnvOf } from "./environments";
+import { defaultsOf, processEnvOf } from "./environments";
 import mcpServer from "../functions/mcpServer";
 import platform from "@canmingir/link-express";
 
@@ -22,12 +22,18 @@ async function connect({
     version: "1.0.0",
   });
 
-  const env = processEnvOf(
-    await environmentFn.values({
+  const { environmentVariables } = await mcpServer.getServer({
+    serverId: name,
+  });
+
+  const env = processEnvOf({
+    ...defaultsOf(environmentVariables),
+    ...(await environmentFn.values({
+      serverId: name,
       environmentId:
         environmentId ?? (await environmentFn.defaultId({ teamId })),
-    })
-  );
+    })),
+  });
 
   try {
     await mcpClient.connectToServer({ env });

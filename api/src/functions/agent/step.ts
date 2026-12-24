@@ -3,6 +3,7 @@ import catalog from "../../mcps";
 import actions from "../../actions";
 import environmentFn from "../environment";
 import { ENVIRONMENT_REF_PREFIX } from "../../lib/environments";
+import { serverIdOf } from "../../lib/mcpServerId";
 import platform from "@canmingir/link-express";
 import { resolveParameterRefs } from "../../lib/parameterRefs";
 import session from "../session";
@@ -81,7 +82,7 @@ async function connectMcp(
   }
 
   return require("../../lib/mcp").default.connect({
-    name: action.split(":")[0].toLowerCase(),
+    name: serverIdOf(action),
     teamId: agentInstance.teamId,
     agentId,
     environmentId,
@@ -150,6 +151,7 @@ async function step({
         variables ?? (sessionId ? await sessionVariables({ sessionId }) : {}),
       [ENVIRONMENT_REF_PREFIX]: await environmentFn.values({
         environmentId,
+        serverId: actionType === "MCP" ? serverIdOf(action) : null,
       }),
       byNode: Object.fromEntries(
         priorSteps.filter((s) => s.nodeId).map((s) => [s.nodeId, s])

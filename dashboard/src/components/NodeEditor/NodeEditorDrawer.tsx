@@ -854,6 +854,7 @@ const NodeEditorDrawer = ({
           properties={selectedIntegration.inputSchema?.properties ?? {}}
           parameters={parameters}
           onChange={onParametersChange}
+          serverId={selectedIntegration.action?.split(":")[0].toLowerCase()}
         />
       ) : (
         <Typography variant="body2" color="text.secondary">

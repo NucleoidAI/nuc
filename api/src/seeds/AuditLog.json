@@ -5,7 +5,7 @@
       "id": "04760c40-2727-4d65-8b10-1353d0d5c39f",
       "actor": "System",
       "category": "Task",
-      "action": "Task Completed",
+      "action": "TASK_COMPLETED",
       "environment": "Land",
       "details": [
         {
@@ -20,7 +20,7 @@
       "id": "5fd341ef-f03d-44d9-8017-e562038483aa",
       "actor": "jane@company.com",
       "category": "Supervision",
-      "action": "Supervision Answered",
+      "action": "SUPERVISION_ANSWERED",
       "environment": "Land",
       "details": [
         {
@@ -39,7 +39,7 @@
       "id": "d7d3730a-45de-4401-9fbf-c741e6d21ffd",
       "actor": "System",
       "category": "Supervision",
-      "action": "Supervision Requested",
+      "action": "SUPERVISION_REQUESTED",
       "environment": "Land",
       "details": [
         {
@@ -58,7 +58,7 @@
       "id": "effeffbf-54f6-437b-8ba8-e3d3dba5298f",
       "actor": "System",
       "category": "Step",
-      "action": "Step Completed",
+      "action": "STEP_COMPLETED",
       "environment": "Land",
       "details": [
         {
@@ -77,7 +77,7 @@
       "id": "05954cff-baed-44e3-bed9-3f608bbe5ebb",
       "actor": "System",
       "category": "Step",
-      "action": "Step Added",
+      "action": "STEP_ADDED",
       "environment": "Land",
       "details": [
         {
@@ -96,7 +96,7 @@
       "id": "4f20cc50-0a9c-44ab-8cad-95a3f219765f",
       "actor": "john@company.com",
       "category": "Task",
-      "action": "Task Created",
+      "action": "TASK_CREATED",
       "environment": "Land",
       "details": [
         {
@@ -111,7 +111,7 @@
       "id": "93152a7d-5d47-4dcc-be69-1fecb6e8cbcd",
       "actor": "Order Management Agent",
       "category": "Session",
-      "action": "Session AI Message Sent",
+      "action": "SESSION_AI_MESSAGE_SENT",
       "environment": "Local",
       "details": [
         {
@@ -130,7 +130,7 @@
       "id": "63890811-e029-4be7-8cf1-d5167ef8f430",
       "actor": "jane@company.com",
       "category": "Session",
-      "action": "Session User Message Sent",
+      "action": "SESSION_USER_MESSAGE_SENT",
       "environment": "Local",
       "details": [
         {
@@ -149,7 +149,7 @@
       "id": "476cbe8e-c406-4601-a66d-4841d99699d1",
       "actor": "jane@company.com",
       "category": "Session",
-      "action": "Session Started",
+      "action": "SESSION_STARTED",
       "environment": "Local",
       "details": [
         {
@@ -168,7 +168,7 @@
       "id": "1d930b57-a7d3-4387-9f37-6a37c6db21a5",
       "actor": "Order Management Agent",
       "category": "Message",
-      "action": "Team Chat Assistant Message Sent",
+      "action": "TEAM_CHAT_ASSISTANT_MESSAGE_SENT",
       "environment": "Default",
       "details": [
         {
@@ -187,7 +187,7 @@
       "id": "39e77160-7091-4cd7-9442-89ae1e84f00f",
       "actor": "jane@company.com",
       "category": "Message",
-      "action": "Team Chat User Message Sent",
+      "action": "TEAM_CHAT_USER_MESSAGE_SENT",
       "environment": "Default",
       "details": [
         {
@@ -206,7 +206,7 @@
       "id": "8ffd9012-63fe-43ff-b22e-fbec216ea4f1",
       "actor": "jane@company.com",
       "category": "Message",
-      "action": "Messages Loaded",
+      "action": "MESSAGES_LOADED",
       "environment": "Default",
       "details": [
         {
@@ -221,7 +221,7 @@
       "id": "343def2c-1cbf-4256-bcbc-aff3fd0f7787",
       "actor": "System",
       "category": "Knowledge",
-      "action": "Knowledge Loaded",
+      "action": "KNOWLEDGE_LOADED",
       "environment": "Default",
       "details": [
         {
@@ -240,7 +240,7 @@
       "id": "90a85810-38d2-438f-9baf-92c438fb5a0b",
       "actor": "jane@company.com",
       "category": "Knowledge",
-      "action": "Knowledge Created",
+      "action": "KNOWLEDGE_CREATED",
       "environment": "Default",
       "details": [
         {
@@ -259,7 +259,7 @@
       "id": "66d16178-7c0a-4f4e-85b2-faed3bd71cdb",
       "actor": "System",
       "category": "Blueprint",
-      "action": "Blueprint Description Generated",
+      "action": "BLUEPRINT_DESCRIPTION_GENERATED",
       "environment": "Default",
       "details": [
         {
@@ -274,7 +274,7 @@
       "id": "40f01e1f-db1f-4d56-b353-cf1c8ed31333",
       "actor": "john@company.com",
       "category": "Blueprint",
-      "action": "Blueprint Created",
+      "action": "BLUEPRINT_CREATED",
       "environment": "Default",
       "details": [
         {
@@ -289,7 +289,7 @@
       "id": "125a12a5-9434-4641-872b-8a5231aa3835",
       "actor": "jane@company.com",
       "category": "Authentication",
-      "action": "Successful Login",
+      "action": "SUCCESSFUL_LOGIN",
       "environment": null,
       "details": [
         {
@@ -304,7 +304,7 @@
       "id": "cd2be72e-b5a2-42d2-9e1f-080848d07975",
       "actor": null,
       "category": "Authentication",
-      "action": "Failed Login",
+      "action": "FAILED_LOGIN",
       "environment": null,
       "details": [
         {
@@ -319,7 +319,7 @@
       "id": "2ca68be5-c7d3-48e9-a4b9-0547005ce4d8",
       "actor": "john@company.com",
       "category": "Authentication",
-      "action": "Session Expired",
+      "action": "SESSION_EXPIRED",
       "environment": null,
       "details": [
         {
@@ -334,7 +334,7 @@
       "id": "5aca504c-b1c5-450c-b6ec-a07fc2b02ade",
       "actor": "john@company.com",
       "category": "Authentication",
-      "action": "User Logout",
+      "action": "USER_LOGOUT",
       "environment": null,
       "details": [
         {

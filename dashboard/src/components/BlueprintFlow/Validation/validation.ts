@@ -14,6 +14,7 @@ type ValidationError = {
   nextNodeLabel: string;
   missingProperties: string[];
   message: string;
+  isBrokenDependency?: boolean;
 };
 
 type ValidationResult = {
@@ -335,6 +336,7 @@ function actionDependencyErrors(
         nextNodeLabel,
         missingProperties: [],
         message: `Node "${nodeLabel}" depends on "${nextNodeLabel}", but another node is in between.`,
+        isBrokenDependency: true,
       };
     });
 

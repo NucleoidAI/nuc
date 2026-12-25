@@ -50,8 +50,8 @@ export default function DependencyEdgeLabel({
       >
         <Iconify
           icon={isBroken ? "mdi:link-variant-off" : "mdi:link-variant"}
-          width={20}
-          height={20}
+          width={28}
+          height={28}
         />
         {count > 1 && count}
       </Box>

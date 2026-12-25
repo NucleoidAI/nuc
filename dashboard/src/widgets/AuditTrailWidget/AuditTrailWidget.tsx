@@ -4,7 +4,12 @@ import dayjs from "dayjs";
 import useAuditLogs from "../../hooks/useAuditLogs";
 import useLoading from "../../hooks/useLoading";
 
-import { ACTION_GROUPS, CATEGORIES, ENVIRONMENTS } from "./auditTrailData";
+import {
+  ACTION_GROUPS,
+  ACTION_LABELS,
+  CATEGORIES,
+  ENVIRONMENTS,
+} from "./auditTrailData";
 import {
   Box,
   Card,
@@ -26,11 +31,12 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 
 const EMPTY_VALUE = "—";
 const PAGE_SIZE = 10;
 const COLUMN_COUNT = 6;
+const SEARCH_DELAY = 300;
 const CELL_PADDING = { px: { xs: 1, md: 2 } };
 const MENU_PROPS = {
   disableScrollLock: true,
@@ -97,6 +103,7 @@ function DetailItem({ label, value }: { label: string; value: string | null }) {
 function AuditTrailWidget() {
   const [openLogId, setOpenLogId] = useState<string | null>(null);
   const [actorSearch, setActorSearch] = useState("");
+  const [actorFilter, setActorFilter] = useState("");
   const [category, setCategory] = useState("");
   const [action, setAction] = useState("");
   const [environment, setEnvironment] = useState("");
@@ -106,38 +113,32 @@ function AuditTrailWidget() {
   const [dateTo, setDateTo] = useState(dayjs().format("YYYY-MM-DD"));
   const [page, setPage] = useState(1);
 
-  const { auditLogs, loading } = useAuditLogs({
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setActorFilter(actorSearch.trim());
+      setPage(1);
+    }, SEARCH_DELAY);
+
+    return () => clearTimeout(timer);
+  }, [actorSearch]);
+
+  const { auditLogs, total, loading } = useAuditLogs({
     from: dayjs(dateFrom).startOf("day").toISOString(),
     to: dayjs(dateTo).endOf("day").toISOString(),
+    actor: actorFilter,
+    category,
+    action,
+    environment,
+    page,
+    limit: PAGE_SIZE,
   });
   const isLoading = useLoading(loading);
+
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const visibleActionGroups = category
     ? ACTION_GROUPS.filter((group) => group.category === category)
     : ACTION_GROUPS;
-
-  const logs = auditLogs
-    .filter((log) => {
-      const actorName = (log.actor ?? "Unknown").toLowerCase();
-      const search = actorSearch.trim().toLowerCase();
-
-      if (search && !actorName.includes(search)) return false;
-      if (category && log.category !== category) return false;
-      if (action && log.action !== action) return false;
-      if (environment && log.environment !== environment) return false;
-      return true;
-    })
-    .sort(
-      (a, b) =>
-        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-    );
-
-  const pageCount = Math.max(1, Math.ceil(logs.length / PAGE_SIZE));
-  const currentPage = Math.min(page, pageCount);
-  const pagedLogs = logs.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
 
   const toggleLog = (logId: string) => {
     setOpenLogId((current) => (current === logId ? null : logId));
@@ -146,11 +147,23 @@ function AuditTrailWidget() {
   const handleCategoryChange = (value: string) => {
     setCategory(value);
     setAction("");
+    setPage(1);
+  };
+
+  const handleActionChange = (value: string) => {
+    setAction(value);
+    setPage(1);
+  };
+
+  const handleEnvironmentChange = (value: string) => {
+    setEnvironment(value);
+    setPage(1);
   };
 
   const handleDateChange = (from: string, to: string) => {
     setDateFrom(from);
     setDateTo(to);
+    setPage(1);
   };
 
   return (
@@ -201,7 +214,7 @@ function AuditTrailWidget() {
           size="small"
           displayEmpty
           value={action}
-          onChange={(e) => setAction(e.target.value)}
+          onChange={(e) => handleActionChange(e.target.value)}
           MenuProps={MENU_PROPS}
           sx={{ width: 220 }}
         >
@@ -211,8 +224,8 @@ function AuditTrailWidget() {
               {group.category}
             </ListSubheader>,
             ...group.actions.map((item) => (
-              <MenuItem key={item} value={item}>
-                {item}
+              <MenuItem key={item.value} value={item.value}>
+                {item.label}
               </MenuItem>
             )),
           ])}
@@ -221,7 +234,7 @@ function AuditTrailWidget() {
           size="small"
           displayEmpty
           value={environment}
-          onChange={(e) => setEnvironment(e.target.value)}
+          onChange={(e) => handleEnvironmentChange(e.target.value)}
           MenuProps={MENU_PROPS}
           sx={{ width: 180 }}
         >
@@ -318,7 +331,7 @@ function AuditTrailWidget() {
                     </TableCell>
                   </TableRow>
                 ))}
-              {!isLoading && logs.length === 0 && (
+              {!isLoading && auditLogs.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={COLUMN_COUNT}
@@ -330,7 +343,7 @@ function AuditTrailWidget() {
                 </TableRow>
               )}
               {!isLoading &&
-                pagedLogs.map((log) => {
+                auditLogs.map((log) => {
                   const isOpen = openLogId === log.id;
 
                   return (
@@ -358,7 +371,9 @@ function AuditTrailWidget() {
                         <TableCell sx={{ color: "text.secondary" }}>
                           {log.category}
                         </TableCell>
-                        <TableCell>{log.action}</TableCell>
+                        <TableCell>
+                          {ACTION_LABELS[log.action] ?? log.action}
+                        </TableCell>
                         <TableCell
                           sx={{
                             color: log.environment
@@ -428,7 +443,7 @@ function AuditTrailWidget() {
         {pageCount > 1 && (
           <Pagination
             count={pageCount}
-            page={currentPage}
+            page={page}
             onChange={(_, value) => setPage(value)}
             sx={{
               mt: "auto",

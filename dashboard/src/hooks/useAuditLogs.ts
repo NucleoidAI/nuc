@@ -16,22 +16,47 @@ export type AuditLogRecord = {
   createdAt: string;
 };
 
-function useAuditLogs({ from, to }: { from?: string; to?: string } = {}) {
+export type AuditLogFilters = {
+  from?: string;
+  to?: string;
+  actor?: string;
+  category?: string;
+  action?: string;
+  environment?: string;
+  page?: number;
+  limit?: number;
+};
+
+function useAuditLogs(filters: AuditLogFilters = {}) {
+  const { from, to, actor, category, action, environment, page, limit } =
+    filters;
   const { Api } = useApi();
 
-  const query = new URLSearchParams();
-  if (from) query.set("from", from);
-  if (to) query.set("to", to);
-  const queryString = query.toString();
+  const { data, loading, error, fetch } = Api(() => {
+    const params = new URLSearchParams();
+    if (from) params.set("from", from);
+    if (to) params.set("to", to);
+    if (actor) params.set("actor", actor);
+    if (category) params.set("category", category);
+    if (action) params.set("action", action);
+    if (environment) params.set("environment", environment);
+    if (page) params.set("page", String(page));
+    if (limit) params.set("limit", String(limit));
 
-  const { data, loading, error, fetch } = Api(
-    () => http.get(`/audit-logs${queryString ? `?${queryString}` : ""}`),
-    [from, to]
-  );
+    const queryString = params.toString();
+    return http.get(`/audit-logs${queryString ? `?${queryString}` : ""}`);
+  }, [from, to, actor, category, action, environment, page, limit]);
 
-  const auditLogs: AuditLogRecord[] = Array.isArray(data) ? data : [];
+  const isPaginated = Boolean(data && !Array.isArray(data));
 
-  return { auditLogs, loading, error, fetch };
+  const auditLogs: AuditLogRecord[] = isPaginated
+    ? data.items
+    : Array.isArray(data)
+    ? data
+    : [];
+  const total: number = isPaginated ? data.total : auditLogs.length;
+
+  return { auditLogs, total, loading, error, fetch };
 }
 
 export default useAuditLogs;

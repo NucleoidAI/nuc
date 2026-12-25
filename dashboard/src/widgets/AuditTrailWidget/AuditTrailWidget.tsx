@@ -29,7 +29,9 @@ import {
 import { Fragment, useState } from "react";
 
 const EMPTY_VALUE = "—";
-const PAGE_SIZE = 15;
+const PAGE_SIZE = 10;
+const COLUMN_COUNT = 6;
+const CELL_PADDING = { px: { xs: 1, md: 2 } };
 const MENU_PROPS = {
   disableScrollLock: true,
   anchorOrigin: { vertical: "bottom", horizontal: "left" },
@@ -60,10 +62,39 @@ function formatTimestamp(value: string) {
   return `${datePart} ${timePart}`;
 }
 
-function AuditTrailWidget() {
-  const { auditLogs, loading } = useAuditLogs();
-  const isLoading = useLoading(loading);
+function ColumnWidths() {
+  return (
+    <colgroup>
+      <col style={{ width: "16%" }} />
+      <col style={{ width: "18%" }} />
+      <col style={{ width: "13%" }} />
+      <col />
+      <col style={{ width: "12%" }} />
+      <col style={{ width: 56 }} />
+    </colgroup>
+  );
+}
 
+function DetailItem({ label, value }: { label: string; value: string | null }) {
+  return (
+    <Box>
+      <Typography
+        variant="caption"
+        sx={{ color: "text.secondary", display: "block" }}
+      >
+        {label}
+      </Typography>
+      <Typography
+        variant="body2"
+        sx={{ color: value ? "text.primary" : "text.disabled" }}
+      >
+        {value ?? EMPTY_VALUE}
+      </Typography>
+    </Box>
+  );
+}
+
+function AuditTrailWidget() {
   const [openLogId, setOpenLogId] = useState<string | null>(null);
   const [actorSearch, setActorSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -75,24 +106,25 @@ function AuditTrailWidget() {
   const [dateTo, setDateTo] = useState(dayjs().format("YYYY-MM-DD"));
   const [page, setPage] = useState(1);
 
+  const { auditLogs, loading } = useAuditLogs({
+    from: dayjs(dateFrom).startOf("day").toISOString(),
+    to: dayjs(dateTo).endOf("day").toISOString(),
+  });
+  const isLoading = useLoading(loading);
+
   const visibleActionGroups = category
     ? ACTION_GROUPS.filter((group) => group.category === category)
     : ACTION_GROUPS;
-
-  const fromTime = dayjs(dateFrom).startOf("day").valueOf();
-  const toTime = dayjs(dateTo).endOf("day").valueOf();
 
   const logs = auditLogs
     .filter((log) => {
       const actorName = (log.actor ?? "Unknown").toLowerCase();
       const search = actorSearch.trim().toLowerCase();
-      const time = new Date(log.createdAt).getTime();
 
       if (search && !actorName.includes(search)) return false;
       if (category && log.category !== category) return false;
       if (action && log.action !== action) return false;
       if (environment && log.environment !== environment) return false;
-      if (time < fromTime || time > toTime) return false;
       return true;
     })
     .sort(
@@ -122,12 +154,19 @@ function AuditTrailWidget() {
   };
 
   return (
-    <>
+    <Box
+      sx={{
+        height: "calc(100vh - 220px)",
+        minHeight: 360,
+        display: "flex",
+        flexDirection: "column",
+      }}
+    >
       <Stack
-        direction={{ xs: "column", md: "row" }}
+        direction="row"
         spacing={2}
         useFlexGap
-        sx={{ mb: 2, flexWrap: "wrap" }}
+        sx={{ mb: 2, flexWrap: "wrap", flexShrink: 0 }}
       >
         <TextField
           size="small"
@@ -141,7 +180,7 @@ function AuditTrailWidget() {
               </InputAdornment>
             ),
           }}
-          sx={{ minWidth: 240 }}
+          sx={{ width: 240 }}
         />
         <Select
           size="small"
@@ -149,7 +188,7 @@ function AuditTrailWidget() {
           value={category}
           onChange={(e) => handleCategoryChange(e.target.value)}
           MenuProps={MENU_PROPS}
-          sx={{ minWidth: 180 }}
+          sx={{ width: 180 }}
         >
           <MenuItem value="">All categories</MenuItem>
           {CATEGORIES.map((item) => (
@@ -164,7 +203,7 @@ function AuditTrailWidget() {
           value={action}
           onChange={(e) => setAction(e.target.value)}
           MenuProps={MENU_PROPS}
-          sx={{ minWidth: 220 }}
+          sx={{ width: 220 }}
         >
           <MenuItem value="">All actions</MenuItem>
           {visibleActionGroups.flatMap((group) => [
@@ -184,7 +223,7 @@ function AuditTrailWidget() {
           value={environment}
           onChange={(e) => setEnvironment(e.target.value)}
           MenuProps={MENU_PROPS}
-          sx={{ minWidth: 180 }}
+          sx={{ width: 180 }}
         >
           <MenuItem value="">All environments</MenuItem>
           {ENVIRONMENTS.map((item) => (
@@ -203,20 +242,22 @@ function AuditTrailWidget() {
       <Card
         sx={{
           borderRadius: 0.5,
-          height: "70vh",
+          flex: 1,
           minHeight: 0,
           display: "flex",
           flexDirection: "column",
         }}
       >
-        <TableContainer sx={{ flex: 1, minHeight: 0, overflow: "auto" }}>
-          <Table
-            stickyHeader
-            sx={{
-              tableLayout: "fixed",
-              "& .MuiTableCell-body": { fontSize: 13 },
-            }}
-          >
+        <Box
+          sx={{
+            overflow: "hidden",
+            scrollbarGutter: "stable",
+            flexShrink: 0,
+            bgcolor: "background.neutral",
+          }}
+        >
+          <Table sx={{ tableLayout: "fixed" }}>
+            <ColumnWidths />
             <TableHead
               sx={{
                 "& .MuiTableCell-head": {
@@ -224,28 +265,55 @@ function AuditTrailWidget() {
                   fontSize: 12,
                   fontWeight: 400,
                   color: "text.secondary",
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                  backgroundColor: "transparent",
+                  ...CELL_PADDING,
                 },
               }}
             >
               <TableRow>
-                <TableCell sx={{ width: "16%" }}>
+                <TableCell>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
                     Timestamp
                     <Iconify icon="eva:arrow-downward-fill" width={14} />
                   </Box>
                 </TableCell>
-                <TableCell sx={{ width: "18%" }}>Actor</TableCell>
-                <TableCell sx={{ width: "13%" }}>Category</TableCell>
-                <TableCell sx={{ width: "37%" }}>Action</TableCell>
-                <TableCell sx={{ width: "12%" }}>Environment</TableCell>
-                <TableCell sx={{ width: "4%" }} />
+                <TableCell>Actor</TableCell>
+                <TableCell>Category</TableCell>
+                <TableCell>Action</TableCell>
+                <TableCell>Environment</TableCell>
+                <TableCell />
               </TableRow>
             </TableHead>
+          </Table>
+        </Box>
+
+        <TableContainer
+          sx={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: "auto",
+            overflowX: "hidden",
+            scrollbarGutter: "stable",
+          }}
+        >
+          <Table
+            sx={{
+              tableLayout: "fixed",
+              "& .MuiTableCell-body": {
+                fontSize: 13,
+                overflowWrap: "break-word",
+              },
+            }}
+          >
+            <ColumnWidths />
             <TableBody>
               {isLoading &&
                 [...Array(8)].map((_, i) => (
                   <TableRow key={i}>
-                    <TableCell colSpan={6}>
+                    <TableCell colSpan={COLUMN_COUNT}>
                       <Skeleton variant="rounded" height={24} />
                     </TableCell>
                   </TableRow>
@@ -253,7 +321,7 @@ function AuditTrailWidget() {
               {!isLoading && logs.length === 0 && (
                 <TableRow>
                   <TableCell
-                    colSpan={6}
+                    colSpan={COLUMN_COUNT}
                     align="center"
                     sx={{ py: 4, color: "text.secondary" }}
                   >
@@ -272,6 +340,7 @@ function AuditTrailWidget() {
                         sx={{
                           "& > td": {
                             py: 1.75,
+                            ...CELL_PADDING,
                             borderBottom: isOpen ? "none" : undefined,
                           },
                         }}
@@ -318,7 +387,7 @@ function AuditTrailWidget() {
                       </TableRow>
                       <TableRow>
                         <TableCell
-                          colSpan={6}
+                          colSpan={COLUMN_COUNT}
                           sx={{
                             py: 0,
                             borderBottom: isOpen ? undefined : "none",
@@ -332,29 +401,18 @@ function AuditTrailWidget() {
                               >
                                 Audit Details
                               </Typography>
-                              <Stack direction="row" spacing={4} sx={{ mt: 1 }}>
+                              <Stack
+                                direction="row"
+                                spacing={4}
+                                useFlexGap
+                                sx={{ mt: 1, flexWrap: "wrap" }}
+                              >
                                 {(log.details ?? []).map((detail) => (
-                                  <Box key={detail.label}>
-                                    <Typography
-                                      variant="caption"
-                                      sx={{
-                                        color: "text.secondary",
-                                        display: "block",
-                                      }}
-                                    >
-                                      {detail.label}
-                                    </Typography>
-                                    <Typography
-                                      variant="body2"
-                                      sx={{
-                                        color: detail.value
-                                          ? "text.primary"
-                                          : "text.disabled",
-                                      }}
-                                    >
-                                      {detail.value ?? EMPTY_VALUE}
-                                    </Typography>
-                                  </Box>
+                                  <DetailItem
+                                    key={detail.label}
+                                    label={detail.label}
+                                    value={detail.value}
+                                  />
                                 ))}
                               </Stack>
                             </Box>
@@ -367,21 +425,23 @@ function AuditTrailWidget() {
             </TableBody>
           </Table>
         </TableContainer>
-        <Pagination
-          count={pageCount}
-          page={currentPage}
-          onChange={(_, value) => setPage(value)}
-          sx={{
-            mt: "auto",
-            pt: 2,
-            pb: 2,
-            display: "flex",
-            justifyContent: "center",
-            flexShrink: 0,
-          }}
-        />
+        {pageCount > 1 && (
+          <Pagination
+            count={pageCount}
+            page={currentPage}
+            onChange={(_, value) => setPage(value)}
+            sx={{
+              mt: "auto",
+              pt: 2,
+              pb: 2,
+              display: "flex",
+              justifyContent: "center",
+              flexShrink: 0,
+            }}
+          />
+        )}
       </Card>
-    </>
+    </Box>
   );
 }
 

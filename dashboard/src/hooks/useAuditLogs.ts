@@ -16,12 +16,17 @@ export type AuditLogRecord = {
   createdAt: string;
 };
 
-function useAuditLogs() {
+function useAuditLogs({ from, to }: { from?: string; to?: string } = {}) {
   const { Api } = useApi();
 
+  const query = new URLSearchParams();
+  if (from) query.set("from", from);
+  if (to) query.set("to", to);
+  const queryString = query.toString();
+
   const { data, loading, error, fetch } = Api(
-    () => http.get("/audit-logs"),
-    []
+    () => http.get(`/audit-logs${queryString ? `?${queryString}` : ""}`),
+    [from, to]
   );
 
   const auditLogs: AuditLogRecord[] = Array.isArray(data) ? data : [];

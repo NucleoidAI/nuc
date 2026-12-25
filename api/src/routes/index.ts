@@ -1,5 +1,8 @@
+import sessionApprovals, { taskApprovals } from "./sessionApprovals";
+
 import type { Router } from "express";
 import agents from "./agents";
+import auditLogs from "./auditLogs";
 import blueprintApi from "./blueprintApi";
 import blueprintChat from "./blueprintChat";
 import blueprints from "./blueprints";
@@ -14,7 +17,6 @@ import messages from "./messages";
 import modelPricings from "./modelPricings";
 import organizations from "./organizations";
 import projects from "./projects";
-import sessionApprovals, { taskApprovals } from "./sessionApprovals";
 import sessions from "./sessions";
 import statistics from "./statistics";
 import stepScores from "./stepScores";
@@ -52,6 +54,7 @@ const routes: Route[] = [
   { path: "/mcps", router: mcps },
   { path: "/mcp-providers", router: mcpProviders },
   { path: "/mcp-servers", router: mcpServers },
+  { path: "/audit-logs", router: auditLogs },
 ];
 
 export type { Route };

@@ -1,0 +1,349 @@
+{
+  "sequence": 29,
+  "seed": [
+    {
+      "id": "04760c40-2727-4d65-8b10-1353d0d5c39f",
+      "actor": "System",
+      "category": "Task",
+      "action": "Task Completed",
+      "environment": "Land",
+      "details": [
+        {
+          "label": "Task ID",
+          "value": "task_7f3a2b"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-24T07:58:41.000Z"
+    },
+    {
+      "id": "5fd341ef-f03d-44d9-8017-e562038483aa",
+      "actor": "jane@company.com",
+      "category": "Supervision",
+      "action": "Supervision Answered",
+      "environment": "Land",
+      "details": [
+        {
+          "label": "Supervision ID",
+          "value": "sup_4c91de"
+        },
+        {
+          "label": "Task ID",
+          "value": "task_7f3a2b"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-24T07:56:10.000Z"
+    },
+    {
+      "id": "d7d3730a-45de-4401-9fbf-c741e6d21ffd",
+      "actor": "System",
+      "category": "Supervision",
+      "action": "Supervision Requested",
+      "environment": "Land",
+      "details": [
+        {
+          "label": "Supervision ID",
+          "value": "sup_4c91de"
+        },
+        {
+          "label": "Task ID",
+          "value": "task_7f3a2b"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-24T07:52:37.000Z"
+    },
+    {
+      "id": "effeffbf-54f6-437b-8ba8-e3d3dba5298f",
+      "actor": "System",
+      "category": "Step",
+      "action": "Step Completed",
+      "environment": "Land",
+      "details": [
+        {
+          "label": "Step ID",
+          "value": "step_2b8e41"
+        },
+        {
+          "label": "Task ID",
+          "value": "task_7f3a2b"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-20T13:49:05.000Z"
+    },
+    {
+      "id": "05954cff-baed-44e3-bed9-3f608bbe5ebb",
+      "actor": "System",
+      "category": "Step",
+      "action": "Step Added",
+      "environment": "Land",
+      "details": [
+        {
+          "label": "Step ID",
+          "value": "step_2b8e41"
+        },
+        {
+          "label": "Task ID",
+          "value": "task_7f3a2b"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-20T13:47:22.000Z"
+    },
+    {
+      "id": "4f20cc50-0a9c-44ab-8cad-95a3f219765f",
+      "actor": "john@company.com",
+      "category": "Task",
+      "action": "Task Created",
+      "environment": "Land",
+      "details": [
+        {
+          "label": "Task ID",
+          "value": "task_7f3a2b"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-20T13:45:14.000Z"
+    },
+    {
+      "id": "93152a7d-5d47-4dcc-be69-1fecb6e8cbcd",
+      "actor": "Order Management Agent",
+      "category": "Session",
+      "action": "Session AI Message Sent",
+      "environment": "Local",
+      "details": [
+        {
+          "label": "Session ID",
+          "value": "ses_9d02f7"
+        },
+        {
+          "label": "Agent ID",
+          "value": "agt_51c3a0"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-12T11:41:56.000Z"
+    },
+    {
+      "id": "63890811-e029-4be7-8cf1-d5167ef8f430",
+      "actor": "jane@company.com",
+      "category": "Session",
+      "action": "Session User Message Sent",
+      "environment": "Local",
+      "details": [
+        {
+          "label": "Session ID",
+          "value": "ses_9d02f7"
+        },
+        {
+          "label": "Agent ID",
+          "value": "agt_51c3a0"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-12T11:41:30.000Z"
+    },
+    {
+      "id": "476cbe8e-c406-4601-a66d-4841d99699d1",
+      "actor": "jane@company.com",
+      "category": "Session",
+      "action": "Session Started",
+      "environment": "Local",
+      "details": [
+        {
+          "label": "Session ID",
+          "value": "ses_9d02f7"
+        },
+        {
+          "label": "Agent ID",
+          "value": "agt_51c3a0"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-12T11:40:02.000Z"
+    },
+    {
+      "id": "1d930b57-a7d3-4387-9f37-6a37c6db21a5",
+      "actor": "Order Management Agent",
+      "category": "Message",
+      "action": "Team Chat Assistant Message Sent",
+      "environment": "Default",
+      "details": [
+        {
+          "label": "Message ID",
+          "value": "msg_e14b72"
+        },
+        {
+          "label": "Team ID",
+          "value": "a829d2d6-8e52-41cd-ac10-0c92b21debcf"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-02T08:36:48.000Z"
+    },
+    {
+      "id": "39e77160-7091-4cd7-9442-89ae1e84f00f",
+      "actor": "jane@company.com",
+      "category": "Message",
+      "action": "Team Chat User Message Sent",
+      "environment": "Default",
+      "details": [
+        {
+          "label": "Message ID",
+          "value": "msg_c3d958"
+        },
+        {
+          "label": "Team ID",
+          "value": "a829d2d6-8e52-41cd-ac10-0c92b21debcf"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-02T08:36:15.000Z"
+    },
+    {
+      "id": "8ffd9012-63fe-43ff-b22e-fbec216ea4f1",
+      "actor": "jane@company.com",
+      "category": "Message",
+      "action": "Messages Loaded",
+      "environment": "Default",
+      "details": [
+        {
+          "label": "Team ID",
+          "value": "a829d2d6-8e52-41cd-ac10-0c92b21debcf"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-12-02T08:35:50.000Z"
+    },
+    {
+      "id": "343def2c-1cbf-4256-bcbc-aff3fd0f7787",
+      "actor": "System",
+      "category": "Knowledge",
+      "action": "Knowledge Loaded",
+      "environment": "Default",
+      "details": [
+        {
+          "label": "Knowledge ID",
+          "value": "kn_6b27e0"
+        },
+        {
+          "label": "Agent ID",
+          "value": "agt_51c3a0"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-11-18T06:32:09.000Z"
+    },
+    {
+      "id": "90a85810-38d2-438f-9baf-92c438fb5a0b",
+      "actor": "jane@company.com",
+      "category": "Knowledge",
+      "action": "Knowledge Created",
+      "environment": "Default",
+      "details": [
+        {
+          "label": "Knowledge ID",
+          "value": "kn_6b27e0"
+        },
+        {
+          "label": "Agent ID",
+          "value": "agt_51c3a0"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-11-18T06:30:24.000Z"
+    },
+    {
+      "id": "66d16178-7c0a-4f4e-85b2-faed3bd71cdb",
+      "actor": "System",
+      "category": "Blueprint",
+      "action": "Blueprint Description Generated",
+      "environment": "Default",
+      "details": [
+        {
+          "label": "Blueprint ID",
+          "value": "bp_83f1c4"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-11-03T12:27:40.000Z"
+    },
+    {
+      "id": "40f01e1f-db1f-4d56-b353-cf1c8ed31333",
+      "actor": "john@company.com",
+      "category": "Blueprint",
+      "action": "Blueprint Created",
+      "environment": "Default",
+      "details": [
+        {
+          "label": "Blueprint ID",
+          "value": "bp_83f1c4"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-11-03T12:25:12.000Z"
+    },
+    {
+      "id": "125a12a5-9434-4641-872b-8a5231aa3835",
+      "actor": "jane@company.com",
+      "category": "Authentication",
+      "action": "Successful Login",
+      "environment": null,
+      "details": [
+        {
+          "label": "User ID",
+          "value": null
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-10-15T05:20:08.000Z"
+    },
+    {
+      "id": "cd2be72e-b5a2-42d2-9e1f-080848d07975",
+      "actor": null,
+      "category": "Authentication",
+      "action": "Failed Login",
+      "environment": null,
+      "details": [
+        {
+          "label": "User ID",
+          "value": null
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-10-15T05:18:31.000Z"
+    },
+    {
+      "id": "2ca68be5-c7d3-48e9-a4b9-0547005ce4d8",
+      "actor": "john@company.com",
+      "category": "Authentication",
+      "action": "Session Expired",
+      "environment": null,
+      "details": [
+        {
+          "label": "User ID",
+          "value": "usr_2e7a19"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-09-28T14:55:00.000Z"
+    },
+    {
+      "id": "5aca504c-b1c5-450c-b6ec-a07fc2b02ade",
+      "actor": "john@company.com",
+      "category": "Authentication",
+      "action": "User Logout",
+      "environment": null,
+      "details": [
+        {
+          "label": "User ID",
+          "value": "usr_2e7a19"
+        }
+      ],
+      "teamId": "a829d2d6-8e52-41cd-ac10-0c92b21debcf",
+      "createdAt": "2026-09-28T14:42:17.000Z"
+    }
+  ]
+}

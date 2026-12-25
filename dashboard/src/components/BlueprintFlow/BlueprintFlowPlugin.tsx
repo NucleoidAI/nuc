@@ -30,6 +30,7 @@ const dependencyLabelOf = (
     count={entries.length}
     title={entries.map(({ title }) => title).join(", ")}
     nodeIds={entries.flatMap(({ nodeIds }) => nodeIds)}
+    isBroken={entries.some(({ isBroken }) => isBroken)}
     onHighlight={onHighlight}
   />
 );

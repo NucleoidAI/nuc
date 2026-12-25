@@ -373,6 +373,7 @@ export type EdgeDependency = {
   nodeIds: string[];
   label: string;
   title: string;
+  isBroken: boolean;
 };
 
 export const stripStringsAndComments = (code: string) =>
@@ -411,11 +412,13 @@ export function edgeDependenciesOf(
     const edgeId = lastParent
       ? `${lastParent.id}:${lastId}`
       : `${firstId}:${firstChildId}`;
+    const isBroken = !childIdsOf(source.nodes[firstId]).includes(lastId);
 
     (result[edgeId] ??= []).push({
       nodeIds: [id, dependencyId],
       label: labelOf(dependencyId),
-      title,
+      title: isBroken ? `${title}, but another node is in between` : title,
+      isBroken,
     });
   };
 

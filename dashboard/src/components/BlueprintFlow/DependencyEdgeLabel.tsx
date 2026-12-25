@@ -6,6 +6,7 @@ type DependencyEdgeLabelProps = {
   count: number;
   title: string;
   nodeIds: string[];
+  isBroken: boolean;
   onHighlight?: (nodeIds: string[]) => void;
 };
 
@@ -13,6 +14,7 @@ export default function DependencyEdgeLabel({
   count,
   title,
   nodeIds,
+  isBroken,
   onHighlight,
 }: DependencyEdgeLabelProps) {
   return (
@@ -46,7 +48,11 @@ export default function DependencyEdgeLabel({
           "&::after": { left: "calc(100% + 1px)" },
         }}
       >
-        <Iconify icon="mdi:link-variant" width={22} height={22} />
+        <Iconify
+          icon={isBroken ? "mdi:link-variant-off" : "mdi:link-variant"}
+          width={20}
+          height={20}
+        />
         {count > 1 && count}
       </Box>
     </Tooltip>

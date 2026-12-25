@@ -28,9 +28,10 @@ const ValidationErrorView = ({
           <ListItem key={index} sx={{ pl: 0 }}>
             <ListItemText
               primary={error.message}
-              secondary={`Missing properties: ${error.missingProperties.join(
-                ", "
-              )}`}
+              secondary={
+                error.missingProperties.length > 0 &&
+                `Missing properties: ${error.missingProperties.join(", ")}`
+              }
             />
           </ListItem>
         ))}

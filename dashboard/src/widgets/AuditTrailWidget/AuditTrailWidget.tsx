@@ -1,13 +1,10 @@
 import AuditTrailDateRange from "./AuditTrailDateRange";
 import { Iconify } from "@canmingir/link/platform/components";
 import dayjs from "dayjs";
+import useAuditLogs from "../../hooks/useAuditLogs";
+import useLoading from "../../hooks/useLoading";
 
-import {
-  ACTION_GROUPS,
-  CATEGORIES,
-  ENVIRONMENTS,
-  SAMPLE_AUDIT_LOGS,
-} from "./auditTrailData";
+import { ACTION_GROUPS, CATEGORIES, ENVIRONMENTS } from "./auditTrailData";
 import {
   Box,
   Card,
@@ -18,6 +15,7 @@ import {
   MenuItem,
   Pagination,
   Select,
+  Skeleton,
   Stack,
   Table,
   TableBody,
@@ -31,7 +29,7 @@ import {
 import { Fragment, useState } from "react";
 
 const EMPTY_VALUE = "—";
-const PAGE_SIZE = 14;
+const PAGE_SIZE = 15;
 const MENU_PROPS = {
   disableScrollLock: true,
   anchorOrigin: { vertical: "bottom", horizontal: "left" },
@@ -63,6 +61,9 @@ function formatTimestamp(value: string) {
 }
 
 function AuditTrailWidget() {
+  const { auditLogs, loading } = useAuditLogs();
+  const isLoading = useLoading(loading);
+
   const [openLogId, setOpenLogId] = useState<string | null>(null);
   const [actorSearch, setActorSearch] = useState("");
   const [category, setCategory] = useState("");
@@ -81,20 +82,23 @@ function AuditTrailWidget() {
   const fromTime = dayjs(dateFrom).startOf("day").valueOf();
   const toTime = dayjs(dateTo).endOf("day").valueOf();
 
-  const logs = SAMPLE_AUDIT_LOGS.filter((log) => {
-    const actorName = (log.actor ?? "Unknown").toLowerCase();
-    const search = actorSearch.trim().toLowerCase();
-    const time = new Date(log.timestamp).getTime();
+  const logs = auditLogs
+    .filter((log) => {
+      const actorName = (log.actor ?? "Unknown").toLowerCase();
+      const search = actorSearch.trim().toLowerCase();
+      const time = new Date(log.createdAt).getTime();
 
-    if (search && !actorName.includes(search)) return false;
-    if (category && log.category !== category) return false;
-    if (action && log.action !== action) return false;
-    if (environment && log.environment !== environment) return false;
-    if (time < fromTime || time > toTime) return false;
-    return true;
-  }).sort(
-    (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
-  );
+      if (search && !actorName.includes(search)) return false;
+      if (category && log.category !== category) return false;
+      if (action && log.action !== action) return false;
+      if (environment && log.environment !== environment) return false;
+      if (time < fromTime || time > toTime) return false;
+      return true;
+    })
+    .sort(
+      (a, b) =>
+        new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
 
   const pageCount = Math.max(1, Math.ceil(logs.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
@@ -238,7 +242,15 @@ function AuditTrailWidget() {
               </TableRow>
             </TableHead>
             <TableBody>
-              {logs.length === 0 && (
+              {isLoading &&
+                [...Array(8)].map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell colSpan={6}>
+                      <Skeleton variant="rounded" height={24} />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              {!isLoading && logs.length === 0 && (
                 <TableRow>
                   <TableCell
                     colSpan={6}
@@ -249,108 +261,109 @@ function AuditTrailWidget() {
                   </TableCell>
                 </TableRow>
               )}
-              {pagedLogs.map((log) => {
-                const isOpen = openLogId === log.id;
+              {!isLoading &&
+                pagedLogs.map((log) => {
+                  const isOpen = openLogId === log.id;
 
-                return (
-                  <Fragment key={log.id}>
-                    <TableRow
-                      hover
-                      sx={{
-                        "& > td": {
-                          py: 1.75,
-                          borderBottom: isOpen ? "none" : undefined,
-                        },
-                      }}
-                    >
-                      <TableCell sx={{ color: "text.secondary" }}>
-                        {formatTimestamp(log.timestamp)}
-                      </TableCell>
-                      <TableCell
+                  return (
+                    <Fragment key={log.id}>
+                      <TableRow
+                        hover
                         sx={{
-                          color: log.actor ? "text.primary" : "text.disabled",
+                          "& > td": {
+                            py: 1.75,
+                            borderBottom: isOpen ? "none" : undefined,
+                          },
                         }}
                       >
-                        {log.actor ?? "Unknown"}
-                      </TableCell>
-                      <TableCell sx={{ color: "text.secondary" }}>
-                        {log.category}
-                      </TableCell>
-                      <TableCell>{log.action}</TableCell>
-                      <TableCell
-                        sx={{
-                          color: log.environment
-                            ? "text.secondary"
-                            : "text.disabled",
-                        }}
-                      >
-                        {log.environment ?? EMPTY_VALUE}
-                      </TableCell>
-                      <TableCell align="right">
-                        <IconButton
-                          size="small"
-                          onClick={() => toggleLog(log.id)}
-                          sx={{ color: "text.secondary" }}
+                        <TableCell sx={{ color: "text.secondary" }}>
+                          {formatTimestamp(log.createdAt)}
+                        </TableCell>
+                        <TableCell
+                          sx={{
+                            color: log.actor ? "text.primary" : "text.disabled",
+                          }}
                         >
-                          <Iconify
-                            icon={
-                              isOpen
-                                ? "eva:arrow-ios-upward-fill"
-                                : "eva:arrow-ios-downward-fill"
-                            }
-                            width={16}
-                          />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                    <TableRow>
-                      <TableCell
-                        colSpan={6}
-                        sx={{
-                          py: 0,
-                          borderBottom: isOpen ? undefined : "none",
-                        }}
-                      >
-                        <Collapse in={isOpen} timeout="auto" unmountOnExit>
-                          <Box sx={{ py: 2 }}>
-                            <Typography
-                              variant="caption"
-                              sx={{ color: "text.secondary" }}
-                            >
-                              Audit Details
-                            </Typography>
-                            <Stack direction="row" spacing={4} sx={{ mt: 1 }}>
-                              {log.details.map((detail) => (
-                                <Box key={detail.label}>
-                                  <Typography
-                                    variant="caption"
-                                    sx={{
-                                      color: "text.secondary",
-                                      display: "block",
-                                    }}
-                                  >
-                                    {detail.label}
-                                  </Typography>
-                                  <Typography
-                                    variant="body2"
-                                    sx={{
-                                      color: detail.value
-                                        ? "text.primary"
-                                        : "text.disabled",
-                                    }}
-                                  >
-                                    {detail.value ?? EMPTY_VALUE}
-                                  </Typography>
-                                </Box>
-                              ))}
-                            </Stack>
-                          </Box>
-                        </Collapse>
-                      </TableCell>
-                    </TableRow>
-                  </Fragment>
-                );
-              })}
+                          {log.actor ?? "Unknown"}
+                        </TableCell>
+                        <TableCell sx={{ color: "text.secondary" }}>
+                          {log.category}
+                        </TableCell>
+                        <TableCell>{log.action}</TableCell>
+                        <TableCell
+                          sx={{
+                            color: log.environment
+                              ? "text.secondary"
+                              : "text.disabled",
+                          }}
+                        >
+                          {log.environment ?? EMPTY_VALUE}
+                        </TableCell>
+                        <TableCell align="right">
+                          <IconButton
+                            size="small"
+                            onClick={() => toggleLog(log.id)}
+                            sx={{ color: "text.secondary" }}
+                          >
+                            <Iconify
+                              icon={
+                                isOpen
+                                  ? "eva:arrow-ios-upward-fill"
+                                  : "eva:arrow-ios-downward-fill"
+                              }
+                              width={16}
+                            />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell
+                          colSpan={6}
+                          sx={{
+                            py: 0,
+                            borderBottom: isOpen ? undefined : "none",
+                          }}
+                        >
+                          <Collapse in={isOpen} timeout="auto" unmountOnExit>
+                            <Box sx={{ py: 2 }}>
+                              <Typography
+                                variant="caption"
+                                sx={{ color: "text.secondary" }}
+                              >
+                                Audit Details
+                              </Typography>
+                              <Stack direction="row" spacing={4} sx={{ mt: 1 }}>
+                                {(log.details ?? []).map((detail) => (
+                                  <Box key={detail.label}>
+                                    <Typography
+                                      variant="caption"
+                                      sx={{
+                                        color: "text.secondary",
+                                        display: "block",
+                                      }}
+                                    >
+                                      {detail.label}
+                                    </Typography>
+                                    <Typography
+                                      variant="body2"
+                                      sx={{
+                                        color: detail.value
+                                          ? "text.primary"
+                                          : "text.disabled",
+                                      }}
+                                    >
+                                      {detail.value ?? EMPTY_VALUE}
+                                    </Typography>
+                                  </Box>
+                                ))}
+                              </Stack>
+                            </Box>
+                          </Collapse>
+                        </TableCell>
+                      </TableRow>
+                    </Fragment>
+                  );
+                })}
             </TableBody>
           </Table>
         </TableContainer>

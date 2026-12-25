@@ -368,8 +368,77 @@ export function nodeDependenciesOf(
     ),
   };
 }
+
+export type EdgeDependency = {
+  nodeIds: string[];
+  label: string;
+  title: string;
+  isBroken: boolean;
+};
+
 export const stripStringsAndComments = (code: string) =>
   code
     .replace(/("""|''')[\s\S]*?\1/g, " ")
     .replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, " ")
     .replace(/#.*$/gm, " ");
+
+export function edgeDependenciesOf(
+  graph: DefinitionGraph | null | undefined,
+  { dependsOn, mutual }: NodeDependencies
+): Record<string, EdgeDependency[]> {
+  const result: Record<string, EdgeDependency[]> = Object.create(null);
+  if (!graph) return result;
+
+  const source = graph;
+  const labelOf = (id: string) => source.nodes[id]?.label || id;
+  const isBefore = (firstId: string, lastId: string) =>
+    getAncestorNodes(source, lastId).some(({ id }) => id === firstId);
+
+  const add = (id: string, dependencyId: string, title: string) => {
+    const firstId = isBefore(id, dependencyId) ? id : dependencyId;
+    const lastId = firstId === id ? dependencyId : id;
+    const lastParent = Object.values(source.nodes).find(
+      (node) =>
+        node.connectorType !== "decision" &&
+        !isSwitchNodeType(node.nodeType) &&
+        childIdsOf(node).includes(lastId) &&
+        (node.id === firstId || isBefore(firstId, node.id))
+    );
+    const firstChildId = childIdsOf(source.nodes[firstId]).find(
+      (childId) => childId === lastId || isBefore(childId, lastId)
+    );
+    if (!firstChildId) return;
+
+    const edgeId = lastParent
+      ? `${lastParent.id}:${lastId}`
+      : `${firstId}:${firstChildId}`;
+    const isBroken = !childIdsOf(source.nodes[firstId]).includes(lastId);
+
+    (result[edgeId] ??= []).push({
+      nodeIds: [id, dependencyId],
+      label: labelOf(dependencyId),
+      title: isBroken ? `${title}, but another node is in between` : title,
+      isBroken,
+    });
+  };
+
+  for (const [id, entries] of Object.entries(dependsOn)) {
+    for (const entry of entries) {
+      if (entry.isMissing) continue;
+      add(id, entry.id, `${labelOf(id)} depends on ${entry.label}`);
+    }
+  }
+
+  for (const [id, entries] of Object.entries(mutual)) {
+    for (const entry of entries) {
+      if (id > entry.id) continue;
+      add(
+        id,
+        entry.id,
+        `${labelOf(id)} and ${entry.label} depend on each other`
+      );
+    }
+  }
+
+  return result;
+}

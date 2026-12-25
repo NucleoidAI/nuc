@@ -1,3 +1,5 @@
+import DependencyEdgeLabel from "./DependencyEdgeLabel";
+import type { EdgeDependency } from "./helper";
 import FlowNodeRenderer from "./FlowNodeRenderer";
 import LogicNode, {
   LOGIC_CAPTION_HEIGHT,
@@ -19,6 +21,19 @@ const DECISION_ENDPOINT_LAYOUT_VARIANT: "split-icon-panel" | undefined =
   "split-icon-panel";
 
 const LOGIC_NODE_HEIGHT = LOGIC_DIAMOND_BOX + LOGIC_CAPTION_HEIGHT * 2;
+
+const dependencyLabelOf = (
+  entries: EdgeDependency[],
+  onHighlight?: (nodeIds: string[]) => void
+) => (
+  <DependencyEdgeLabel
+    count={entries.length}
+    title={entries.map(({ title }) => title).join(", ")}
+    nodeIds={entries.flatMap(({ nodeIds }) => nodeIds)}
+    isBroken={entries.some(({ isBroken }) => isBroken)}
+    onHighlight={onHighlight}
+  />
+);
 
 export const blueprintFlowPlugin = {
   id: "blueprintChart",
@@ -70,6 +85,11 @@ export const blueprintFlowPlugin = {
     const shape = 16;
     const endGap = -5;
     const startGap = 3;
+    const hasDependencyEdge = [node?.next]
+      .flat()
+      .some(
+        (childId) => styleTokens.edgeDependencies?.[`${node?.id}:${childId}`]
+      );
 
     return {
       ...styleTokens,
@@ -88,13 +108,14 @@ export const blueprintFlowPlugin = {
       levelGap: styleTokens.levelGap ?? 15,
       startGap,
       endGap,
+      nodeWidth: hasDependencyEdge ? maxWidth + 80 : maxWidth,
       nodeHeight: maxHeight,
       layoutExtraSpacing,
     };
   },
 
   edge: (args) => {
-    const { node, child } = args;
+    const { node, child, style } = args;
     if (node?.nodeType === "SWITCH" && child) {
       const label = (node?.cases || []).find(
         (switchCase) => switchCase.nodeId === child.id
@@ -154,14 +175,43 @@ export const blueprintFlowPlugin = {
       }
     }
 
-    return {};
+    if (!node || !child) return {};
+
+    const edgeDependencies = style?.edgeDependencies as
+      | Record<string, EdgeDependency[]>
+      | undefined;
+    const entries = edgeDependencies?.[`${node.id}:${child.id}`] ?? [];
+
+    if (!entries.length) return {};
+
+    return {
+      label: dependencyLabelOf(entries, style?.onHighlightNodes),
+      labelStyle: {
+        fontSize: "11px",
+        fontWeight: 600,
+        color: "#EF9F27",
+        textColor: "#EF9F27",
+      },
+      labelPosition: 0.5,
+      labelOffsetY: 0,
+    };
   },
 
   node: (props) => {
     if (props.node?.nodeType === "LOGIC") {
+      const edgeDependencies = (props.nodeStyle?.edgeDependencies ??
+        {}) as Record<string, EdgeDependency[]>;
+      const entries = Object.entries(edgeDependencies)
+        .filter(([edgeId]) => edgeId.endsWith(`:${props.node.targetNodeId}`))
+        .flatMap(([, items]) => items);
+
       return (
         <LogicNode
           node={props.node}
+          dependencyLabel={
+            entries.length > 0 &&
+            dependencyLabelOf(entries, props.nodeStyle?.onHighlightNodes)
+          }
           onLogicClick={props.nodeStyle?.onLogicClick}
         />
       );

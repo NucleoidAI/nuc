@@ -32,7 +32,6 @@ import {
   ListItemText,
   Menu,
   MenuItem,
-  Tooltip,
 } from "@mui/material";
 import type { NodeDependencies, NodeDependency } from "./helper";
 import {
@@ -209,6 +208,7 @@ export default function FlowNodeRenderer({
     onNodeHandleDragStart?: (nodeId: string, e: React.PointerEvent) => void;
     liteMode?: boolean;
     dependencies?: NodeDependencies;
+    highlightedNodeIds?: string[];
     [key: string]: unknown;
   };
 }) {
@@ -228,9 +228,10 @@ export default function FlowNodeRenderer({
     onNodeHandleDragStart,
     liteMode,
     dependencies,
+    highlightedNodeIds,
   } = nodeStyle || {};
   const dependsOn = dependencies?.dependsOn[node.id] ?? [];
-  const requiredBy = dependencies?.requiredBy[node.id] ?? [];
+  const isHighlighted = highlightedNodeIds?.includes(node.id) ?? false;
   const mutual = dependencies?.mutual[node.id] ?? [];
   const missingDependencies = dependsOn.filter(({ isMissing }) => isMissing);
   const presentDependencies = dependsOn.filter(({ isMissing }) => !isMissing);
@@ -328,10 +329,10 @@ export default function FlowNodeRenderer({
         : {})}
     >
       {isPinned && <PinnedBadge>Pinned</PinnedBadge>}
-      {(dependsOn.length > 0 || requiredBy.length > 0 || mutual.length > 0) && (
+      {(missingDependencies.length > 0 || isHighlighted) && (
         <DependencyOutline
           variant={
-            missingDependencies.length > 0
+            !isHighlighted
               ? "missing"
               : mutual.length > 0
               ? "mutual"
@@ -341,47 +342,18 @@ export default function FlowNodeRenderer({
           }
         />
       )}
-      {(dependsOn.length > 0 || requiredBy.length > 0 || mutual.length > 0) && (
+      {missingDependencies.length > 0 && (
         <DependencyBadges>
-          {missingDependencies.length > 0 && (
-            <DependencyBadge
-              variant="missing"
-              title={`Missing in this blueprint: ${labelsOf(
-                missingDependencies
-              )}`}
-            >
-              <Iconify icon="mdi:link-variant-off" width={12} height={12} />
-              <DependencyBadgePrefix>Needs</DependencyBadgePrefix>
-              <DependencyBadgeContent dependencies={missingDependencies} />
-            </DependencyBadge>
-          )}
-          {mutual.length > 0 && (
-            <Tooltip title={`Linked with: ${labelsOf(mutual)}`} arrow>
-              <DependencyBadge variant="mutual">
-                <Iconify icon="mdi:swap-horizontal" width={12} height={12} />
-                <DependencyBadgeContent dependencies={mutual} />
-              </DependencyBadge>
-            </Tooltip>
-          )}
-          {presentDependencies.length > 0 && (
-            <Tooltip
-              title={`Depends on: ${labelsOf(presentDependencies)}`}
-              arrow
-            >
-              <DependencyBadge variant="dependsOn">
-                <Iconify icon="mdi:login-variant" width={12} height={12} />
-                <DependencyBadgeContent dependencies={presentDependencies} />
-              </DependencyBadge>
-            </Tooltip>
-          )}
-          {requiredBy.length > 0 && (
-            <Tooltip title={`Required by: ${labelsOf(requiredBy)}`} arrow>
-              <DependencyBadge variant="requiredBy">
-                <Iconify icon="mdi:logout-variant" width={12} height={12} />
-                <DependencyBadgeContent dependencies={requiredBy} />
-              </DependencyBadge>
-            </Tooltip>
-          )}
+          <DependencyBadge
+            variant="missing"
+            title={`Missing in this blueprint: ${labelsOf(
+              missingDependencies
+            )}`}
+          >
+            <Iconify icon="mdi:link-variant-off" width={12} height={12} />
+            <DependencyBadgePrefix>Needs</DependencyBadgePrefix>
+            <DependencyBadgeContent dependencies={missingDependencies} />
+          </DependencyBadge>
         </DependencyBadges>
       )}
       {!isLocked && !isReadOnly && node.nodeType === "NORMAL" && (

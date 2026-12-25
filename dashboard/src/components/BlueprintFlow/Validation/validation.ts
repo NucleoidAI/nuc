@@ -1,6 +1,7 @@
 import {
   type ActionDependenciesOf,
   type DefinitionGraph,
+  edgeDependenciesOf,
   isBranchNodeType,
   nodeDependenciesOf,
   parseByNodeRef,
@@ -13,6 +14,7 @@ type ValidationError = {
   nextNodeLabel: string;
   missingProperties: string[];
   message: string;
+  isBrokenDependency?: boolean;
 };
 
 type ValidationResult = {
@@ -299,27 +301,47 @@ function actionDependencyErrors(
   graph: DefinitionGraph,
   dependenciesOf: ActionDependenciesOf
 ): ValidationError[] {
-  const { dependsOn } = nodeDependenciesOf(graph, dependenciesOf);
+  const dependencies = nodeDependenciesOf(graph, dependenciesOf);
 
-  return Object.entries(dependsOn).flatMap(([nodeId, dependencies]) =>
-    dependencies
-      .filter(({ isMissing }) => isMissing)
-      .map(({ id: action }) => {
-        const node = graph.nodes[nodeId];
-        const nodeLabel = node?.label || nodeId;
+  const missingErrors = Object.entries(dependencies.dependsOn).flatMap(
+    ([nodeId, entries]) =>
+      entries
+        .filter(({ isMissing }) => isMissing)
+        .map(({ id: action }) => {
+          const node = graph.nodes[nodeId];
+          const nodeLabel = node?.label || nodeId;
 
-        return {
-          nodeId,
-          nodeLabel,
-          nextNodeId: nodeId,
-          nextNodeLabel: nodeLabel,
-          missingProperties: [action],
-          message: `Node "${nodeLabel}" uses ${node?.action}, which requires a ${action} node in this blueprint.`,
-        };
-      })
+          return {
+            nodeId,
+            nodeLabel,
+            nextNodeId: nodeId,
+            nextNodeLabel: nodeLabel,
+            missingProperties: [action],
+            message: `Node "${nodeLabel}" uses ${node?.action}, which requires a ${action} node in this blueprint.`,
+          };
+        })
   );
-}
 
+  const brokenErrors = Object.values(edgeDependenciesOf(graph, dependencies))
+    .flat()
+    .filter(({ isBroken }) => isBroken)
+    .map(({ nodeIds: [nodeId, nextNodeId] }) => {
+      const nodeLabel = graph.nodes[nodeId]?.label || nodeId;
+      const nextNodeLabel = graph.nodes[nextNodeId]?.label || nextNodeId;
+
+      return {
+        nodeId,
+        nodeLabel,
+        nextNodeId,
+        nextNodeLabel,
+        missingProperties: [],
+        message: `Node "${nodeLabel}" depends on "${nextNodeLabel}", but another node is in between.`,
+        isBrokenDependency: true,
+      };
+    });
+
+  return [...missingErrors, ...brokenErrors];
+}
 export {
   validateFlow,
   actionDependencyErrors,

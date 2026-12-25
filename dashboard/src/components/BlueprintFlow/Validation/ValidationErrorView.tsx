@@ -22,15 +22,20 @@ const ValidationErrorView = ({
         zIndex: 1001,
       }}
     >
-      <AlertTitle>Flow Validation Errors</AlertTitle>
+      <AlertTitle>
+        {validationErrors.every(({ isBrokenDependency }) => isBrokenDependency)
+          ? "Flow Dependency Errors"
+          : "Flow Validation Errors"}
+      </AlertTitle>
       <List dense>
         {validationErrors.map((error, index) => (
           <ListItem key={index} sx={{ pl: 0 }}>
             <ListItemText
               primary={error.message}
-              secondary={`Missing properties: ${error.missingProperties.join(
-                ", "
-              )}`}
+              secondary={
+                error.missingProperties.length > 0 &&
+                `Missing properties: ${error.missingProperties.join(", ")}`
+              }
             />
           </ListItem>
         ))}

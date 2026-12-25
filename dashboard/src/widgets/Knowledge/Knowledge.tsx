@@ -37,11 +37,32 @@ function Knowledge({
     getTeamKnowledges,
   } = useKnowledge();
 
-  const { knowledges, loading: agentKnowledgesLoading } =
-    getAgentKnowledges(agentId);
-  const { knowledges: teamKnowledges, loading: teamKnowledgesLoading } =
-    getTeamKnowledges(teamId);
+  const ROWS_PER_PAGE = 10;
+  const [page, setPage] = useState(1);
+
+  const [selectedType, setSelectedType] = useState("ALL");
+  const typeFilter = selectedType === "ALL" ? undefined : selectedType;
+
+  const {
+    knowledges,
+    total: agentTotal,
+    loading: agentKnowledgesLoading,
+  } = getAgentKnowledges(agentId, {
+    page,
+    limit: ROWS_PER_PAGE,
+    type: typeFilter,
+  });
+  const {
+    knowledges: teamKnowledges,
+    total: teamTotal,
+    loading: teamKnowledgesLoading,
+  } = getTeamKnowledges(teamId, {
+    page,
+    limit: ROWS_PER_PAGE,
+    type: typeFilter,
+  });
   const isKnowledgeLoading = agentKnowledgesLoading || teamKnowledgesLoading;
+  const total = agentId ? agentTotal : teamTotal;
 
   const { getTeamById } = useTeams();
 
@@ -79,8 +100,6 @@ function Knowledge({
 
   const ADD_ITEM_TYPES = ALL_KNOWLEDGE_TYPES.filter((type) => type !== "ALL");
 
-  const [selectedType, setSelectedType] = useState(ALL_KNOWLEDGE_TYPES[0]);
-
   const [open, setOpen] = useState(false);
 
   const [selectedItem, setSelectedItem] = useState([]);
@@ -95,7 +114,7 @@ function Knowledge({
           if (a?.type !== "BLUEPRINT" && b?.type === "BLUEPRINT") return 1;
           return 0;
         })
-      : source.filter((k) => k?.type === selectedType);
+      : source;
 
   const blueprintsById = Object.fromEntries(
     (Blueprint || []).map((item) => [item.id, item.title])
@@ -139,6 +158,7 @@ function Knowledge({
 
   const handleChange = (event) => {
     setSelectedType(event.target.value);
+    setPage(1);
   };
 
   const handleDeleteClick = (item) => {
@@ -215,6 +235,10 @@ function Knowledge({
               blueprintsById={blueprintsById}
               onBlueprintClick={onBlueprintClick}
               extraBottomSpace={fullHeight}
+              page={page}
+              rowsPerPage={ROWS_PER_PAGE}
+              total={total}
+              onPageChange={setPage}
             />
           </Box>
         ) : (

@@ -1,24 +1,27 @@
-import { BlueprintFlowProps } from "./BlueprintFlow.types";
 import { Box } from "@mui/material";
 import DiffButton from "./DiffPanel/DiffButton";
 import JSONDiffPanel from "./DiffPanel/JSONDiffPanel";
+import LogicPanel from "./LogicPanel";
 import type { NodeFields } from "./BlueprintFlowPlugin";
 import SuccessSnackbar from "./Validation/SuccessSnackbar";
 import ValidationButtons from "./Validation/ValidationButtons";
 import ValidationErrorView from "./Validation/ValidationErrorView";
 import { blueprintFlowPlugin } from "./BlueprintFlowPlugin";
 import { definitionGraphToRawNodes } from "./miniTypes";
+import insertLogicNodes from "./insertLogicNodes";
 import useAllIntegrations from "../../hooks/useAllIntegrations";
 import {
   type ApiField,
   isApiNodeType,
   toInputProperty,
 } from "../ApiNode/apiNodes";
+import { BlueprintFlowProps, type LogicRule } from "./BlueprintFlow.types";
 import { Flow, FlowMiniMap } from "@canmingir/link/platform/components";
 import NodeConnectionOverlay, {
   type DragState,
   type NodeDragState,
 } from "./NodeConnectionOverlay";
+import { nodeDependenciesOf, stripStringsAndComments } from "./helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type FlowHandle = {
@@ -54,6 +57,8 @@ export default function BlueprintFlow({
   isSubmitting,
   isSuperviseFlow = false,
   showConnections = false,
+  showLogicChecks = false,
+  logicRules = [],
   onConnectParameter,
   onDisconnectParameter,
   onConnectNode,
@@ -66,7 +71,12 @@ export default function BlueprintFlow({
   const flowRef = useRef<FlowHandle>(null);
   const [dragging, setDragging] = useState<DragState | null>(null);
   const [nodeDragging, setNodeDragging] = useState<NodeDragState | null>(null);
+  const [openLogicNodeId, setOpenLogicNodeId] = useState<string | null>(null);
   const allIntegrations = useAllIntegrations();
+
+  useEffect(() => {
+    if (!showLogicChecks) setOpenLogicNodeId(null);
+  }, [showLogicChecks]);
 
   useEffect(() => {
     if (!selectedNodeId) return;
@@ -101,7 +111,7 @@ export default function BlueprintFlow({
   }, [selectedNodeId, enrichedGraphData]);
 
   const nodeFields: Record<string, NodeFields> = useMemo(() => {
-    if (!showConnections || !graphData?.nodes) return {};
+    if ((!showConnections && !showLogicChecks) || !graphData?.nodes) return {};
 
     const result: Record<string, NodeFields> = {};
     for (const node of Object.values(graphData.nodes)) {
@@ -149,7 +159,40 @@ export default function BlueprintFlow({
       }
     }
     return result;
-  }, [showConnections, graphData, allIntegrations]);
+  }, [showConnections, showLogicChecks, graphData, allIntegrations]);
+
+  const nodeLogics = useMemo(() => {
+    if (!showLogicChecks) return {};
+
+    const logicCodes = logicRules.map((logic) => ({
+      logic,
+      code: stripStringsAndComments(logic.code ?? ""),
+    }));
+
+    const result: Record<string, LogicRule[]> = {};
+    for (const nodeId of Object.keys(nodeFields)) {
+      const inputs = nodeFields[nodeId].inputs;
+      if (!inputs.length) continue;
+
+      const matched = logicCodes
+        .filter(({ code }) =>
+          inputs.some((name) => new RegExp(`\\b${name}\\b`).test(code))
+        )
+        .map(({ logic }) => logic);
+      if (matched.length) result[nodeId] = matched;
+    }
+    return result;
+  }, [showLogicChecks, nodeFields, logicRules]);
+
+  const flowData = useMemo(
+    () =>
+      showLogicChecks
+        ? insertLogicNodes(enrichedGraphData, nodeLogics)
+        : enrichedGraphData,
+    [showLogicChecks, enrichedGraphData, nodeLogics]
+  );
+  const toOriginalNode = (node: { id: string }) =>
+    enrichedGraphData?.nodes?.[node.id] ?? node;
 
   const boundFieldsByNode: Record<string, Set<string>> = useMemo(() => {
     if (!showConnections || !graphData?.nodes) return {};
@@ -181,6 +224,17 @@ export default function BlueprintFlow({
           (node.raw?.properties as { force?: boolean } | undefined)?.force
       ),
     [graphData, liteMode]
+  );
+
+  const dependencies = useMemo(
+    () =>
+      nodeDependenciesOf(
+        graphData,
+        (action) =>
+          allIntegrations.find((integration) => integration.action === action)
+            ?.dependsOn
+      ),
+    [graphData, allIntegrations]
   );
 
   const impliedConnections = useMemo(() => {
@@ -296,7 +350,7 @@ export default function BlueprintFlow({
 
       <Flow
         ref={flowRef as React.MutableRefObject<never>}
-        data={enrichedGraphData}
+        data={flowData}
         plugin={blueprintFlowPlugin}
         editable={!readOnly}
         height={"100%"}
@@ -305,7 +359,7 @@ export default function BlueprintFlow({
         fitViewMinZoom={0.8}
         fitViewFixedZoom={0.8}
         fitViewAlign="start"
-        onChange={readOnly ? undefined : onFlowChange}
+        onChange={readOnly || showLogicChecks ? undefined : onFlowChange}
         variant="horizontal"
         impliedConnections={impliedConnections}
         showImpliedConnections={
@@ -315,11 +369,22 @@ export default function BlueprintFlow({
         layout="dag"
         style={() => ({
           direction: "horizontal",
-          onAdd: readOnly ? undefined : onAddNodeClick,
-          onEdit: readOnly ? undefined : onEditNodeClick,
-          onPin: readOnly ? undefined : onPinNodeClick,
-          onSwapBranch: readOnly ? undefined : onSwapBranchClick,
-          onDelete: readOnly ? undefined : onDeleteNodeClick,
+          onAdd: readOnly
+            ? undefined
+            : (node: { id: string }) => onAddNodeClick(toOriginalNode(node)),
+          onEdit: readOnly
+            ? undefined
+            : (node: { id: string }) => onEditNodeClick(toOriginalNode(node)),
+          onPin:
+            readOnly || !onPinNodeClick
+              ? undefined
+              : (node: { id: string }) => onPinNodeClick(toOriginalNode(node)),
+          onSwapBranch: readOnly
+            ? undefined
+            : (node: { id: string }) => onSwapBranchClick(toOriginalNode(node)),
+          onDelete: readOnly
+            ? undefined
+            : (node: { id: string }) => onDeleteNodeClick(toOriginalNode(node)),
           showConnections: !readOnly && showConnections,
           nodeFields,
           boundFieldsByNode,
@@ -332,8 +397,19 @@ export default function BlueprintFlow({
             ? undefined
             : (nodeId: string) => setNodeDragging({ sourceNodeId: nodeId }),
           liteMode,
+          onLogicClick: (nodeId: string) =>
+            setOpenLogicNodeId((prev) => (prev === nodeId ? null : nodeId)),
+          dependencies,
         })}
       />
+
+      {showLogicChecks && openLogicNodeId && nodeLogics[openLogicNodeId] && (
+        <LogicPanel
+          nodeLabel={graphData?.nodes?.[openLogicNodeId]?.label}
+          logics={nodeLogics[openLogicNodeId]}
+          onClose={() => setOpenLogicNodeId(null)}
+        />
+      )}
 
       {!readOnly && (showConnections || dragging || nodeDragging) && (
         <NodeConnectionOverlay

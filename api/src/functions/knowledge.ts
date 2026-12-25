@@ -4,6 +4,7 @@ import Knowledge from "../models/Knowledge";
 import { NotFoundError } from "@canmingir/link-express/error";
 import { Op } from "sequelize";
 import { event } from "@canmingir/link-express/event/client";
+import { paginate } from "@canmingir/link-express/pagination";
 import scrapper from "../actions/scrapper";
 
 const LLM_EXCLUDED_TYPES = ["LOGIC", "BLUEPRINT"];
@@ -113,11 +114,15 @@ async function list({
   teamId,
   type,
   excludeTypes,
+  page,
+  limit,
 }: {
   teamId?: string;
   agentId?: string;
   type?: string;
   excludeTypes?: string[];
+  page?: number;
+  limit?: number;
 }) {
   const typeWhere = {} as {
     type?: string | { [Op.notIn]: string[] };
@@ -151,7 +156,7 @@ async function list({
     knowledgeWhere.push({ teamId });
   }
 
-  const knowledgeInstances = await Knowledge.findAll({
+  const findOptions = {
     where: typeWhere,
     include: [
       {
@@ -161,21 +166,38 @@ async function list({
         },
       },
     ],
-  });
+    distinct: true,
+    order: [
+      ["type", "ASC"],
+      ["id", "ASC"],
+    ] as [string, "ASC"][],
+  };
 
-  const knowledgesInstances = knowledgeInstances
-    .map((knowledge) => knowledge.toJSON())
-    .map(({ AgentKnowledge, ...knowledgeData }) => ({
-      ...knowledgeData,
-      agentId: AgentKnowledge.agentId ? AgentKnowledge.agentId : null,
-      teamId: AgentKnowledge.teamId ? AgentKnowledge.teamId : null,
-      blueprintId: knowledgeData.blueprintId || null,
-      organizationId: knowledgeData.organizationId || null,
-    }));
+  const isPaginated = Boolean(page && limit);
 
-  // await event.publish("KNOWLEDGES_LOADED", knowledgesInstances);
+  const toKnowledgesInstances = (knowledgeInstances: Knowledge[]) =>
+    knowledgeInstances
+      .map((knowledge) => knowledge.toJSON())
+      .map(({ AgentKnowledge, ...knowledgeData }) => ({
+        ...knowledgeData,
+        agentId: AgentKnowledge.agentId ? AgentKnowledge.agentId : null,
+        teamId: AgentKnowledge.teamId ? AgentKnowledge.teamId : null,
+        blueprintId: knowledgeData.blueprintId || null,
+        organizationId: knowledgeData.organizationId || null,
+      }));
 
-  return knowledgesInstances;
+  if (isPaginated) {
+    const { items, total } = await paginate(Knowledge, findOptions, {
+      page,
+      limit,
+    });
+
+    return { items: toKnowledgesInstances(items), total, page, limit };
+  }
+
+  const knowledgeInstances = await Knowledge.findAll(findOptions);
+
+  return toKnowledgesInstances(knowledgeInstances);
 }
 
 async function listForLLM({

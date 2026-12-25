@@ -5,6 +5,8 @@ import BlueprintFlowWidget from "../widgets/BlueprintFlowWidget/BlueprintFlowWid
 import BlueprintKnowledge from "../components/BlueprintKnowledge/BlueprintKnowledge";
 import type { BlueprintMode } from "../components/ApiNode/apiNodes";
 import BlueprintSkill from "../components/BlueprintSkill/BlueprintSkill";
+import BoltIcon from "@mui/icons-material/Bolt";
+import BoltOutlinedIcon from "@mui/icons-material/BoltOutlined";
 import CloseIcon from "@mui/icons-material/Close";
 import DeleteIcon from "@mui/icons-material/Delete";
 import { DrawerLayout } from "@canmingir/link/layouts";
@@ -219,6 +221,15 @@ const BlueprintDrawerLayout = ({
   const setShowConnections = (value: boolean) => {
     storage.set("nuc", "blueprintdrawerlayout", "showconnections", value);
   };
+  const [showLogicChecks] = useStorage(
+    "nuc",
+    "blueprintdrawerlayout",
+    "showlogicchecks",
+    false
+  );
+  const setShowLogicChecks = (value: boolean) => {
+    storage.set("nuc", "blueprintdrawerlayout", "showlogicchecks", value);
+  };
 
   const [reopenRequest] = useEvent<{ requestedAt: number | null }>(
     "SUPERVISOR_CHAT_REOPEN",
@@ -348,6 +359,8 @@ const BlueprintDrawerLayout = ({
         liteMode={liteMode}
         mode={mode}
         showConnections={showConnections}
+        showLogicChecks={showLogicChecks}
+        logicRules={logicRules}
         debugMode={debugMode}
         onSkillChange={setSkill}
         onSkillLoadingChange={setSkillLoading}
@@ -403,14 +416,30 @@ const BlueprintDrawerLayout = ({
           sx={{
             position: "absolute",
             bottom: 24,
-            right: 216,
+            right: 264,
             zIndex: 10,
           }}
         >
           <PsychologyIcon />
         </Fab>
       </Tooltip>
-
+      <Tooltip
+        title={showLogicChecks ? "Hide logic checks" : "Show logic checks"}
+        placement="left"
+      >
+        <Fab
+          color="primary"
+          onClick={() => setShowLogicChecks(!showLogicChecks)}
+          sx={{
+            position: "absolute",
+            bottom: 24,
+            right: 120,
+            zIndex: 10,
+          }}
+        >
+          {showLogicChecks ? <BoltIcon /> : <BoltOutlinedIcon />}
+        </Fab>
+      </Tooltip>
       <Tooltip
         title={showKnowledge ? "Collapse Knowledge" : "Expand Knowledge"}
         placement="left"
@@ -436,7 +465,7 @@ const BlueprintDrawerLayout = ({
           sx={{
             position: "absolute",
             bottom: 24,
-            right: 168,
+            right: 216,
             zIndex: 10,
           }}
         >
@@ -470,7 +499,7 @@ const BlueprintDrawerLayout = ({
           sx={{
             position: "absolute",
             bottom: 24,
-            right: 120,
+            right: 168,
             zIndex: 10,
           }}
         >

@@ -1,4 +1,4 @@
-import { styled } from "@mui/material/styles";
+import { type Theme, alpha, styled } from "@mui/material/styles";
 
 type ActionButtonPosition = "add" | "edit" | "delete" | "pin";
 
@@ -579,3 +579,93 @@ export const NodeConnectHandle = styled("div")(({ theme }) => ({
     transform: "translateY(-50%) scale(1.25)",
   },
 }));
+
+type DependencyVariant = "dependsOn" | "requiredBy" | "missing" | "mutual";
+
+function dependencyAccent(theme: Theme, variant: DependencyVariant) {
+  if (variant === "missing") return theme.palette.error.main;
+
+  return theme.palette.mode === "dark" ? "#f59e0b" : "#d97706";
+}
+
+export const DependencyOutline = styled("div", {
+  shouldForwardProp: (prop) => prop !== "variant",
+})<{ variant: DependencyVariant }>(({ theme, variant }) => {
+  const accent = dependencyAccent(theme, variant);
+
+  return {
+    position: "absolute",
+    inset: 0,
+    borderRadius: "inherit",
+    border: `1.5px solid ${alpha(accent, 0.75)}`,
+    boxShadow: `0 0 0 3px ${alpha(accent, 0.12)}, 0 0 18px ${alpha(
+      accent,
+      0.18
+    )}`,
+    pointerEvents: "none",
+    zIndex: 5,
+  };
+});
+
+export const DependencyBadges = styled("div")({
+  position: "absolute",
+  bottom: "-11px",
+  left: "8px",
+  right: "8px",
+  display: "flex",
+  flexWrap: "wrap",
+  justifyContent: "center",
+  gap: 4,
+  zIndex: 12,
+  pointerEvents: "none",
+});
+
+export const DependencyBadge = styled("div", {
+  shouldForwardProp: (prop) => prop !== "variant",
+})<{ variant: DependencyVariant }>(({ theme, variant }) => {
+  const accent = dependencyAccent(theme, variant);
+  const paper = theme.palette.background.paper;
+  const isFilled = variant === "missing";
+
+  return {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 4,
+    minWidth: 0,
+    maxWidth: "100%",
+    height: 20,
+    padding: "0 8px 0 6px",
+    borderRadius: 999,
+    fontSize: 10.5,
+    lineHeight: 1,
+    whiteSpace: "nowrap",
+    color: isFilled ? theme.palette.getContrastText(accent) : accent,
+    background: isFilled
+      ? accent
+      : `linear-gradient(${alpha(accent, 0.14)}, ${alpha(
+          accent,
+          0.14
+        )}), ${paper}`,
+    border: `1px solid ${isFilled ? accent : alpha(accent, 0.6)}`,
+    boxShadow: `0 0 0 2px ${paper}, 0 1px 4px rgba(0, 0, 0, 0.2)`,
+    pointerEvents: "auto",
+  };
+});
+
+export const DependencyBadgePrefix = styled("span")({
+  fontWeight: 500,
+  opacity: 0.75,
+  flexShrink: 0,
+});
+
+export const DependencyBadgeName = styled("span")({
+  minWidth: 0,
+  fontWeight: 700,
+  overflow: "hidden",
+  textOverflow: "ellipsis",
+});
+
+export const DependencyBadgeCount = styled("span")({
+  fontWeight: 700,
+  flexShrink: 0,
+});

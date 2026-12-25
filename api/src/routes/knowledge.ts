@@ -54,10 +54,12 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
   const { projectId: teamId } = req.session;
-  const { agentId, type } = req.query as {
+  const { agentId, type, page, limit } = req.query as {
     teamId?: string;
     agentId?: string;
     type?: string;
+    page?: string;
+    limit?: string;
   };
 
   if (agentId) {
@@ -72,6 +74,8 @@ router.get("/", async (req, res) => {
     agentId,
     teamId,
     type,
+    page: page ? Number(page) : undefined,
+    limit: limit ? Number(limit) : undefined,
   });
 
   res.json(knowledgeList);

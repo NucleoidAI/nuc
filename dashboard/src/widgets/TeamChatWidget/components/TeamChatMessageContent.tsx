@@ -85,6 +85,10 @@ const TeamChatMessageContent = memo(function ChatMessageList({
     switch (message.role) {
       case "SYSTEM": {
         const type = message.mode;
+        const isChatKnowledge =
+          type === "KNOWLEDGE" &&
+          messages.some((item) => item.knowledgeId === message.id);
+        if (type !== "SUPERVISING" && !isChatKnowledge) return null;
         return (
           <SystemMessage
             key={message.id}
@@ -110,6 +114,7 @@ const TeamChatMessageContent = memo(function ChatMessageList({
           />
         );
       case "USER":
+        if (message.command) return null;
         return (
           <TeamChatMessageItem
             key={message.id}

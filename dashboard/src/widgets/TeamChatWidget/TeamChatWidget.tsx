@@ -80,7 +80,27 @@ const TeamChatWidget = memo(function ChatWidget({
       const { command } = message;
       if (command) {
         const name = command.get("NAME");
-        Commands.find((command) => command.name === name).action(command);
+        const content = [
+          name,
+          command.get("URL"),
+          command.get("TEXT"),
+          command.get("QA"),
+          command.get("ANSWER"),
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        promise = Commands.find((command) => command.name === name)
+          .action(command)
+          .then((knowledge) =>
+            createMessage({
+              role: "USER",
+              userId: user.id.toString(),
+              content,
+              command: name,
+              knowledgeId: knowledge.id,
+            })
+          );
 
         socket?.emit("command_sent", {
           teamId: projectId,
@@ -89,7 +109,6 @@ const TeamChatWidget = memo(function ChatWidget({
           createdAt: new Date(),
           from: "nuc",
         });
-        promise = Promise.resolve();
       } else if (selectedMessage.current) {
         if (selectedMessage.current?.mode === "SUPERVISING") {
           promise = updateSupervising(selectedMessage.current.id, message);

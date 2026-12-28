@@ -33,7 +33,11 @@ import {
   Menu,
   MenuItem,
 } from "@mui/material";
-import type { NodeDependencies, NodeDependency } from "./helper";
+import type {
+  EdgeDependency,
+  NodeDependencies,
+  NodeDependency,
+} from "./helper";
 import {
   type NodeFields,
   isApiNode,
@@ -208,6 +212,7 @@ export default function FlowNodeRenderer({
     onNodeHandleDragStart?: (nodeId: string, e: React.PointerEvent) => void;
     liteMode?: boolean;
     dependencies?: NodeDependencies;
+    edgeDependencies?: Record<string, EdgeDependency[]>;
     highlightedNodeIds?: string[];
     [key: string]: unknown;
   };
@@ -228,10 +233,12 @@ export default function FlowNodeRenderer({
     onNodeHandleDragStart,
     liteMode,
     dependencies,
+    edgeDependencies,
     highlightedNodeIds,
   } = nodeStyle || {};
   const dependsOn = dependencies?.dependsOn[node.id] ?? [];
   const isHighlighted = highlightedNodeIds?.includes(node.id) ?? false;
+  const unconnectedDependencies = edgeDependencies?.[node.id] ?? [];
   const mutual = dependencies?.mutual[node.id] ?? [];
   const missingDependencies = dependsOn.filter(({ isMissing }) => isMissing);
   const presentDependencies = dependsOn.filter(({ isMissing }) => !isMissing);
@@ -342,18 +349,34 @@ export default function FlowNodeRenderer({
           }
         />
       )}
-      {missingDependencies.length > 0 && (
+      {(missingDependencies.length > 0 ||
+        unconnectedDependencies.length > 0) && (
         <DependencyBadges>
-          <DependencyBadge
-            variant="missing"
-            title={`Missing in this blueprint: ${labelsOf(
-              missingDependencies
-            )}`}
-          >
-            <Iconify icon="mdi:link-variant-off" width={12} height={12} />
-            <DependencyBadgePrefix>Needs</DependencyBadgePrefix>
-            <DependencyBadgeContent dependencies={missingDependencies} />
-          </DependencyBadge>
+          {missingDependencies.length > 0 && (
+            <DependencyBadge
+              variant="missing"
+              title={`Missing in this blueprint: ${labelsOf(
+                missingDependencies
+              )}`}
+            >
+              <Iconify icon="mdi:link-variant-off" width={12} height={12} />
+              <DependencyBadgePrefix>Needs</DependencyBadgePrefix>
+              <DependencyBadgeContent dependencies={missingDependencies} />
+            </DependencyBadge>
+          )}
+          {unconnectedDependencies.length > 0 && (
+            <DependencyBadge
+              variant="dependsOn"
+              title={unconnectedDependencies
+                .map(({ title }) => title)
+                .join(", ")}
+            >
+              <Iconify icon="mdi:link-variant" width={12} height={12} />
+              <DependencyBadgeName>
+                {unconnectedDependencies.map(({ label }) => label).join(", ")}
+              </DependencyBadgeName>
+            </DependencyBadge>
+          )}
         </DependencyBadges>
       )}
       {!isLocked && !isReadOnly && node.nodeType === "NORMAL" && (

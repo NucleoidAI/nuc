@@ -21,8 +21,13 @@ export default function DependencyEdgeLabel({
     <Tooltip title={title} arrow>
       <Box
         component="span"
+        tabIndex={0}
+        role="img"
+        aria-label={title}
         onMouseEnter={() => onHighlight?.(nodeIds)}
         onMouseLeave={() => onHighlight?.([])}
+        onFocus={() => onHighlight?.(nodeIds)}
+        onBlur={() => onHighlight?.([])}
         sx={{
           position: "relative",
           display: "flex",

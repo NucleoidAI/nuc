@@ -237,6 +237,7 @@ const TeamChatWidget = memo(function ChatWidget({
           height: "100vh",
           margin: "0",
           borderRadius: 0,
+          gridTemplateColumns: "minmax(0, 1fr)",
         }}
       >
         {loading ? (

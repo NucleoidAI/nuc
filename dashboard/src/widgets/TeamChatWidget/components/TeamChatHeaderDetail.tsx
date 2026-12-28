@@ -19,7 +19,7 @@ function TeamChatHeaderDetail({ title, mdDown }) {
       </Box>
       <IconButton
         sx={{
-          marginBottom: mdDown ? "30px" : "0",
+          marginBottom: "0",
           marginTop: mdDown ? "0" : "10px",
         }}
       >

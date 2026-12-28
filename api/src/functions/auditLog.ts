@@ -26,7 +26,14 @@ async function listByTeam({
   const findOptions = {
     where: {
       teamId,
-      ...(from && to ? { createdAt: { [Op.between]: [from, to] } } : {}),
+      ...(from || to
+        ? {
+            createdAt: {
+              ...(from ? { [Op.gte]: from } : {}),
+              ...(to ? { [Op.lte]: to } : {}),
+            },
+          }
+        : {}),
       ...(actor ? { actor: { [Op.like]: `%${actor}%` } } : {}),
       ...(category ? { category } : {}),
       ...(action ? { action } : {}),

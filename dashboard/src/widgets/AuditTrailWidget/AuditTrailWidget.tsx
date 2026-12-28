@@ -1,5 +1,4 @@
 import AuditTrailDateRange from "./AuditTrailDateRange";
-import { Iconify } from "@canmingir/link/platform/components";
 import dayjs from "dayjs";
 import useAuditLogs from "../../hooks/useAuditLogs";
 import useLoading from "../../hooks/useLoading";
@@ -12,6 +11,7 @@ import {
 } from "./auditTrailData";
 import {
   Box,
+  Button,
   Card,
   Collapse,
   IconButton,
@@ -32,6 +32,7 @@ import {
   Typography,
 } from "@mui/material";
 import { Fragment, useEffect, useState } from "react";
+import { Iconify, Scrollbar } from "@canmingir/link/platform/components";
 
 const EMPTY_VALUE = "—";
 const PAGE_SIZE = 10;
@@ -122,7 +123,7 @@ function AuditTrailWidget() {
     return () => clearTimeout(timer);
   }, [actorSearch]);
 
-  const { auditLogs, total, loading } = useAuditLogs({
+  const { auditLogs, total, loading, error, fetch } = useAuditLogs({
     from: dayjs(dateFrom).startOf("day").toISOString(),
     to: dayjs(dateTo).endOf("day").toISOString(),
     actor: actorFilter,
@@ -261,184 +262,199 @@ function AuditTrailWidget() {
           flexDirection: "column",
         }}
       >
-        <Box
-          sx={{
-            overflow: "hidden",
-            scrollbarGutter: "stable",
-            flexShrink: 0,
-            bgcolor: "background.neutral",
-          }}
-        >
-          <Table sx={{ tableLayout: "fixed" }}>
-            <ColumnWidths />
-            <TableHead
-              sx={{
-                "& .MuiTableCell-head": {
-                  py: 1.25,
-                  fontSize: 12,
-                  fontWeight: 400,
-                  color: "text.secondary",
-                  whiteSpace: "nowrap",
-                  overflow: "hidden",
-                  textOverflow: "ellipsis",
-                  backgroundColor: "transparent",
-                  ...CELL_PADDING,
-                },
-              }}
-            >
-              <TableRow>
-                <TableCell>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                    Timestamp
-                    <Iconify icon="eva:arrow-downward-fill" width={14} />
-                  </Box>
-                </TableCell>
-                <TableCell>Actor</TableCell>
-                <TableCell>Category</TableCell>
-                <TableCell>Action</TableCell>
-                <TableCell>Environment</TableCell>
-                <TableCell />
-              </TableRow>
-            </TableHead>
-          </Table>
-        </Box>
-
         <TableContainer
           sx={{
             flex: 1,
             minHeight: 0,
-            overflowY: "auto",
-            overflowX: "hidden",
-            scrollbarGutter: "stable",
+            overflow: "hidden",
+            display: "flex",
+            flexDirection: "column",
           }}
         >
-          <Table
-            sx={{
-              tableLayout: "fixed",
-              "& .MuiTableCell-body": {
-                fontSize: 13,
-                overflowWrap: "break-word",
-              },
-            }}
-          >
-            <ColumnWidths />
-            <TableBody>
-              {isLoading &&
-                [...Array(8)].map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell colSpan={COLUMN_COUNT}>
-                      <Skeleton variant="rounded" height={24} />
+          <Scrollbar sx={{ flex: 1, minHeight: 0 }}>
+            <Table
+              stickyHeader
+              sx={{
+                tableLayout: "fixed",
+                "& .MuiTableCell-body": {
+                  fontSize: 13,
+                  overflowWrap: "break-word",
+                },
+              }}
+            >
+              <ColumnWidths />
+              <TableHead
+                sx={{
+                  "& .MuiTableCell-head": {
+                    py: 1.25,
+                    fontSize: 12,
+                    fontWeight: 400,
+                    color: "text.secondary",
+                    whiteSpace: "nowrap",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    ...CELL_PADDING,
+                  },
+                }}
+              >
+                <TableRow>
+                  <TableCell>
+                    <Box
+                      sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
+                    >
+                      Timestamp
+                      <Iconify icon="eva:arrow-downward-fill" width={14} />
+                    </Box>
+                  </TableCell>
+                  <TableCell>Actor</TableCell>
+                  <TableCell>Category</TableCell>
+                  <TableCell>Action</TableCell>
+                  <TableCell>Environment</TableCell>
+                  <TableCell />
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {isLoading &&
+                  [...Array(8)].map((_, i) => (
+                    <TableRow key={i}>
+                      <TableCell colSpan={COLUMN_COUNT}>
+                        <Skeleton variant="rounded" height={24} />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                {!isLoading && error && (
+                  <TableRow>
+                    <TableCell
+                      colSpan={COLUMN_COUNT}
+                      align="center"
+                      sx={{ py: 4, color: "text.secondary" }}
+                    >
+                      <Typography variant="body2" sx={{ mb: 1 }}>
+                        Audit logs could not be loaded
+                      </Typography>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        color="inherit"
+                        onClick={() => fetch()}
+                      >
+                        Retry
+                      </Button>
                     </TableCell>
                   </TableRow>
-                ))}
-              {!isLoading && auditLogs.length === 0 && (
-                <TableRow>
-                  <TableCell
-                    colSpan={COLUMN_COUNT}
-                    align="center"
-                    sx={{ py: 4, color: "text.secondary" }}
-                  >
-                    No records found
-                  </TableCell>
-                </TableRow>
-              )}
-              {!isLoading &&
-                auditLogs.map((log) => {
-                  const isOpen = openLogId === log.id;
+                )}
+                {!isLoading && !error && auditLogs.length === 0 && (
+                  <TableRow>
+                    <TableCell
+                      colSpan={COLUMN_COUNT}
+                      align="center"
+                      sx={{ py: 4, color: "text.secondary" }}
+                    >
+                      No records found
+                    </TableCell>
+                  </TableRow>
+                )}
+                {!isLoading &&
+                  !error &&
+                  auditLogs.map((log) => {
+                    const isOpen = openLogId === log.id;
 
-                  return (
-                    <Fragment key={log.id}>
-                      <TableRow
-                        hover
-                        sx={{
-                          "& > td": {
-                            py: 1.75,
-                            ...CELL_PADDING,
-                            borderBottom: isOpen ? "none" : undefined,
-                          },
-                        }}
-                      >
-                        <TableCell sx={{ color: "text.secondary" }}>
-                          {formatTimestamp(log.createdAt)}
-                        </TableCell>
-                        <TableCell
+                    return (
+                      <Fragment key={log.id}>
+                        <TableRow
+                          hover
                           sx={{
-                            color: log.actor ? "text.primary" : "text.disabled",
+                            "& > td": {
+                              py: 1.75,
+                              ...CELL_PADDING,
+                              borderBottom: isOpen ? "none" : undefined,
+                            },
                           }}
                         >
-                          {log.actor ?? "Unknown"}
-                        </TableCell>
-                        <TableCell sx={{ color: "text.secondary" }}>
-                          {log.category}
-                        </TableCell>
-                        <TableCell>
-                          {ACTION_LABELS[log.action] ?? log.action}
-                        </TableCell>
-                        <TableCell
-                          sx={{
-                            color: log.environment
-                              ? "text.secondary"
-                              : "text.disabled",
-                          }}
-                        >
-                          {log.environment ?? EMPTY_VALUE}
-                        </TableCell>
-                        <TableCell align="right">
-                          <IconButton
-                            size="small"
-                            onClick={() => toggleLog(log.id)}
-                            sx={{ color: "text.secondary" }}
+                          <TableCell sx={{ color: "text.secondary" }}>
+                            {formatTimestamp(log.createdAt)}
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              color: log.actor
+                                ? "text.primary"
+                                : "text.disabled",
+                            }}
                           >
-                            <Iconify
-                              icon={
-                                isOpen
-                                  ? "eva:arrow-ios-upward-fill"
-                                  : "eva:arrow-ios-downward-fill"
-                              }
-                              width={16}
-                            />
-                          </IconButton>
-                        </TableCell>
-                      </TableRow>
-                      <TableRow>
-                        <TableCell
-                          colSpan={COLUMN_COUNT}
-                          sx={{
-                            py: 0,
-                            borderBottom: isOpen ? undefined : "none",
-                          }}
-                        >
-                          <Collapse in={isOpen} timeout="auto" unmountOnExit>
-                            <Box sx={{ py: 2 }}>
-                              <Typography
-                                variant="caption"
-                                sx={{ color: "text.secondary" }}
-                              >
-                                Audit Details
-                              </Typography>
-                              <Stack
-                                direction="row"
-                                spacing={4}
-                                useFlexGap
-                                sx={{ mt: 1, flexWrap: "wrap" }}
-                              >
-                                {(log.details ?? []).map((detail) => (
-                                  <DetailItem
-                                    key={detail.label}
-                                    label={detail.label}
-                                    value={detail.value}
-                                  />
-                                ))}
-                              </Stack>
-                            </Box>
-                          </Collapse>
-                        </TableCell>
-                      </TableRow>
-                    </Fragment>
-                  );
-                })}
-            </TableBody>
-          </Table>
+                            {log.actor ?? "Unknown"}
+                          </TableCell>
+                          <TableCell sx={{ color: "text.secondary" }}>
+                            {log.category}
+                          </TableCell>
+                          <TableCell>
+                            {ACTION_LABELS[log.action] ?? log.action}
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              color: log.environment
+                                ? "text.secondary"
+                                : "text.disabled",
+                            }}
+                          >
+                            {log.environment ?? EMPTY_VALUE}
+                          </TableCell>
+                          <TableCell align="right">
+                            <IconButton
+                              size="small"
+                              onClick={() => toggleLog(log.id)}
+                              sx={{ color: "text.secondary" }}
+                            >
+                              <Iconify
+                                icon={
+                                  isOpen
+                                    ? "eva:arrow-ios-upward-fill"
+                                    : "eva:arrow-ios-downward-fill"
+                                }
+                                width={16}
+                              />
+                            </IconButton>
+                          </TableCell>
+                        </TableRow>
+                        <TableRow>
+                          <TableCell
+                            colSpan={COLUMN_COUNT}
+                            sx={{
+                              py: 0,
+                              borderBottom: isOpen ? undefined : "none",
+                            }}
+                          >
+                            <Collapse in={isOpen} timeout="auto" unmountOnExit>
+                              <Box sx={{ py: 2 }}>
+                                <Typography
+                                  variant="caption"
+                                  sx={{ color: "text.secondary" }}
+                                >
+                                  Audit Details
+                                </Typography>
+                                <Stack
+                                  direction="row"
+                                  spacing={4}
+                                  useFlexGap
+                                  sx={{ mt: 1, flexWrap: "wrap" }}
+                                >
+                                  {(log.details ?? []).map((detail) => (
+                                    <DetailItem
+                                      key={detail.label}
+                                      label={detail.label}
+                                      value={detail.value}
+                                    />
+                                  ))}
+                                </Stack>
+                              </Box>
+                            </Collapse>
+                          </TableCell>
+                        </TableRow>
+                      </Fragment>
+                    );
+                  })}
+              </TableBody>
+            </Table>
+          </Scrollbar>
         </TableContainer>
         {pageCount > 1 && (
           <Pagination

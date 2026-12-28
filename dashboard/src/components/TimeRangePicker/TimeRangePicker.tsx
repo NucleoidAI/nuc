@@ -30,7 +30,7 @@ function TimeRangePicker({
   onCustomToChange: (value: string) => void;
   options?: readonly TimeRange[];
 }) {
-  const showButtons = options.length > 1;
+  const showButtons = options.length !== 1 || options[0] !== "Custom";
 
   const customFields = (
     <Stack

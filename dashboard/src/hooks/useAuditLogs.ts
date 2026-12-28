@@ -1,5 +1,6 @@
 import http from "@canmingir/link/platform/http";
 import useApi from "./useApi";
+import { useEvent } from "@nucleoidai/react-event";
 
 export type AuditLogDetail = {
   label: string;
@@ -31,6 +32,7 @@ function useAuditLogs(filters: AuditLogFilters = {}) {
   const { from, to, actor, category, action, environment, page, limit } =
     filters;
   const { Api } = useApi();
+  const [teamSelected] = useEvent("PROJECT_SELECTED", { projectId: null });
 
   const { data, loading, error, fetch } = Api(() => {
     const params = new URLSearchParams();
@@ -45,7 +47,17 @@ function useAuditLogs(filters: AuditLogFilters = {}) {
 
     const queryString = params.toString();
     return http.get(`/audit-logs${queryString ? `?${queryString}` : ""}`);
-  }, [from, to, actor, category, action, environment, page, limit]);
+  }, [
+    from,
+    to,
+    actor,
+    category,
+    action,
+    environment,
+    page,
+    limit,
+    teamSelected,
+  ]);
 
   const isPaginated = Boolean(data && !Array.isArray(data));
 

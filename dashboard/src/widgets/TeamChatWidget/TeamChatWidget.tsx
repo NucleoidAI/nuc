@@ -94,9 +94,9 @@ const TeamChatWidget = memo(function ChatWidget({
           .action(command)
           .then((knowledge) =>
             createMessage({
-              role: "USER",
+              role: "SYSTEM",
               userId: user.id.toString(),
-              content,
+              content: content.slice(0, 1000),
               command: name,
               knowledgeId: knowledge.id,
             })

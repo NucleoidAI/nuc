@@ -1,11 +1,11 @@
 import "./src/instrumentation";
 
+import * as link from "@canmingir/link-express/link";
 import config from "./config";
 import dotenv from "dotenv";
-import { event } from "@canmingir/link-express/event/client";
-import http from "http";
+import nuc from "./src/layer";
 import platform from "@canmingir/link-express";
-import start from "./src/start";
+import seed from "./src/seed";
 
 dotenv.config();
 
@@ -27,29 +27,12 @@ process.on("unhandledRejection", (reason, promise) => {
   platform.logger.error("==========================================");
 });
 
-platform.init(config).then(async () => {
-  // eslint-disable-next-line @typescript-eslint/no-var-requires
-  const app = require("./src/app").default;
-
-  const server = http.createServer(app);
-
-  await event.init(config.event);
-
-  const shutdown = async () => {
-    await event.disconnect();
-    server.close(() => process.exit(0));
-  };
-
-  process.on("SIGINT", shutdown);
-  process.on("SIGTERM", shutdown);
-
-  const logger = platform.logger;
-
-  logger.info("Platform Logger Initialized");
-
-  await start(config);
-
-  server.listen(process.env.PORT || 4000, () => {
-    logger.info(`Server is running on port ${process.env.PORT || 4000}`);
+link
+  .init(config)
+  .then((app) => app.use(nuc(config)))
+  .then((app) => app.use(seed))
+  .then(link.run)
+  .catch((error) => {
+    platform.logger.error(error);
+    process.exit(1);
   });
-});

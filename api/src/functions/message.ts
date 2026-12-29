@@ -126,7 +126,7 @@ async function list({
         ["id", direction],
       ],
     },
-    { page: page || 1, limit: limit || 50 },
+    { page: page || 1, limit: limit || 50 }
   );
 
   if (!offset) {

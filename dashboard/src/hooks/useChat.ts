@@ -97,6 +97,7 @@ function useChat() {
       hasMoreRef.current = page * PAGE_SIZE < data.total;
       setMessages((prevMessages) => mergeMessages(prevMessages, data.items));
     } catch (error) {
+      return;
     } finally {
       loadingOlderRef.current = false;
     }

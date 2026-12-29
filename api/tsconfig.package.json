@@ -13,6 +13,7 @@
   "include": ["src/**/*.ts", "../mcp/McpClient.ts"],
   "exclude": [
     "node_modules",
+    "src/demo.ts",
     "src/**/*.test.ts",
     "src/**/*.spec.ts",
     "src/routes/test"

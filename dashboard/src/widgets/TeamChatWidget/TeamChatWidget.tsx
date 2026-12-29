@@ -39,7 +39,11 @@ const TeamChatWidget = memo(function ChatWidget({
 
   const { updateSupervising } = useSupervisings();
 
-  const { messages: rawMessages, loading: messagesLoading } = useChat();
+  const {
+    messages: rawMessages,
+    loading: messagesLoading,
+    loadOlderMessages,
+  } = useChat();
 
   const messages = useMemo(() => {
     return rawMessages.map((message) => ({
@@ -168,8 +172,6 @@ const TeamChatWidget = memo(function ChatWidget({
     </Stack>
   );
 
-  //TODO: Add the following to the renderNav below: show members instead of contacts
-
   const renderMessages = useMemo(
     () => {
       return (
@@ -191,6 +193,7 @@ const TeamChatWidget = memo(function ChatWidget({
               user={user}
               editor={editor}
               messages={messages}
+              onLoadOlder={loadOlderMessages}
               isReplying={isReplying}
               setIsReplying={setIsReplying}
               selectedMessage={selectedMessage}

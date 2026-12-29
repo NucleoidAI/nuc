@@ -115,7 +115,14 @@ function TeamChatNav({ loading, agents, collapsed, setCollapsed }) {
       ))}
 
       {collapsed && mdDown && (
-        <AvatarGroup max={4} sx={{ ml: 1 }}>
+        <AvatarGroup
+          max={4}
+          sx={{
+            ml: 1,
+            mt: "5px",
+            "& .MuiAvatar-root": { border: "none" },
+          }}
+        >
           {agents?.map((member) => {
             const { id, name, avatar } = member;
             return (
@@ -170,7 +177,7 @@ function TeamChatNav({ loading, agents, collapsed, setCollapsed }) {
         direction="row"
         alignItems="center"
         justifyContent="center"
-        sx={{ pt: 2 }}
+        sx={{ pt: mdDown && collapsed ? 0 : 2 }}
       >
         {!lgUp && (
           <IconButton
@@ -238,7 +245,7 @@ function TeamChatNav({ loading, agents, collapsed, setCollapsed }) {
             mdDown
               ? {
                   width: "100%",
-                  height: 30,
+                  height: 48,
                   display: "flex",
                   flexDirection: "row",
                   alignItems: "flex-start",

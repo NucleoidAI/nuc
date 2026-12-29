@@ -10,6 +10,8 @@ function useMessage() {
         content: message.content,
         status: message.status,
         replyTo: message.replyTo,
+        command: message.command,
+        knowledgeId: message.knowledgeId,
       });
 
       if (response && response.data) {

@@ -7,7 +7,7 @@ import TeamChatMessageItem from "./TeamChatMessageItem";
 import { Types } from "../../../components/ChatInput/chat.config";
 
 import { Label, Scrollbar } from "@canmingir/link/platform/components";
-import { memo, useEffect, useRef } from "react";
+import { memo, useEffect, useLayoutEffect, useRef } from "react";
 
 const TeamChatMessageContent = memo(function ChatMessageList({
   user,
@@ -17,6 +17,7 @@ const TeamChatMessageContent = memo(function ChatMessageList({
   selectedMessage,
   isReplying,
   setIsReplying,
+  onLoadOlder,
 }: {
   user: { id: string; name: string; role: string };
   messages: Array<{
@@ -45,6 +46,7 @@ const TeamChatMessageContent = memo(function ChatMessageList({
   } | null>;
   isReplying: boolean;
   setIsReplying: React.Dispatch<React.SetStateAction<boolean>>;
+  onLoadOlder: () => void;
 }) {
   const messagesEndRef = useRef(null);
   const scrollContainerRef = useRef(null);
@@ -56,9 +58,55 @@ const TeamChatMessageContent = memo(function ChatMessageList({
     ReactEditor.focus(editor);
   };
 
+  const scrollAnchorRef = useRef(null);
+  const isBrowsingHistoryRef = useRef(false);
+  const firstId = messages[0]?.id;
+  const lastId = messages[messages.length - 1]?.id;
+
   useEffect(() => {
+    isBrowsingHistoryRef.current = false;
     scrollMessagesToBottom();
-  }, [messages]);
+  }, [lastId]);
+
+  useLayoutEffect(() => {
+    const container = scrollContainerRef.current;
+    const anchor = scrollAnchorRef.current;
+    if (!container || !anchor || anchor.firstId === firstId) return;
+
+    container.scrollTop += container.scrollHeight - anchor.height;
+    scrollAnchorRef.current = null;
+  }, [firstId]);
+
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    let previousTop = container.scrollTop;
+
+    const loadOlder = () => {
+      isBrowsingHistoryRef.current = true;
+      scrollAnchorRef.current = { height: container.scrollHeight, firstId };
+      onLoadOlder();
+    };
+
+    const handleScroll = () => {
+      const top = container.scrollTop;
+      if (top < previousTop && top < 100) loadOlder();
+      previousTop = top;
+    };
+
+    const handleWheel = (event) => {
+      if (event.deltaY < 0 && container.scrollTop === 0) loadOlder();
+    };
+
+    container.addEventListener("scroll", handleScroll);
+    container.addEventListener("wheel", handleWheel);
+
+    return () => {
+      container.removeEventListener("scroll", handleScroll);
+      container.removeEventListener("wheel", handleWheel);
+    };
+  }, [firstId, onLoadOlder]);
 
   const scrollMessagesToBottom = () => {
     setTimeout(() => {
@@ -85,6 +133,10 @@ const TeamChatMessageContent = memo(function ChatMessageList({
     switch (message.role) {
       case "SYSTEM": {
         const type = message.mode;
+        const isChatKnowledge =
+          type === "KNOWLEDGE" &&
+          messages.some((item) => item.knowledgeId === message.id);
+        if (type !== "SUPERVISING" && !isChatKnowledge) return null;
         return (
           <SystemMessage
             key={message.id}
@@ -93,7 +145,9 @@ const TeamChatMessageContent = memo(function ChatMessageList({
             message={message}
             loading={false}
             handleClick={() => handleClick(message)}
-            onLoaded={scrollMessagesToBottom}
+            onLoaded={() => {
+              if (!isBrowsingHistoryRef.current) scrollMessagesToBottom();
+            }}
           />
         );
       }
@@ -110,6 +164,7 @@ const TeamChatMessageContent = memo(function ChatMessageList({
           />
         );
       case "USER":
+        if (message.command) return null;
         return (
           <TeamChatMessageItem
             key={message.id}

@@ -55,7 +55,13 @@ const LogicCaption = ({
   </Box>
 );
 
-const LogicDiamond = ({ node }: { node: LogicNodeData }) => (
+const LogicDiamond = ({
+  node,
+  dependencyLabel,
+}: {
+  node: LogicNodeData;
+  dependencyLabel?: React.ReactNode;
+}) => (
   <Box
     title={[node.label, node.summary].filter(Boolean).join("\n")}
     sx={{
@@ -143,15 +149,38 @@ const LogicDiamond = ({ node }: { node: LogicNodeData }) => (
           {node.summary}
         </Typography>
       )}
+      {dependencyLabel && (
+        <Box
+          title=""
+          onClick={(e) => e.stopPropagation()}
+          sx={{
+            mt: 0.75,
+            px: 1,
+            py: 0.5,
+            borderRadius: 1,
+            border: 1,
+            borderColor: "#EF9F27",
+            backgroundColor: "background.paper",
+            color: "#EF9F27",
+            fontSize: 11,
+            fontWeight: 600,
+            boxShadow: 1,
+          }}
+        >
+          {dependencyLabel}
+        </Box>
+      )}
     </LogicCaption>
   </Box>
 );
 
 const LogicNode = ({
   node,
+  dependencyLabel,
   onLogicClick,
 }: {
   node: LogicNodeData;
+  dependencyLabel?: React.ReactNode;
   onLogicClick?: (targetNodeId: string) => void;
 }) => {
   const targetNodeId = node.targetNodeId;
@@ -223,7 +252,7 @@ const LogicNode = ({
         />
       )}
       <Box sx={{ position: "relative" }}>
-        <LogicDiamond node={node} />
+        <LogicDiamond node={node} dependencyLabel={dependencyLabel} />
       </Box>
     </Box>
   );

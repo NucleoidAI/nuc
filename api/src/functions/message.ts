@@ -6,6 +6,7 @@ import Supervising from "../models/Supervising";
 import Task from "../models/Task";
 import TeamMessage from "../models/TeamMessage";
 import { event } from "@canmingir/link-express/event/client";
+import { paginate } from "@canmingir/link-express/pagination";
 
 async function create({
   role,
@@ -86,10 +87,12 @@ async function listMessages({
 async function list({
   teamId,
   offset,
-  limit = 50,
+  page,
+  limit,
 }: {
   teamId: string;
   offset?: string;
+  page?: number;
   limit?: number;
 }) {
   const where = {
@@ -109,13 +112,36 @@ async function list({
     };
   }
 
-  const messagePromise = TeamMessage.findAll({
-    where,
-    order: [["createdAt", "ASC"]],
-    limit,
-  });
+  const direction = offset ? "ASC" : "DESC";
+  const {
+    items: messages,
+    total,
+    ...pagination
+  } = await paginate(
+    TeamMessage,
+    {
+      where,
+      order: [
+        ["createdAt", direction],
+        ["id", direction],
+      ],
+    },
+    { page: page || 1, limit: limit || 50 },
+  );
+
+  if (!offset) {
+    messages.reverse();
+  }
+
+  // Other timeline items start where the message page starts, so a knowledge
+  // item never arrives without the newer message referring to it.
+  const hasOlder = !offset && pagination.page * pagination.limit < total;
+  const rangeWhere = hasOlder
+    ? { createdAt: { [Op.gte]: messages[0].createdAt } }
+    : {};
 
   const supervisingPromise = Supervising.findAll({
+    where: rangeWhere,
     include: [
       {
         model: Agent,
@@ -126,6 +152,7 @@ async function list({
   });
 
   const taskPromise = Task.findAll({
+    where: rangeWhere,
     include: [
       {
         model: Agent,
@@ -137,6 +164,7 @@ async function list({
   });
 
   const knowledgePromise = Knowledge.findAll({
+    where: rangeWhere,
     include: [
       {
         model: AgentKnowledge,
@@ -145,8 +173,7 @@ async function list({
     ],
   });
 
-  const [messages, supervisings, tasks, knowledges] = await Promise.all([
-    messagePromise,
+  const [supervisings, tasks, knowledges] = await Promise.all([
     supervisingPromise,
     taskPromise,
     knowledgePromise,
@@ -190,6 +217,10 @@ async function list({
   ];
 
   await event.publish("MESSAGES_LOADED", result);
+
+  if (page && limit) {
+    return { items: result, total, page, limit };
+  }
 
   return result;
 }

@@ -4,9 +4,24 @@ import { useLocation } from "react-router-dom";
 import useMessage from "./useMessage";
 
 import { publish, useEvent } from "@nucleoidai/react-event";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type DependencyArray = object[];
+
+const PAGE_SIZE = 50;
+
+const isMessage = (item) => !item.mode;
+
+const sortByDate = (items) =>
+  [...items].sort(
+    (a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+  );
+
+const mergeMessages = (current, incoming) => {
+  const byId = new Map(current.map((item) => [item.id, item]));
+  incoming.forEach((item) => byId.set(item.id, item));
+  return sortByDate([...byId.values()]);
+};
 
 function useChat() {
   const { Api } = useApi();
@@ -36,16 +51,8 @@ function useChat() {
       [...eventDependencies, ...fetchState]
     );
 
-    if (data) {
-      const sortedMessages = [...data].sort(
-        (a, b) =>
-          new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-      );
-      publish("MESSAGES_LOADED", { messages: sortedMessages });
-    }
-
     return {
-      messages: data || [],
+      data,
       loading,
       error,
       fetch,
@@ -53,20 +60,47 @@ function useChat() {
   };
 
   const result = getMessages();
-  const [messages, setMessages] = useState(result.messages);
+  const [messages, setMessages] = useState([]);
+  const hasMoreRef = useRef(false);
+  const initializedRef = useRef(false);
+  const loadingOlderRef = useRef(false);
 
   useEffect(() => {
-    const sorted = [...(result.messages || [])].sort(
-      (a, b) =>
-        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-    );
-    setMessages(sorted);
-  }, [result.messages]);
+    const data = result.data;
+    if (!data) return;
+
+    if (!initializedRef.current) {
+      initializedRef.current = true;
+      hasMoreRef.current = data.filter(isMessage).length >= PAGE_SIZE;
+    }
+
+    setMessages((prevMessages) => mergeMessages(prevMessages, data));
+    publish("MESSAGES_LOADED", { messages: sortByDate(data) });
+  }, [result.data]);
 
   const messagesRef = useRef(messages);
   useEffect(() => {
     messagesRef.current = messages;
   }, [messages]);
+
+  const loadOlderMessages = useCallback(async () => {
+    if (!hasMoreRef.current || loadingOlderRef.current) return;
+
+    const loaded = messagesRef.current.filter(isMessage).length;
+    const page = Math.floor(loaded / PAGE_SIZE) + 1;
+
+    loadingOlderRef.current = true;
+    try {
+      const { data } = await http.get(
+        `/messages?page=${page}&limit=${PAGE_SIZE}`
+      );
+      hasMoreRef.current = page * PAGE_SIZE < data.total;
+      setMessages((prevMessages) => mergeMessages(prevMessages, data.items));
+    } catch (error) {
+    } finally {
+      loadingOlderRef.current = false;
+    }
+  }, []);
 
   const intervalId = useRef<ReturnType<typeof setTimeout>>();
 
@@ -85,10 +119,12 @@ function useChat() {
         if (!lastMessageDate) return;
 
         const newMessages = await getMessagesByDate(lastMessageDate);
+        const oldest = hasMoreRef.current && currentMessages.find(isMessage);
         const filteredMessages = newMessages.filter(
           (newMessage) =>
-            !Array.isArray(currentMessages) ||
-            !currentMessages.some((message) => message.id === newMessage.id)
+            !currentMessages.some((message) => message.id === newMessage.id) &&
+            (!oldest ||
+              new Date(newMessage.createdAt) >= new Date(oldest.createdAt))
         );
 
         if (filteredMessages.length > 0) {
@@ -142,6 +178,7 @@ function useChat() {
 
   return {
     messages,
+    loadOlderMessages,
     loading: result.loading,
     error: result.error,
   };

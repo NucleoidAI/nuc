@@ -28,12 +28,16 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
   const { projectId: teamId } = req.session;
-  const { offset } = Joi.attempt(
+  const { offset, page, limit } = Joi.attempt(
     req.query,
-    Joi.object({ offset: Joi.date().optional() })
+    Joi.object({
+      offset: Joi.date().optional(),
+      page: Joi.number().integer().min(1).optional(),
+      limit: Joi.number().integer().min(1).max(100).optional(),
+    })
   );
 
-  const messageInstances = await message.list({ teamId, offset });
+  const messageInstances = await message.list({ teamId, offset, page, limit });
 
   res.json(messageInstances);
 });

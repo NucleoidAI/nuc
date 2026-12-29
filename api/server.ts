@@ -2,10 +2,10 @@ import "./src/instrumentation";
 
 import * as link from "@canmingir/link-express/link";
 import config from "./config";
-import demo from "./src/demo";
 import dotenv from "dotenv";
 import nuc from "./src/layer";
 import platform from "@canmingir/link-express";
+import seed from "./src/seed";
 
 dotenv.config();
 
@@ -30,7 +30,7 @@ process.on("unhandledRejection", (reason, promise) => {
 link
   .init(config)
   .then((app) => app.use(nuc(config)))
-  .then((app) => app.use(demo))
+  .then((app) => app.use(seed))
   .then(link.run)
   .catch((error) => {
     platform.logger.error(error);

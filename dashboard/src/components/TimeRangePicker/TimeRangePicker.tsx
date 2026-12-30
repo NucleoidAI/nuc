@@ -11,8 +11,6 @@ const TIME_RANGES = [
   "Custom",
 ] as const;
 
-type TimeRange = (typeof TIME_RANGES)[number];
-
 function TimeRangePicker({
   range,
   onRangeChange,
@@ -28,7 +26,7 @@ function TimeRangePicker({
   customTo: string;
   onCustomFromChange: (value: string) => void;
   onCustomToChange: (value: string) => void;
-  options?: readonly TimeRange[];
+  options?: readonly string[];
 }) {
   const showButtons = options.length !== 1 || options[0] !== "Custom";
 

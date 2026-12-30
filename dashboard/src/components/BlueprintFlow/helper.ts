@@ -368,8 +368,111 @@ export function nodeDependenciesOf(
     ),
   };
 }
+
+export type EdgeDependency = {
+  nodeIds: string[];
+  label: string;
+  title: string;
+  isBroken: boolean;
+};
+
 export const stripStringsAndComments = (code: string) =>
   code
     .replace(/("""|''')[\s\S]*?\1/g, " ")
     .replace(/(["'])(?:\\.|(?!\1)[^\\\n])*\1/g, " ")
     .replace(/#.*$/gm, " ");
+
+export function edgeDependenciesOf(
+  graph: DefinitionGraph | null | undefined,
+  { dependsOn, mutual }: NodeDependencies
+): Record<string, EdgeDependency[]> {
+  const result: Record<string, EdgeDependency[]> = Object.create(null);
+  if (!graph) return result;
+
+  const source = graph;
+  const labelOf = (id: string) => source.nodes[id]?.label || id;
+  const isBefore = (firstId: string, lastId: string) =>
+    getAncestorNodes(source, lastId).some(({ id }) => id === firstId);
+  const isConnected = (id: string, otherId: string) =>
+    childIdsOf(source.nodes[id]).includes(otherId) ||
+    childIdsOf(source.nodes[otherId]).includes(id);
+  const isSatisfied = (id: string, dependencyId: string) => {
+    const action = source.nodes[dependencyId]?.action;
+    return Object.values(source.nodes).some(
+      (node) =>
+        node.id !== id && node.action === action && isConnected(id, node.id)
+    );
+  };
+
+  const add = (
+    id: string,
+    dependencyId: string,
+    title: string,
+    satisfied: boolean
+  ) => {
+    const isBroken = !isConnected(id, dependencyId);
+    if (isBroken && satisfied) return;
+
+    const nodeIds = [id, dependencyId];
+    const label = labelOf(dependencyId);
+    const firstId = isBefore(id, dependencyId) ? id : dependencyId;
+    const lastId = firstId === id ? dependencyId : id;
+    const firstChildId = childIdsOf(source.nodes[firstId]).find(
+      (childId) => childId === lastId || isBefore(childId, lastId)
+    );
+
+    if (!firstChildId) {
+      (result[id] ??= []).push({
+        nodeIds,
+        label,
+        title: `${title}, but they are not connected`,
+        isBroken: false,
+      });
+      return;
+    }
+
+    const lastParent = Object.values(source.nodes).find(
+      (node) =>
+        node.connectorType !== "decision" &&
+        !isSwitchNodeType(node.nodeType) &&
+        childIdsOf(node).includes(lastId) &&
+        (node.id === firstId || isBefore(firstId, node.id))
+    );
+    const edgeId = lastParent
+      ? `${lastParent.id}:${lastId}`
+      : `${firstId}:${firstChildId}`;
+
+    (result[edgeId] ??= []).push({
+      nodeIds,
+      label,
+      title: isBroken ? `${title}, but another node is in between` : title,
+      isBroken,
+    });
+  };
+
+  for (const [id, entries] of Object.entries(dependsOn)) {
+    for (const entry of entries) {
+      if (entry.isMissing) continue;
+      add(
+        id,
+        entry.id,
+        `${labelOf(id)} depends on ${entry.label}`,
+        isSatisfied(id, entry.id)
+      );
+    }
+  }
+
+  for (const [id, entries] of Object.entries(mutual)) {
+    for (const entry of entries) {
+      if (id > entry.id) continue;
+      add(
+        id,
+        entry.id,
+        `${labelOf(id)} and ${entry.label} depend on each other`,
+        isSatisfied(id, entry.id) && isSatisfied(entry.id, id)
+      );
+    }
+  }
+
+  return result;
+}

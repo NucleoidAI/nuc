@@ -47,6 +47,8 @@ const learnAction = async (command) => {
       });
     }
   }, 5000);
+
+  return createdKnowledge;
 };
 
 const Commands = [

@@ -39,7 +39,11 @@ const TeamChatWidget = memo(function ChatWidget({
 
   const { updateSupervising } = useSupervisings();
 
-  const { messages: rawMessages, loading: messagesLoading } = useChat();
+  const {
+    messages: rawMessages,
+    loading: messagesLoading,
+    loadOlderMessages,
+  } = useChat();
 
   const messages = useMemo(() => {
     return rawMessages.map((message) => ({
@@ -80,7 +84,27 @@ const TeamChatWidget = memo(function ChatWidget({
       const { command } = message;
       if (command) {
         const name = command.get("NAME");
-        Commands.find((command) => command.name === name).action(command);
+        const content = [
+          name,
+          command.get("URL"),
+          command.get("TEXT"),
+          command.get("QA"),
+          command.get("ANSWER"),
+        ]
+          .filter(Boolean)
+          .join(" ");
+
+        promise = Commands.find((command) => command.name === name)
+          .action(command)
+          .then((knowledge) =>
+            createMessage({
+              role: "SYSTEM",
+              userId: user.id.toString(),
+              content: content.slice(0, 1000),
+              command: name,
+              knowledgeId: knowledge.id,
+            })
+          );
 
         socket?.emit("command_sent", {
           teamId: projectId,
@@ -89,7 +113,6 @@ const TeamChatWidget = memo(function ChatWidget({
           createdAt: new Date(),
           from: "nuc",
         });
-        promise = Promise.resolve();
       } else if (selectedMessage.current) {
         if (selectedMessage.current?.mode === "SUPERVISING") {
           promise = updateSupervising(selectedMessage.current.id, message);
@@ -149,8 +172,6 @@ const TeamChatWidget = memo(function ChatWidget({
     </Stack>
   );
 
-  //TODO: Add the following to the renderNav below: show members instead of contacts
-
   const renderMessages = useMemo(
     () => {
       return (
@@ -172,6 +193,7 @@ const TeamChatWidget = memo(function ChatWidget({
               user={user}
               editor={editor}
               messages={messages}
+              onLoadOlder={loadOlderMessages}
               isReplying={isReplying}
               setIsReplying={setIsReplying}
               selectedMessage={selectedMessage}
@@ -218,6 +240,7 @@ const TeamChatWidget = memo(function ChatWidget({
           height: "100vh",
           margin: "0",
           borderRadius: 0,
+          gridTemplateColumns: "minmax(0, 1fr)",
         }}
       >
         {loading ? (

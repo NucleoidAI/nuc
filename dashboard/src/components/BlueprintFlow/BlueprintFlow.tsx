@@ -21,7 +21,12 @@ import NodeConnectionOverlay, {
   type DragState,
   type NodeDragState,
 } from "./NodeConnectionOverlay";
-import { nodeDependenciesOf, stripStringsAndComments } from "./helper";
+
+import {
+  edgeDependenciesOf,
+  nodeDependenciesOf,
+  stripStringsAndComments,
+} from "./helper";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 type FlowHandle = {
@@ -71,6 +76,7 @@ export default function BlueprintFlow({
   const flowRef = useRef<FlowHandle>(null);
   const [dragging, setDragging] = useState<DragState | null>(null);
   const [nodeDragging, setNodeDragging] = useState<NodeDragState | null>(null);
+  const [highlightedNodeIds, setHighlightedNodeIds] = useState<string[]>([]);
   const [openLogicNodeId, setOpenLogicNodeId] = useState<string | null>(null);
   const allIntegrations = useAllIntegrations();
 
@@ -237,6 +243,11 @@ export default function BlueprintFlow({
     [graphData, allIntegrations]
   );
 
+  const edgeDependencies = useMemo(
+    () => edgeDependenciesOf(graphData, dependencies),
+    [graphData, dependencies]
+  );
+
   const impliedConnections = useMemo(() => {
     if (!showConnections || !graphData?.nodes) return [];
 
@@ -400,6 +411,9 @@ export default function BlueprintFlow({
           onLogicClick: (nodeId: string) =>
             setOpenLogicNodeId((prev) => (prev === nodeId ? null : nodeId)),
           dependencies,
+          edgeDependencies,
+          highlightedNodeIds,
+          onHighlightNodes: setHighlightedNodeIds,
         })}
       />
 

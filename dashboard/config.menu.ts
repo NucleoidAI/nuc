@@ -56,6 +56,11 @@ const menuConfig = {
           path: "https://greycollar.ai/docs",
           external: true,
         },
+        {
+          title: "Audit Trail",
+          icon: "lucide:file-clock",
+          path: "/audit-trail",
+        },
       ],
     },
   ],

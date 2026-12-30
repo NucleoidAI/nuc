@@ -1,6 +1,7 @@
 import AddTeam from "./src/pages/addTeam";
 import Agent from "./src/pages/agent";
 import Agents from "./src/pages/agents";
+import AuditTrail from "./src/pages/auditTrail";
 import Callback from "./src/pages/callback";
 import Chat from "./src/pages/chat";
 import Container from "./src/Container";
@@ -12,6 +13,7 @@ import Operation from "./src/pages/operation";
 import Reports from "./src/pages/reporting";
 import TaskScores from "./src/pages/taskScores";
 import Team from "./src/pages/team";
+
 import { DashboardLayout, FullScreenLayout } from "@canmingir/link/layouts";
 
 const routes = [
@@ -48,6 +50,7 @@ const routes = [
           { path: "/operation", element: <Operation /> },
           { path: "/teams/add", element: <AddTeam /> },
           { path: "/mcps/callback", element: <Callback /> },
+          { path: "/audit-trail", element: <AuditTrail /> },
         ],
       },
       {

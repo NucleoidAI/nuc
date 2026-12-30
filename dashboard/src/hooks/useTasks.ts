@@ -22,10 +22,12 @@ function useTasks(
     limit?: number;
     status?: "IN_PROGRESS" | "COMPLETED" | "FAILED";
     search?: string;
+    from?: string;
+    to?: string;
   } = {}
 ) {
   const { Api } = useApi();
-  const { page, limit, status, search } = pagination;
+  const { page, limit, status, search, from, to } = pagination;
 
   const [taskStatus] = useEvent("TASK_STATUS_CHANGED", null);
   const [taskCreated] = useEvent("TASK_CREATED", null);
@@ -47,6 +49,8 @@ function useTasks(
       if (limit) params.set("limit", String(limit));
       if (status) params.set("status", status);
       if (search) params.set("search", search);
+      if (from) params.set("from", from);
+      if (to) params.set("to", to);
 
       return http.get(`/tasks?${params.toString()}`);
     }, [
@@ -55,6 +59,8 @@ function useTasks(
       limit,
       status,
       search,
+      from,
+      to,
       ...eventDependencies,
       ...fetchState,
     ]);

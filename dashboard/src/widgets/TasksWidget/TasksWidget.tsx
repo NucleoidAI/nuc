@@ -2,6 +2,9 @@ import { Iconify } from "@canmingir/link/platform/components";
 import StatusToolbar from "../../components/StatusToolbar/StatusToolbar";
 import TaskDetails from "../../components/TaskDetails/TaskDetails";
 import TaskList from "../../components/TaskList/TaskList";
+import TimeRangePicker from "../../components/TimeRangePicker/TimeRangePicker";
+import dayjs from "dayjs";
+import { resolveTimeRange } from "../../utils/resolveTimeRange";
 import { useEvent } from "@nucleoidai/react-event";
 import useLoading from "../../hooks/useLoading";
 import useTasks from "../../hooks/useTasks";
@@ -17,11 +20,48 @@ import {
   Skeleton,
   Stack,
   TextField,
+  Typography,
   useMediaQuery,
 } from "@mui/material";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 
 const TASKS_PER_PAGE = 10;
+
+const DATE_RANGES = [
+  "All time",
+  "Today",
+  "Yesterday",
+  "Last 7 days",
+  "Last 30 days",
+  "Custom",
+];
+
+const EMPTY_TASK = {
+  id: "",
+  description: "",
+  status: "",
+  createdAt: "",
+  comment: "",
+  result: "",
+};
+
+function getDateRange(label: string, customFrom: string, customTo: string) {
+  if (label === "All time") return null;
+  if (label === "Custom" && (!customFrom || !customTo)) return null;
+
+  if (label === "Today" || label === "Yesterday") {
+    const day = label === "Today" ? dayjs() : dayjs().subtract(1, "day");
+    return {
+      from: day.startOf("day").toISOString(),
+      to: day.endOf("day").toISOString(),
+    };
+  }
+
+  const range = resolveTimeRange(label, { from: customFrom, to: customTo });
+  if (label === "Custom") return range;
+
+  return { from: range.from, to: dayjs().endOf("day").toISOString() };
+}
 
 function TasksWidget({
   agentId,
@@ -39,7 +79,15 @@ function TasksWidget({
   >("All");
   const [query, setQuery] = useState<string>("");
   const [search, setSearch] = useState<string>("");
+  const [dateRange, setDateRange] = useState<string>("All time");
+  const [customFrom, setCustomFrom] = useState<string>("");
+  const [customTo, setCustomTo] = useState<string>("");
   const [page, setPage] = useState(1);
+
+  const range = useMemo(
+    () => getDateRange(dateRange, customFrom, customTo),
+    [dateRange, customFrom, customTo]
+  );
 
   const { tasks, total, steps, getSteps, getTask, getTasks, loading } =
     useTasks(agentId, [aiResponded], {
@@ -47,6 +95,8 @@ function TasksWidget({
       limit: TASKS_PER_PAGE,
       status: selectedStatus === "All" ? undefined : selectedStatus,
       search,
+      from: range?.from,
+      to: range?.to,
     });
 
   const pageCount = Math.ceil((total || 0) / TASKS_PER_PAGE);
@@ -71,26 +121,37 @@ function TasksWidget({
     createdAt: string;
     comment: string;
     result: string | object | object[];
-  }>({
-    id: "",
-    description: "",
-    status: "",
-    createdAt: "",
-    comment: "",
-    result: "",
-  });
+  }>(EMPTY_TASK);
 
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
+  const hasFilter =
+    selectedStatus !== "All" || Boolean(search) || Boolean(range);
+
+  const visibleTask =
+    tasks.find((t) => t.id === selectedTask?.id) ??
+    (selectedTask?.id ? selectedTask : tasks[0]);
+
+  const resetList = () => {
+    setPage(1);
+    setSelectedTask(EMPTY_TASK);
+  };
+
   useEffect(() => {
+    if (!visibleTask) setDetailsExpanded(false);
+  }, [visibleTask]);
+
+  useEffect(() => {
+    if (query.trim() === search) return;
+
     const timeout = setTimeout(() => {
       setSearch(query.trim());
-      setPage(1);
+      resetList();
     }, 300);
 
     return () => clearTimeout(timeout);
-  }, [query]);
+  }, [query, search]);
 
   useEffect(() => {
     if (!taskId) return;
@@ -108,20 +169,6 @@ function TasksWidget({
   }, [taskId]);
 
   useEffect(() => {
-    if (taskId && tasks) {
-      const task = tasks.find((t) => t.id === taskId);
-      if (task) {
-        setSelectedTask(task);
-        return;
-      }
-    }
-    if (!taskId && !selectedTask?.id && tasks.length) {
-      setSelectedTask(tasks[0]);
-    }
-    // eslint-disable-next-line
-  }, [taskId, tasks]);
-
-  useEffect(() => {
     if (!agentId) return;
 
     const interval = setInterval(() => {
@@ -132,16 +179,16 @@ function TasksWidget({
   }, [agentId]);
 
   useEffect(() => {
-    if (!selectedTask?.id) return;
+    if (!visibleTask?.id) return;
 
-    getSteps(selectedTask.id);
+    getSteps(visibleTask.id);
     const interval = setInterval(() => {
-      getSteps(selectedTask.id);
+      getSteps(visibleTask.id);
     }, 2000);
 
     return () => clearInterval(interval);
     // eslint-disable-next-line
-  }, [selectedTask?.id]);
+  }, [visibleTask?.id]);
 
   const handleTaskSelect = (task) => {
     setSelectedTask(task);
@@ -188,7 +235,7 @@ function TasksWidget({
                   selectedStatus={selectedStatus}
                   handleChange={(e) => {
                     setSelectedStatus(e.target.value);
-                    setPage(1);
+                    resetList();
                   }}
                 />
 
@@ -212,6 +259,33 @@ function TasksWidget({
               </Stack>
             </Stack>
           </Card>
+        )}
+
+        {!supervisionRaised && (
+          <Box sx={{ flexShrink: 0 }}>
+            <TimeRangePicker
+              options={DATE_RANGES}
+              range={dateRange}
+              onRangeChange={(value) => {
+                setDateRange(value);
+                if (value !== "Custom") {
+                  setCustomFrom("");
+                  setCustomTo("");
+                }
+                resetList();
+              }}
+              customFrom={customFrom}
+              customTo={customTo}
+              onCustomFromChange={(value) => {
+                setCustomFrom(value);
+                resetList();
+              }}
+              onCustomToChange={(value) => {
+                setCustomTo(value);
+                resetList();
+              }}
+            />
+          </Box>
         )}
 
         <Box
@@ -259,7 +333,7 @@ function TasksWidget({
                 ) : (
                   <TaskList
                     tasks={tasks}
-                    selectedTask={selectedTask}
+                    selectedTask={visibleTask}
                     onTaskSelect={handleTaskSelect}
                   />
                 )}
@@ -345,13 +419,19 @@ function TasksWidget({
                   overflowY: "auto",
                 }}
               >
-                <TaskDetails
-                  task={selectedTask}
-                  steps={steps}
-                  getSteps={getSteps}
-                  isExpanded={detailsExpanded}
-                  onToggleExpand={() => setDetailsExpanded((prev) => !prev)}
-                />
+                {!visibleTask && hasFilter && !isLoading ? (
+                  <Typography variant="body2" color="text.disabled">
+                    No tasks found for this filter
+                  </Typography>
+                ) : (
+                  <TaskDetails
+                    task={visibleTask ?? selectedTask}
+                    steps={steps}
+                    getSteps={getSteps}
+                    isExpanded={detailsExpanded}
+                    onToggleExpand={() => setDetailsExpanded((prev) => !prev)}
+                  />
+                )}
               </Box>
             </Card>
           </>

@@ -18,6 +18,7 @@ function TimeRangePicker({
   customTo,
   onCustomFromChange,
   onCustomToChange,
+  options = TIME_RANGES,
 }: {
   range: string;
   onRangeChange: (range: string) => void;
@@ -25,6 +26,7 @@ function TimeRangePicker({
   customTo: string;
   onCustomFromChange: (value: string) => void;
   onCustomToChange: (value: string) => void;
+  options?: readonly string[];
 }) {
   return (
     <Card
@@ -36,7 +38,7 @@ function TimeRangePicker({
       }}
     >
       <Stack direction="row" spacing={1.5} sx={{ flexWrap: "wrap", gap: 1.5 }}>
-        {TIME_RANGES.map((option) => (
+        {options.map((option) => (
           <Button
             key={option}
             size="small"

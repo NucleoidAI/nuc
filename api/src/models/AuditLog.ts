@@ -32,10 +32,6 @@ class AuditLog extends Model {
   declare action: string;
 
   @AllowNull(true)
-  @Column(DataType.STRING)
-  declare environment: string | null;
-
-  @AllowNull(true)
   @Column(DataType.JSON)
   declare details: { label: string; value: string | null }[] | null;
 

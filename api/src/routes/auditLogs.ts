@@ -12,17 +12,15 @@ function toPositiveInteger(value?: string) {
 
 router.get("/", async (req, res) => {
   const { projectId: teamId } = req.session;
-  const { from, to, actor, category, action, environment, page, limit } =
-    req.query as {
-      from?: string;
-      to?: string;
-      actor?: string;
-      category?: string;
-      action?: string;
-      environment?: string;
-      page?: string;
-      limit?: string;
-    };
+  const { from, to, actor, category, action, page, limit } = req.query as {
+    from?: string;
+    to?: string;
+    actor?: string;
+    category?: string;
+    action?: string;
+    page?: string;
+    limit?: string;
+  };
 
   const pageNumber = toPositiveInteger(page);
   const limitNumber = toPositiveInteger(limit);
@@ -40,7 +38,6 @@ router.get("/", async (req, res) => {
     actor,
     category,
     action,
-    environment,
     page: pageNumber,
     limit: limitNumber,
   });

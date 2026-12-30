@@ -9,7 +9,6 @@ async function listByTeam({
   actor,
   category,
   action,
-  environment,
   page,
   limit,
 }: {
@@ -19,7 +18,6 @@ async function listByTeam({
   actor?: string;
   category?: string;
   action?: string;
-  environment?: string;
   page?: number;
   limit?: number;
 }) {
@@ -37,17 +35,8 @@ async function listByTeam({
       ...(actor ? { actor: { [Op.like]: `%${actor}%` } } : {}),
       ...(category ? { category } : {}),
       ...(action ? { action } : {}),
-      ...(environment ? { environment } : {}),
     },
-    attributes: [
-      "id",
-      "actor",
-      "category",
-      "action",
-      "environment",
-      "details",
-      "createdAt",
-    ],
+    attributes: ["id", "actor", "category", "action", "details", "createdAt"],
     order: [["createdAt", "DESC"]] as [string, "DESC"][],
   };
 

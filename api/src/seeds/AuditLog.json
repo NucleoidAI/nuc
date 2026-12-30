@@ -6,7 +6,6 @@
       "actor": "System",
       "category": "Task",
       "action": "TASK_COMPLETED",
-      "environment": "Land",
       "details": [
         {
           "label": "Task ID",
@@ -21,7 +20,6 @@
       "actor": "jane@company.com",
       "category": "Supervision",
       "action": "SUPERVISION_ANSWERED",
-      "environment": "Land",
       "details": [
         {
           "label": "Supervision ID",
@@ -40,7 +38,6 @@
       "actor": "System",
       "category": "Supervision",
       "action": "SUPERVISION_REQUESTED",
-      "environment": "Land",
       "details": [
         {
           "label": "Supervision ID",
@@ -59,7 +56,6 @@
       "actor": "System",
       "category": "Step",
       "action": "STEP_COMPLETED",
-      "environment": "Land",
       "details": [
         {
           "label": "Step ID",
@@ -78,7 +74,6 @@
       "actor": "System",
       "category": "Step",
       "action": "STEP_ADDED",
-      "environment": "Land",
       "details": [
         {
           "label": "Step ID",
@@ -97,7 +92,6 @@
       "actor": "john@company.com",
       "category": "Task",
       "action": "TASK_CREATED",
-      "environment": "Land",
       "details": [
         {
           "label": "Task ID",
@@ -112,7 +106,6 @@
       "actor": "Order Management Agent",
       "category": "Session",
       "action": "SESSION_AI_MESSAGE_SENT",
-      "environment": "Local",
       "details": [
         {
           "label": "Session ID",
@@ -131,7 +124,6 @@
       "actor": "jane@company.com",
       "category": "Session",
       "action": "SESSION_USER_MESSAGE_SENT",
-      "environment": "Local",
       "details": [
         {
           "label": "Session ID",
@@ -150,7 +142,6 @@
       "actor": "jane@company.com",
       "category": "Session",
       "action": "SESSION_STARTED",
-      "environment": "Local",
       "details": [
         {
           "label": "Session ID",
@@ -169,7 +160,6 @@
       "actor": "Order Management Agent",
       "category": "Message",
       "action": "TEAM_CHAT_ASSISTANT_MESSAGE_SENT",
-      "environment": "Default",
       "details": [
         {
           "label": "Message ID",
@@ -188,7 +178,6 @@
       "actor": "jane@company.com",
       "category": "Message",
       "action": "TEAM_CHAT_USER_MESSAGE_SENT",
-      "environment": "Default",
       "details": [
         {
           "label": "Message ID",
@@ -207,7 +196,6 @@
       "actor": "jane@company.com",
       "category": "Message",
       "action": "MESSAGES_LOADED",
-      "environment": "Default",
       "details": [
         {
           "label": "Team ID",
@@ -222,7 +210,6 @@
       "actor": "System",
       "category": "Knowledge",
       "action": "KNOWLEDGE_LOADED",
-      "environment": "Default",
       "details": [
         {
           "label": "Knowledge ID",
@@ -241,7 +228,6 @@
       "actor": "jane@company.com",
       "category": "Knowledge",
       "action": "KNOWLEDGE_CREATED",
-      "environment": "Default",
       "details": [
         {
           "label": "Knowledge ID",
@@ -260,7 +246,6 @@
       "actor": "System",
       "category": "Blueprint",
       "action": "BLUEPRINT_DESCRIPTION_GENERATED",
-      "environment": "Default",
       "details": [
         {
           "label": "Blueprint ID",
@@ -275,7 +260,6 @@
       "actor": "john@company.com",
       "category": "Blueprint",
       "action": "BLUEPRINT_CREATED",
-      "environment": "Default",
       "details": [
         {
           "label": "Blueprint ID",
@@ -290,7 +274,6 @@
       "actor": "jane@company.com",
       "category": "Authentication",
       "action": "SUCCESSFUL_LOGIN",
-      "environment": null,
       "details": [
         {
           "label": "User ID",
@@ -305,7 +288,6 @@
       "actor": null,
       "category": "Authentication",
       "action": "FAILED_LOGIN",
-      "environment": null,
       "details": [
         {
           "label": "User ID",
@@ -320,7 +302,6 @@
       "actor": "john@company.com",
       "category": "Authentication",
       "action": "SESSION_EXPIRED",
-      "environment": null,
       "details": [
         {
           "label": "User ID",
@@ -335,7 +316,6 @@
       "actor": "john@company.com",
       "category": "Authentication",
       "action": "USER_LOGOUT",
-      "environment": null,
       "details": [
         {
           "label": "User ID",

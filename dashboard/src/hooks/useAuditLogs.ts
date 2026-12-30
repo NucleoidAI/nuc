@@ -12,7 +12,6 @@ export type AuditLogRecord = {
   actor: string | null;
   category: string;
   action: string;
-  environment: string | null;
   details: AuditLogDetail[] | null;
   createdAt: string;
 };
@@ -23,14 +22,12 @@ export type AuditLogFilters = {
   actor?: string;
   category?: string;
   action?: string;
-  environment?: string;
   page?: number;
   limit?: number;
 };
 
 function useAuditLogs(filters: AuditLogFilters = {}) {
-  const { from, to, actor, category, action, environment, page, limit } =
-    filters;
+  const { from, to, actor, category, action, page, limit } = filters;
   const { Api } = useApi();
   const [teamSelected] = useEvent("PROJECT_SELECTED", { projectId: null });
 
@@ -41,23 +38,12 @@ function useAuditLogs(filters: AuditLogFilters = {}) {
     if (actor) params.set("actor", actor);
     if (category) params.set("category", category);
     if (action) params.set("action", action);
-    if (environment) params.set("environment", environment);
     if (page) params.set("page", String(page));
     if (limit) params.set("limit", String(limit));
 
     const queryString = params.toString();
     return http.get(`/audit-logs${queryString ? `?${queryString}` : ""}`);
-  }, [
-    from,
-    to,
-    actor,
-    category,
-    action,
-    environment,
-    page,
-    limit,
-    teamSelected,
-  ]);
+  }, [from, to, actor, category, action, page, limit, teamSelected]);
 
   const isPaginated = Boolean(data && !Array.isArray(data));
 

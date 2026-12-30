@@ -3,12 +3,7 @@ import dayjs from "dayjs";
 import useAuditLogs from "../../hooks/useAuditLogs";
 import useLoading from "../../hooks/useLoading";
 
-import {
-  ACTION_GROUPS,
-  ACTION_LABELS,
-  CATEGORIES,
-  ENVIRONMENTS,
-} from "./auditTrailData";
+import { ACTION_GROUPS, ACTION_LABELS, CATEGORIES } from "./auditTrailData";
 import {
   Box,
   Button,
@@ -36,7 +31,7 @@ import { Iconify, Scrollbar } from "@canmingir/link/platform/components";
 
 const EMPTY_VALUE = "—";
 const PAGE_SIZE = 10;
-const COLUMN_COUNT = 6;
+const COLUMN_COUNT = 5;
 const SEARCH_DELAY = 300;
 const CELL_PADDING = { px: { xs: 1, md: 2 } };
 const MENU_PROPS = {
@@ -72,11 +67,10 @@ function formatTimestamp(value: string) {
 function ColumnWidths() {
   return (
     <colgroup>
-      <col style={{ width: "16%" }} />
+      <col style={{ width: "20%" }} />
+      <col style={{ width: "25%" }} />
       <col style={{ width: "18%" }} />
-      <col style={{ width: "13%" }} />
       <col />
-      <col style={{ width: "12%" }} />
       <col style={{ width: 56 }} />
     </colgroup>
   );
@@ -107,7 +101,6 @@ function AuditTrailWidget() {
   const [actorFilter, setActorFilter] = useState("");
   const [category, setCategory] = useState("");
   const [action, setAction] = useState("");
-  const [environment, setEnvironment] = useState("");
   const [dateFrom, setDateFrom] = useState(
     dayjs().subtract(7, "day").format("YYYY-MM-DD")
   );
@@ -129,7 +122,6 @@ function AuditTrailWidget() {
     actor: actorFilter,
     category,
     action,
-    environment,
     page,
     limit: PAGE_SIZE,
   });
@@ -153,11 +145,6 @@ function AuditTrailWidget() {
 
   const handleActionChange = (value: string) => {
     setAction(value);
-    setPage(1);
-  };
-
-  const handleEnvironmentChange = (value: string) => {
-    setEnvironment(value);
     setPage(1);
   };
 
@@ -231,21 +218,6 @@ function AuditTrailWidget() {
             )),
           ])}
         </Select>
-        <Select
-          size="small"
-          displayEmpty
-          value={environment}
-          onChange={(e) => handleEnvironmentChange(e.target.value)}
-          MenuProps={MENU_PROPS}
-          sx={{ width: 180 }}
-        >
-          <MenuItem value="">All environments</MenuItem>
-          {ENVIRONMENTS.map((item) => (
-            <MenuItem key={item} value={item}>
-              {item}
-            </MenuItem>
-          ))}
-        </Select>
         <AuditTrailDateRange
           from={dateFrom}
           to={dateTo}
@@ -309,7 +281,6 @@ function AuditTrailWidget() {
                   <TableCell>Actor</TableCell>
                   <TableCell>Category</TableCell>
                   <TableCell>Action</TableCell>
-                  <TableCell>Environment</TableCell>
                   <TableCell />
                 </TableRow>
               </TableHead>
@@ -388,15 +359,6 @@ function AuditTrailWidget() {
                           </TableCell>
                           <TableCell>
                             {ACTION_LABELS[log.action] ?? log.action}
-                          </TableCell>
-                          <TableCell
-                            sx={{
-                              color: log.environment
-                                ? "text.secondary"
-                                : "text.disabled",
-                            }}
-                          >
-                            {log.environment ?? EMPTY_VALUE}
                           </TableCell>
                           <TableCell align="right">
                             <IconButton

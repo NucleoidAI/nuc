@@ -89,5 +89,3 @@ export const ACTION_LABELS: Record<string, string> = Object.fromEntries(
     group.actions.map((item) => [item.value, item.label])
   )
 );
-
-export const ENVIRONMENTS = ["Default", "Land", "Local"];

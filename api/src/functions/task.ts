@@ -1,13 +1,15 @@
+import { Op, col, fn, where as sqlWhere } from "sequelize";
+import { pinMockOutputOf, pinOutputModeOf } from "../lib/blueprintNodes";
+
 import Agent from "../models/Agent";
 import Blueprint from "../models/Blueprint";
 import LLMLog from "../models/LLMLog";
 import Step from "../models/Step";
 import Supervising from "../models/Supervising";
 import Task from "../models/Task";
-import { Op, col, fn } from "sequelize";
 import { event } from "@canmingir/link-express/event/client";
-import { pinMockOutputOf, pinOutputModeOf } from "../lib/blueprintNodes";
 import llmLog from "./llmLog";
+import { paginate } from "@canmingir/link-express/pagination";
 
 async function create({
   agentId,
@@ -222,16 +224,23 @@ async function listWithAgents({
   teamId,
   agentId,
   status,
+  effectiveStatus,
   from,
   to,
+  page,
+  limit,
 }: {
   teamId: string;
   agentId?: string;
   status?: "IN_PROGRESS" | "COMPLETED" | "FAILED";
+  effectiveStatus?: "IN_PROGRESS" | "COMPLETED" | "FAILED" | "AWAITING";
   from?: string;
   to?: string;
+  page?: number;
+  limit?: number;
 }) {
   const where: {
+    id?: { [Op.in]: string[] } | { [Op.notIn]: string[] };
     agentId?: string;
     status?: "IN_PROGRESS" | "COMPLETED" | "FAILED";
     createdAt?: { [Op.between]: [string, string] };
@@ -245,11 +254,29 @@ async function listWithAgents({
     where.status = status;
   }
 
+  if (effectiveStatus === "AWAITING" || effectiveStatus === "IN_PROGRESS") {
+    const openSupervisings = await Supervising.findAll({
+      where: { status: "IN_PROGRESS" },
+      attributes: ["taskId"],
+    });
+    const supervisedTaskIds = openSupervisings
+      .map((supervising) => supervising.taskId)
+      .filter(Boolean);
+
+    where.status = "IN_PROGRESS";
+    where.id =
+      effectiveStatus === "AWAITING"
+        ? { [Op.in]: supervisedTaskIds }
+        : { [Op.notIn]: supervisedTaskIds };
+  } else if (effectiveStatus) {
+    where.status = effectiveStatus;
+  }
+
   if (from && to) {
     where.createdAt = { [Op.between]: [from, to] };
   }
 
-  const taskInstances = await Task.findAll({
+  const findOptions = {
     attributes: ["id", "description", "status", "comment", "createdAt"],
     include: [
       {
@@ -260,8 +287,17 @@ async function listWithAgents({
       },
     ],
     where,
-    order: [["createdAt", "DESC"]],
-  });
+    order: [
+      ["createdAt", "DESC"],
+      ["id", "DESC"],
+    ] as [string, "DESC"][],
+  };
+
+  const isPaginated = Boolean(page && limit);
+
+  const { items: taskInstances, total } = isPaginated
+    ? await paginate(Task, findOptions, { page, limit })
+    : { items: await Task.findAll(findOptions), total: undefined };
 
   const taskIds = taskInstances.map((task) => task.id);
 
@@ -303,7 +339,7 @@ async function listWithAgents({
     awaitingSupervisings.map((supervising) => supervising.taskId),
   );
 
-  return taskInstances.map((task) => {
+  const tasks = taskInstances.map((task) => {
     const usage = usageByTask.get(task.id);
     return {
       ...task.toJSON(),
@@ -317,20 +353,83 @@ async function listWithAgents({
       totalTokens: Number(usage?.totalTokens ?? 0),
     };
   });
+
+  if (isPaginated) {
+    return { items: tasks, total, page, limit };
+  }
+
+  return tasks;
 }
 
 async function listWithEffectiveStatus({
   teamId,
   agentId,
+  status,
+  search,
   from,
   to,
+  page,
+  limit,
 }: {
   teamId: string;
   agentId?: string;
+  status?: "IN_PROGRESS" | "COMPLETED" | "FAILED";
+  search?: string;
   from?: string;
   to?: string;
+  page?: number;
+  limit?: number;
 }) {
-  const tasks = await list({ teamId, agentId, from, to });
+  const where: {
+    agentId?: string;
+    status?: "IN_PROGRESS" | "COMPLETED" | "FAILED";
+    createdAt?: { [Op.between]: [string, string] };
+    [Op.and]?: ReturnType<typeof sqlWhere>[];
+  } = {};
+
+  if (agentId) {
+    where.agentId = agentId;
+  }
+
+  if (status) {
+    where.status = status;
+  }
+
+  if (search) {
+    where[Op.and] = [
+      sqlWhere(fn("LOWER", col("Task.description")), {
+        [Op.like]: `%${search.toLowerCase()}%`,
+      }),
+    ];
+  }
+
+  if (from && to) {
+    where.createdAt = { [Op.between]: [from, to] };
+  }
+
+  const findOptions = {
+    include: [
+      {
+        model: Agent,
+        attributes: [] as string[],
+        where: { teamId },
+        required: true,
+      },
+    ],
+    where,
+    order: [
+      ["createdAt", "DESC"],
+      ["id", "DESC"],
+    ] as [string, "DESC"][],
+  };
+
+  const isPaginated = Boolean(page && limit);
+
+  const { items: taskInstances, total } = isPaginated
+    ? await paginate(Task, findOptions, { page, limit })
+    : { items: await Task.findAll(findOptions), total: undefined };
+
+  const tasks = taskInstances.map((task) => task.toJSON());
   const taskIds = tasks.map((task) => task.id);
 
   const [awaitingSupervisings, pinnedSteps] = taskIds.length
@@ -351,7 +450,7 @@ async function listWithEffectiveStatus({
   );
   const pinnedTaskIds = new Set(pinnedSteps.map((step) => step.taskId));
 
-  return tasks.map((task) => ({
+  const items = tasks.map((task) => ({
     ...task,
     effectiveStatus:
       task.status !== "IN_PROGRESS"
@@ -362,6 +461,12 @@ async function listWithEffectiveStatus({
         ? "AWAITING"
         : task.status,
   }));
+
+  if (isPaginated) {
+    return { items, total, page, limit };
+  }
+
+  return items;
 }
 
 async function addStep({

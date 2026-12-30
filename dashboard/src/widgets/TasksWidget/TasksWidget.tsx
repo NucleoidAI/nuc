@@ -13,12 +13,15 @@ import {
   Dialog,
   DialogContent,
   IconButton,
+  Pagination,
   Skeleton,
   Stack,
   TextField,
   useMediaQuery,
 } from "@mui/material";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+
+const TASKS_PER_PAGE = 10;
 
 function TasksWidget({
   agentId,
@@ -31,19 +34,35 @@ function TasksWidget({
 }) {
   const [aiResponded] = useEvent("AI_RESPONDED", null);
 
-  const { tasks, steps, getSteps, getTasks, loading } = useTasks(agentId, [
-    aiResponded,
-  ]);
+  const [selectedStatus, setSelectedStatus] = useState<
+    "All" | "COMPLETED" | "IN_PROGRESS" | "FAILED"
+  >("All");
+  const [query, setQuery] = useState<string>("");
+  const [search, setSearch] = useState<string>("");
+  const [page, setPage] = useState(1);
+
+  const { tasks, total, steps, getSteps, getTask, getTasks, loading } =
+    useTasks(agentId, [aiResponded], {
+      page,
+      limit: TASKS_PER_PAGE,
+      status: selectedStatus === "All" ? undefined : selectedStatus,
+      search,
+    });
+
+  const pageCount = Math.ceil((total || 0) / TASKS_PER_PAGE);
+
+  useEffect(() => {
+    if (total === undefined) return;
+
+    const lastPage = Math.max(pageCount, 1);
+    if (page > lastPage) setPage(lastPage);
+  }, [total, page, pageCount]);
 
   const getTasksRef = useRef(getTasks);
   getTasksRef.current = getTasks;
 
   const isLoading = useLoading(loading);
 
-  const [selectedStatus, setSelectedStatus] = useState<
-    "All" | "COMPLETED" | "IN_PROGRESS" | "FAILED"
-  >("All");
-  const [query, setQuery] = useState<string>("");
   const [detailsExpanded, setDetailsExpanded] = useState<boolean>(false);
   const [selectedTask, setSelectedTask] = useState<{
     id: string;
@@ -64,25 +83,29 @@ function TasksWidget({
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
-  const filteredTasks = useMemo(() => {
-    const q = query.trim().toLowerCase();
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      setSearch(query.trim());
+      setPage(1);
+    }, 300);
 
-    return (tasks || [])
-      .filter(
-        (t) => selectedStatus === "All" || (t && t.status === selectedStatus)
-      )
-      .filter(
-        (t) =>
-          !q ||
-          String(t?.description || "")
-            .toLowerCase()
-            .includes(q)
-      )
-      .sort(
-        (a, b) =>
-          new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
-      );
-  }, [tasks, selectedStatus, query]);
+    return () => clearTimeout(timeout);
+  }, [query]);
+
+  useEffect(() => {
+    if (!taskId) return;
+
+    let active = true;
+
+    getTask(taskId).then((task) => {
+      if (active && task) setSelectedTask(task);
+    });
+
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line
+  }, [taskId]);
 
   useEffect(() => {
     if (taskId && tasks) {
@@ -92,11 +115,11 @@ function TasksWidget({
         return;
       }
     }
-    if (!selectedTask?.id && filteredTasks.length) {
-      setSelectedTask(filteredTasks[0]);
+    if (!taskId && !selectedTask?.id && tasks.length) {
+      setSelectedTask(tasks[0]);
     }
     // eslint-disable-next-line
-  }, [filteredTasks.length, taskId, tasks]);
+  }, [taskId, tasks]);
 
   useEffect(() => {
     if (!agentId) return;
@@ -163,7 +186,10 @@ function TasksWidget({
                 <StatusToolbar
                   statuses={["All", "COMPLETED", "IN_PROGRESS", "FAILED"]}
                   selectedStatus={selectedStatus}
-                  handleChange={(e) => setSelectedStatus(e.target.value)}
+                  handleChange={(e) => {
+                    setSelectedStatus(e.target.value);
+                    setPage(1);
+                  }}
                 />
 
                 <TextField
@@ -215,25 +241,41 @@ function TasksWidget({
                 minHeight: 0,
                 display: "flex",
                 flexDirection: "column",
-                overflowY: "auto",
+                overflow: "hidden",
               }}
             >
-              {isLoading ? (
-                <Stack sx={{ p: 2, gap: 1.5 }}>
-                  {[...Array(6)].map((_, i) => (
-                    <Skeleton
-                      key={i}
-                      variant="rounded"
-                      height={56}
-                      sx={{ borderRadius: 1 }}
-                    />
-                  ))}
-                </Stack>
-              ) : (
-                <TaskList
-                  tasks={filteredTasks}
-                  selectedTask={selectedTask}
-                  onTaskSelect={handleTaskSelect}
+              <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+                {isLoading ? (
+                  <Stack sx={{ p: 2, gap: 1.5 }}>
+                    {[...Array(6)].map((_, i) => (
+                      <Skeleton
+                        key={i}
+                        variant="rounded"
+                        height={56}
+                        sx={{ borderRadius: 1 }}
+                      />
+                    ))}
+                  </Stack>
+                ) : (
+                  <TaskList
+                    tasks={tasks}
+                    selectedTask={selectedTask}
+                    onTaskSelect={handleTaskSelect}
+                  />
+                )}
+              </Box>
+
+              {pageCount > 1 && (
+                <Pagination
+                  count={pageCount}
+                  page={page}
+                  onChange={(_, value) => setPage(value)}
+                  sx={{
+                    pt: 2,
+                    pb: 2,
+                    display: "flex",
+                    justifyContent: "center",
+                  }}
                 />
               )}
             </Card>

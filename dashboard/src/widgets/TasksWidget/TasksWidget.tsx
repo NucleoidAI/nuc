@@ -123,7 +123,12 @@ function TasksWidget({
   }, [tasks, selectedStatus, query, dateRange, customFrom, customTo]);
 
   const visibleTask =
-    filteredTasks.find((t) => t.id === selectedTask?.id) ?? filteredTasks[0];
+    filteredTasks.find((t) => t.id === (selectedTask?.id || taskId)) ??
+    filteredTasks[0];
+
+  useEffect(() => {
+    if (!visibleTask) setDetailsExpanded(false);
+  }, [visibleTask]);
 
   useEffect(() => {
     if (taskId && tasks) {

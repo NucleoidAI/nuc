@@ -1,3 +1,5 @@
+import { jsonRequestOf, startNodeOf } from "../lib/apiNodes";
+
 import Agent from "../models/Agent";
 import Joi from "joi";
 import Task from "../models/Task";
@@ -6,7 +8,6 @@ import agentFn from "../functions/agent";
 import apiSchema from "../lib/apiSchema";
 import blueprintFn from "../functions/blueprint";
 import express from "express";
-import { jsonRequestOf, startNodeOf } from "../lib/apiNodes";
 import schemas from "../schemas";
 import sessionFn from "../functions/session";
 import task from "../functions/task";
@@ -47,7 +48,7 @@ router.post("/", async (req, res) => {
           .optional(),
         variables: Joi.object().optional(),
         debug: Joi.boolean().optional(),
-      })
+      }),
     );
 
   const agent = await Agent.findByPk(agentId);
@@ -81,7 +82,7 @@ router.post("/", async (req, res) => {
     const input = apiSchema.validate(
       start.properties?.fields ?? [],
       request.body,
-      { strict: Boolean(start.properties?.strict) }
+      { strict: Boolean(start.properties?.strict) },
     );
 
     if (!input.success) {
@@ -108,22 +109,32 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
   const { projectId: teamId } = req.session;
-  const { agentId, from, to } = Joi.attempt(
+  const { agentId, status, search, from, to, page, limit } = Joi.attempt(
     req.query,
     Joi.object({
       agentId: Joi.string()
         .guid({ version: ["uuidv4"] })
         .optional(),
+      status: Joi.string()
+        .valid("IN_PROGRESS", "COMPLETED", "FAILED")
+        .optional(),
+      search: Joi.string().trim().allow("").optional(),
       from: Joi.string().isoDate().optional(),
       to: Joi.string().isoDate().optional(),
-    })
+      page: Joi.number().integer().min(1).optional(),
+      limit: Joi.number().integer().min(1).optional(),
+    }),
   );
 
   const tasks = await task.listWithEffectiveStatus({
     teamId,
     agentId,
+    status,
+    search,
     from,
     to,
+    page,
+    limit,
   });
 
   return res.status(200).json(tasks);
@@ -131,9 +142,20 @@ router.get("/", async (req, res) => {
 
 router.get("/agents", async (req, res) => {
   const { projectId: teamId } = req.session;
-  const { status, from, to } = Joi.attempt(req.query, schemas.Task.list);
+  const { status, effectiveStatus, from, to, page, limit } = Joi.attempt(
+    req.query,
+    schemas.Task.list,
+  );
 
-  const tasks = await task.listWithAgents({ teamId, status, from, to });
+  const tasks = await task.listWithAgents({
+    teamId,
+    status,
+    effectiveStatus,
+    from,
+    to,
+    page,
+    limit,
+  });
 
   return res.status(200).json(tasks);
 });
@@ -141,7 +163,10 @@ router.get("/agents", async (req, res) => {
 router.get("/agents/:agentId", async (req, res) => {
   const { projectId: teamId } = req.session;
   const { agentId } = Joi.attempt(req.params, schemas.Task.agentParams);
-  const { status, from, to } = Joi.attempt(req.query, schemas.Task.list);
+  const { status, effectiveStatus, from, to, page, limit } = Joi.attempt(
+    req.query,
+    schemas.Task.list,
+  );
 
   const agent = await Agent.findByPk(agentId);
 
@@ -157,8 +182,11 @@ router.get("/agents/:agentId", async (req, res) => {
     teamId,
     agentId,
     status,
+    effectiveStatus,
     from,
     to,
+    page,
+    limit,
   });
 
   return res.status(200).json(tasks);
@@ -257,7 +285,7 @@ router.patch("/:taskId/steps/:stepId", async (req, res) => {
     req.body,
     Joi.object({
       comment: Joi.string().max(100).allow(null, "").optional(),
-    })
+    }),
   );
 
   await task.updateStepComment({ taskId, stepId, comment: comment ?? null });

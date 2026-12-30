@@ -11,12 +11,15 @@ import {
   FormControl,
   InputLabel,
   MenuItem,
+  Pagination,
   Select,
   Skeleton,
   Stack,
   Typography,
 } from "@mui/material";
 import { useEffect, useState } from "react";
+
+const TASKS_PER_PAGE = 10;
 
 type Task = {
   id: string;
@@ -45,12 +48,24 @@ function TaskScoresWidget({
     }
   }, [isFixedAgent, selectedAgentId, agents]);
 
+  const [page, setPage] = useState(1);
+
   const {
     tasks,
+    total,
     loading: tasksLoading,
     steps,
     getSteps,
-  } = useTasks(selectedAgentId);
+  } = useTasks(selectedAgentId, [], { page, limit: TASKS_PER_PAGE });
+
+  const pageCount = Math.ceil((total || 0) / TASKS_PER_PAGE);
+
+  useEffect(() => {
+    if (total === undefined) return;
+
+    const lastPage = Math.max(pageCount, 1);
+    if (page > lastPage) setPage(lastPage);
+  }, [total, page, pageCount]);
 
   const isTasksLoading = useLoading(tasksLoading);
   const isLoading = useLoading(loading);
@@ -84,7 +99,10 @@ function TaskScoresWidget({
                 <Select
                   label="Agents"
                   value={selectedAgentId}
-                  onChange={(e) => setSelectedAgentId(e.target.value)}
+                  onChange={(e) => {
+                    setSelectedAgentId(e.target.value);
+                    setPage(1);
+                  }}
                   renderValue={(val) => {
                     if (!val) return "Select an agent";
                     const agent = agents?.find(
@@ -156,7 +174,7 @@ function TaskScoresWidget({
             </Typography>
           </Box>
           {isTasksLoading ? (
-            <Stack sx={{ p: 2, gap: 1.5 }}>
+            <Stack sx={{ p: 2, gap: 1.5, flex: 1, overflow: "hidden" }}>
               {[...Array(6)].map((_, i) => (
                 <Skeleton
                   key={i}
@@ -167,13 +185,27 @@ function TaskScoresWidget({
               ))}
             </Stack>
           ) : (
-            <Box sx={{ flex: 1, minHeight: 0, overflow: "hidden" }}>
+            <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
               <TaskList
                 tasks={tasks ?? []}
                 selectedTask={selectedTask}
                 onTaskSelect={handleTaskSelect}
               />
             </Box>
+          )}
+
+          {pageCount > 1 && (
+            <Pagination
+              count={pageCount}
+              page={page}
+              onChange={(_, value) => setPage(value)}
+              sx={{
+                pt: 2,
+                pb: 2,
+                display: "flex",
+                justifyContent: "center",
+              }}
+            />
           )}
         </Card>
 

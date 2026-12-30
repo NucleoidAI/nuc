@@ -22,7 +22,7 @@ import {
   TableRow,
   Typography,
 } from "@mui/material";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 type TaskStatus =
   | "COMPLETED"
@@ -82,9 +82,17 @@ function TasksTableWidget({ range }: { range: { from: string; to: string } }) {
   const { agents } = getTeamAgents();
   const { getStatusCounts } = useTaskStats();
   const { getTasksWithAgents } = useTasks(
-    agentFilter === "ALL" ? "" : agentFilter
+    agentFilter === "ALL" ? "" : agentFilter,
+    [],
+    { page: 1, limit: TASKS_PER_PAGE }
   );
-  const { tasks } = getTasksWithAgents({ from: range.from, to: range.to });
+  const { tasks, total } = getTasksWithAgents({
+    from: range.from,
+    to: range.to,
+    effectiveStatus: statusFilter === "ALL" ? undefined : statusFilter,
+    page: tasksPage,
+    limit: TASKS_PER_PAGE,
+  });
   const { counts: statusCounts } = getStatusCounts({
     agentId: agentFilter === "ALL" ? undefined : agentFilter,
     from: range.from,
@@ -104,12 +112,6 @@ function TasksTableWidget({ range }: { range: { from: string; to: string } }) {
     }));
   }, [tasks]);
 
-  const filteredTasks = useMemo(() => {
-    return taskRows.filter(
-      (task) => statusFilter === "ALL" || task.status === statusFilter
-    );
-  }, [taskRows, statusFilter]);
-
   const goToTask = (agentId: string, taskId: string) => {
     const agent = (agents ?? []).find((a) => a.id === agentId);
     if (!agent) return;
@@ -119,18 +121,18 @@ function TasksTableWidget({ range }: { range: { from: string; to: string } }) {
     setAgentDrawerOpen(true);
   };
 
-  const tasksPageCount = Math.max(
-    1,
-    Math.ceil(filteredTasks.length / TASKS_PER_PAGE)
-  );
-  if (tasksPage > tasksPageCount) {
-    setTasksPage(tasksPageCount);
-  }
+  const tasksPageCount = Math.ceil((total || 0) / TASKS_PER_PAGE);
 
-  const pagedTasks = filteredTasks.slice(
-    (tasksPage - 1) * TASKS_PER_PAGE,
-    tasksPage * TASKS_PER_PAGE
-  );
+  useEffect(() => {
+    setTasksPage(1);
+  }, [range.from, range.to]);
+
+  useEffect(() => {
+    if (total === undefined) return;
+
+    const lastPage = Math.max(tasksPageCount, 1);
+    if (tasksPage > lastPage) setTasksPage(lastPage);
+  }, [total, tasksPage, tasksPageCount]);
 
   const statusFilters: Array<{ key: "ALL" | TaskStatus; label: string }> = [
     { key: "ALL", label: `All ${statusCounts.total}` },
@@ -207,22 +209,34 @@ function TasksTableWidget({ range }: { range: { from: string; to: string } }) {
       <Box sx={{ overflowX: "auto" }}>
         <Table
           sx={{
-            "& th, & td": { py: 1.75, px: 2 },
+            tableLayout: "fixed",
+            minWidth: 880,
+            "& th, & td": { py: 1.75, px: { xs: 1.5, xl: 2 } },
           }}
         >
           <TableHead>
             <TableRow>
-              <TableCell>Task</TableCell>
-              <TableCell>Agent</TableCell>
-              <TableCell>Status</TableCell>
-              <TableCell>Started</TableCell>
-              <TableCell>Duration</TableCell>
-              <TableCell align="right">Tokens</TableCell>
-              <TableCell />
+              <TableCell sx={{ width: { xs: "20%", xl: "22%" } }}>
+                Task
+              </TableCell>
+              <TableCell sx={{ width: "20%" }}>Agent</TableCell>
+              <TableCell sx={{ width: { xs: "19%", xl: "14%" } }}>
+                Status
+              </TableCell>
+              <TableCell sx={{ width: { xs: "12%", xl: "13%" } }}>
+                Started
+              </TableCell>
+              <TableCell sx={{ width: { xs: "9%", xl: "10%" } }}>
+                Duration
+              </TableCell>
+              <TableCell align="right" sx={{ width: { xs: "8%", xl: "9%" } }}>
+                Tokens
+              </TableCell>
+              <TableCell sx={{ width: "12%" }} />
             </TableRow>
           </TableHead>
           <TableBody>
-            {filteredTasks.length === 0 ? (
+            {taskRows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7}>
                   <Box sx={{ py: 6, textAlign: "center" }}>
@@ -238,7 +252,7 @@ function TasksTableWidget({ range }: { range: { from: string; to: string } }) {
                 </TableCell>
               </TableRow>
             ) : (
-              pagedTasks.map((task) => (
+              taskRows.map((task) => (
                 <TableRow key={task.id} hover>
                   <TableCell sx={{ maxWidth: 200 }}>
                     <Typography
@@ -284,7 +298,7 @@ function TasksTableWidget({ range }: { range: { from: string; to: string } }) {
         </Table>
       </Box>
 
-      {filteredTasks.length > TASKS_PER_PAGE && (
+      {tasksPageCount > 1 && (
         <Stack alignItems="center" sx={{ py: 2 }}>
           <Pagination
             count={tasksPageCount}

@@ -82,7 +82,9 @@ function TasksTableWidget({ range }: { range: { from: string; to: string } }) {
   const { agents } = getTeamAgents();
   const { getStatusCounts } = useTaskStats();
   const { getTasksWithAgents } = useTasks(
-    agentFilter === "ALL" ? "" : agentFilter
+    agentFilter === "ALL" ? "" : agentFilter,
+    [],
+    { page: 1, limit: TASKS_PER_PAGE }
   );
   const { tasks, total } = getTasksWithAgents({
     from: range.from,

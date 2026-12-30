@@ -396,8 +396,12 @@ describe("Agent page", () => {
 
   it("selects a task and opens its task flow", function () {
     cy.intercept("GET", `/api/agents/${this.agent.id}`, this.agent);
-    cy.intercept("GET", `/api/tasks?agentId=${this.agent.id}`, {
-      fixture: "agent-page/tasks/tasks.json",
+    cy.fixture("agent-page/tasks/tasks.json").then((tasks) => {
+      cy.intercept(
+        "GET",
+        `/api/tasks?agentId=${this.agent.id}&page=1&limit=10`,
+        { items: tasks, total: tasks.length }
+      );
     });
     cy.intercept(
       "GET",
@@ -420,8 +424,12 @@ describe("Agent page", () => {
 
   it("expands and minimizes the task details panel", function () {
     cy.intercept("GET", `/api/agents/${this.agent.id}`, this.agent);
-    cy.intercept("GET", `/api/tasks?agentId=${this.agent.id}`, {
-      fixture: "agent-page/tasks/tasks.json",
+    cy.fixture("agent-page/tasks/tasks.json").then((tasks) => {
+      cy.intercept(
+        "GET",
+        `/api/tasks?agentId=${this.agent.id}&page=1&limit=10`,
+        { items: tasks, total: tasks.length }
+      );
     });
     cy.intercept(
       "GET",

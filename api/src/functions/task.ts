@@ -256,7 +256,18 @@ async function listWithAgents({
 
   if (effectiveStatus === "AWAITING" || effectiveStatus === "IN_PROGRESS") {
     const openSupervisings = await Supervising.findAll({
-      where: { status: "IN_PROGRESS" },
+      where: {
+        status: "IN_PROGRESS",
+        ...(agentId ? { agentId } : {}),
+      },
+      include: [
+        {
+          model: Agent,
+          attributes: [],
+          where: { teamId },
+          required: true,
+        },
+      ],
       attributes: ["taskId"],
     });
     const supervisedTaskIds = openSupervisings
@@ -396,9 +407,11 @@ async function listWithEffectiveStatus({
   }
 
   if (search) {
+    const description = fn("LOWER", col("Task.description"));
+
     where[Op.and] = [
-      sqlWhere(fn("LOWER", col("Task.description")), {
-        [Op.like]: `%${search.toLowerCase()}%`,
+      sqlWhere(fn("REPLACE", description, fn("LOWER", search), ""), {
+        [Op.ne]: description,
       }),
     ];
   }

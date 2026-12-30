@@ -157,9 +157,12 @@ function TasksWidget({
     if (!taskId) return;
 
     let active = true;
+    setSelectedTask(EMPTY_TASK);
 
     getTask(taskId).then((task) => {
-      if (active && task) setSelectedTask(task);
+      if (active && task) {
+        setSelectedTask((current) => (current?.id ? current : task));
+      }
     });
 
     return () => {
@@ -167,6 +170,27 @@ function TasksWidget({
     };
     // eslint-disable-next-line
   }, [taskId]);
+
+  const selectedTaskId = selectedTask?.id;
+  const isSelectedOnPage = tasks.some((t) => t.id === selectedTaskId);
+
+  useEffect(() => {
+    if (!selectedTaskId || isSelectedOnPage) return;
+
+    let active = true;
+
+    const interval = setInterval(() => {
+      getTask(selectedTaskId).then((task) => {
+        if (active && task) setSelectedTask(task);
+      });
+    }, 5000);
+
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+    // eslint-disable-next-line
+  }, [selectedTaskId, isSelectedOnPage]);
 
   useEffect(() => {
     if (!agentId) return;
